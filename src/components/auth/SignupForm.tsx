@@ -61,7 +61,7 @@ export default function SignupForm() {
     <Card>
       <CardHeader>
         <CardTitle className="font-headline">Create an Account</CardTitle>
-        <CardDescription>Join 4Ucare to manage your services.</CardDescription>
+        <CardDescription>Join MobileFix to manage your repairs.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>

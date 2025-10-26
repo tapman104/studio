@@ -1,9 +1,9 @@
 'use client';
-
+import { AuthProvider } from '@/hooks/use-auth';
 import useRedirectByRole from '@/hooks/useRedirectByRole';
 import { Loader2 } from 'lucide-react';
 
-export default function DashboardRedirectPage() {
+function DashboardRedirect() {
   useRedirectByRole();
 
   return (
@@ -12,4 +12,13 @@ export default function DashboardRedirectPage() {
       <p className="mt-4 text-muted-foreground">Loading your dashboard...</p>
     </div>
   );
+}
+
+
+export default function DashboardRedirectPage() {
+  return (
+    <AuthProvider>
+      <DashboardRedirect />
+    </AuthProvider>
+  )
 }

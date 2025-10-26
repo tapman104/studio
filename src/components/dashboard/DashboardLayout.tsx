@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { HeartPulse, LayoutDashboard, Menu, Package, ShoppingCart, Users, FolderKanban } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 
@@ -29,8 +29,8 @@ const navLinks: NavLink[] = [
   { href: '/admin/services', label: 'Services', icon: Package, roles: ['admin'] },
   { href: '/admin/orders', label: 'All Orders', icon: FolderKanban, roles: ['admin'] },
   { href: '/staff', label: 'Orders', icon: FolderKanban, roles: ['staff'] },
-  { href: '/customer', label: 'My Orders', icon: ShoppingCart, roles: ['customer'] },
-  { href: '/customer/new-order', label: 'New Order', icon: Package, roles: ['customer'] },
+  { href: '/customer', label: 'My Repairs', icon: Wrench, roles: ['customer'] },
+  { href: '/customer/new-order', label: 'New Repair', icon: Package, roles: ['customer'] },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -51,8 +51,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex h-full max-h-screen flex-col gap-2">
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
           <Link href={`/${role}`} className="flex items-center gap-2 font-semibold font-headline">
-            <HeartPulse className="h-6 w-6 text-primary" />
-            <span className="">4Ucare</span>
+            <Smartphone className="h-6 w-6 text-primary" />
+            <span className="">MobileFix</span>
           </Link>
         </div>
         <div className="flex-1">

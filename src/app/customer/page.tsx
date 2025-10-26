@@ -21,8 +21,8 @@ export default function CustomerDashboardPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold tracking-tight font-headline">My Orders</h1>
-      <p className="text-muted-foreground mb-6">Here is a list of your service requests.</p>
+      <h1 className="text-3xl font-bold tracking-tight font-headline">My Repairs</h1>
+      <p className="text-muted-foreground mb-6">Here is a list of your repair requests.</p>
       {authLoading || loading ? (
         <div className="space-y-2">
             <Skeleton className="h-16 w-full" />

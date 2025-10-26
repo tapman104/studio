@@ -50,10 +50,10 @@ export default function NewOrderForm({ services }: NewOrderFormProps) {
     setIsLoading(true);
     try {
       await createOrder({ ...values, customerId: user.uid });
-      toast({ title: 'Order Created', description: 'Your service request has been submitted.' });
+      toast({ title: 'Repair Order Created', description: 'Your repair request has been submitted.' });
       router.push('/customer');
     } catch (error) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Failed to create order.' });
+      toast({ variant: 'destructive', title: 'Error', description: 'Failed to create repair order.' });
       setIsLoading(false);
     }
   }
@@ -61,7 +61,7 @@ export default function NewOrderForm({ services }: NewOrderFormProps) {
   return (
     <Card className="max-w-2xl">
       <CardHeader>
-        <CardTitle className="font-headline">New Order Details</CardTitle>
+        <CardTitle className="font-headline">New Repair Details</CardTitle>
         <CardDescription>Select a service to get started.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -76,7 +76,7 @@ export default function NewOrderForm({ services }: NewOrderFormProps) {
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a service" />
+                        <SelectValue placeholder="Select a repair service" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -93,7 +93,7 @@ export default function NewOrderForm({ services }: NewOrderFormProps) {
             />
             <Button type="submit" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Submit Order
+              Submit Repair Order
             </Button>
           </form>
         </Form>
