@@ -13,7 +13,7 @@ const useRedirectByRole = () => {
     if (loading) return;
 
     if (!user) {
-      router.replace('/login');
+      router.replace('/');
       return;
     }
 
@@ -23,7 +23,7 @@ const useRedirectByRole = () => {
         router.replace(`/${role}`);
       } else {
         // Fallback if role not found, maybe an error or back to login
-        router.replace('/login');
+        router.replace('/');
       }
     };
 
