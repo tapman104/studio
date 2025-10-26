@@ -1,35 +1,30 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useAuth } from './use-auth';
-import { getUserRole } from '@/lib/firebase/firestore';
 
 const useRedirectByRole = () => {
-  const { user, loading } = useAuth();
-  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const [role, setRole] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (loading) return;
-
-    if (!user) {
-      router.replace('/');
+    if (authLoading) {
       return;
     }
 
-    const checkRoleAndRedirect = async () => {
-      const role = await getUserRole(user.uid);
-      if (role) {
-        router.replace(`/${role}`);
-      } else {
-        // Fallback if role not found, maybe an error or back to login
-        router.replace('/');
-      }
-    };
+    if (user && user.role) {
+      setRole(user.role);
+      setLoading(false);
+    } else if (!user) {
+        // Not logged in, redirect to login from the component
+        setRole('login');
+        setLoading(false);
+    }
+    
+  }, [user, authLoading]);
 
-    checkRoleAndRedirect();
-
-  }, [user, loading, router]);
+  return { loading, role };
 };
 
 export default useRedirectByRole;
