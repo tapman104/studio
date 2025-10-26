@@ -4,14 +4,25 @@ import type { Service, Order } from '@/types';
 
 export const createUserInFirestore = async (uid: string, email: string, name: string) => {
   try {
-    await setDoc(doc(db, 'users', uid), {
-      uid,
-      email,
-      name,
-      role: 'customer', // Default role
-    });
+    const userDocRef = doc(db, 'users', uid);
+    const userDoc = await getDoc(userDocRef);
+    if (!userDoc.exists()) {
+      await setDoc(userDocRef, {
+        uid,
+        email,
+        name,
+        role: 'customer', // Default role
+      });
+    } else {
+        // If user exists, update name and email if they are different
+        // This is useful for social logins where the name might change
+        const userData = userDoc.data();
+        if (userData.name !== name || userData.email !== email) {
+            await setDoc(userDocRef, { name, email }, { merge: true });
+        }
+    }
   } catch (error) {
-    console.error("Error creating user in Firestore: ", error);
+    console.error("Error creating or updating user in Firestore: ", error);
   }
 };
 
