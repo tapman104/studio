@@ -82,6 +82,7 @@ export default function LoginForm() {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
+      // Ensure user document exists before redirecting
       await createUserInFirestore(result.user.uid, result.user.email || '', result.user.displayName || '');
       toast({
         title: 'Login Successful',

@@ -13,10 +13,9 @@ export default function Redirector({ role }: RedirectorProps) {
 
   useEffect(() => {
     if (role) {
-      router.replace(`/${role}`);
-    } else {
-      // If for some reason role is null after loading, default to customer or login
-      router.replace('/customer'); 
+      const targetPath = `/${role}`;
+      // Using replace to avoid adding the redirector page to browser history
+      router.replace(targetPath);
     }
   }, [role, router]);
 

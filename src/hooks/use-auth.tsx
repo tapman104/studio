@@ -20,8 +20,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
       if (firebaseUser) {
+        // Fetch role separately to ensure it's loaded before setting the user
         const role = await getUserRole(firebaseUser.uid);
-        setUser({ ...firebaseUser, role: role || 'customer' });
+        setUser({ 
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          displayName: firebaseUser.displayName,
+          photoURL: firebaseUser.photoURL,
+          // All other required FirebaseUser properties can be spread or added here
+          ...firebaseUser,
+          role: role || 'customer' 
+        });
       } else {
         setUser(null);
       }
