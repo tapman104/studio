@@ -5,12 +5,12 @@ import { getFirestore } from 'firebase/firestore';
 // Using placeholder values for local development. These will be replaced by
 // the actual environment variables in the deployed environment.
 const firebaseConfig: FirebaseOptions = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "dummy-api-key",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "dummy-project-id.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "dummy-project-id",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "dummy-project-id.appspot.com",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "dummy-sender-id",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "dummy-app-id",
+  "projectId": "studio-8687023245-fb24a",
+  "appId": "1:527041718141:web:07fcedac9a9bc01db2ce14",
+  "apiKey": "AIzaSyBo0MgXVjzrhgwxyEzflXIddgNmI90wffo",
+  "authDomain": "studio-8687023245-fb24a.firebaseapp.com",
+  "storageBucket": "studio-8687023245-fb24a.appspot.com",
+  "messagingSenderId": "527041718141",
 };
 
 // Initialize Firebase
