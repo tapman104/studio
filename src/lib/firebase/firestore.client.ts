@@ -94,3 +94,61 @@ export const setUserDisabledStatus = async (uid: string, disabled: boolean) => {
     // to update the user's status in Firebase Auth.
     // For now, we just update the Firestore document.
 };
+
+
+// Functions for User Debug Tool
+export const checkUserInAuth = async (uid: string): Promise<any> => {
+    // This is a placeholder. In a real app, you'd call a Cloud Function
+    // that uses the Admin SDK to get the user record from Firebase Auth.
+    // We cannot access Firebase Auth users directly from the client SDK.
+    // For this demo, we'll just simulate a check.
+    // We will assume that if a firestore doc exists, auth user must exist.
+    const firestoreUser = await checkUserInFirestore(uid);
+    if (firestoreUser) {
+        return {
+            uid: firestoreUser.uid,
+            email: firestoreUser.email,
+            displayName: firestoreUser.name,
+            disabled: firestoreUser.disabled,
+            message: "Mock Auth Data: In a real app, this would be a server call to get full Auth details."
+        };
+    }
+    // A more realistic simulation might be to try to fetch a custom token which would fail for non-existent user
+    return {
+      uid: uid,
+      error: "Cannot verify user in Authentication from client. This check requires a server-side implementation (e.g., a Cloud Function)."
+    };
+};
+
+export const checkUserInFirestore = async (uid: string): Promise<User | null> => {
+    try {
+        const userDocRef = doc(db, 'users', uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+            return userDoc.data() as User;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error checking user in Firestore: ", error);
+        throw error;
+    }
+};
+
+export const createMissingUserDoc = async (uid: string, email: string | null, name: string | null) => {
+    try {
+        const userDocRef = doc(db, 'users', uid);
+        const userDoc = await getDoc(userDocRef);
+        if (!userDoc.exists()) {
+            await setDoc(userDocRef, {
+                uid,
+                email: email || `unknown-${uid}@example.com`,
+                name: name || "Unknown Name",
+                role: 'customer',
+                disabled: false,
+            });
+        }
+    } catch (error) {
+        console.error("Error creating missing user document in Firestore: ", error);
+        throw error;
+    }
+}

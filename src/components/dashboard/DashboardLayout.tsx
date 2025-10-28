@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User, Bug } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 
@@ -30,6 +30,7 @@ const navLinks: NavLink[] = [
   { href: '/admin/services', label: 'Services', icon: Package, roles: ['admin'] },
   { href: '/admin/orders', label: 'All Orders', icon: FolderKanban, roles: ['admin'] },
   { href: '/admin/users', label: 'Manage Users', icon: Users, roles: ['admin'] },
+  { href: '/admin/debug-user', label: 'User Debug', icon: Bug, roles: ['admin'] },
   { href: '/staff', label: 'Dashboard', icon: LayoutDashboard, roles: ['staff'] },
   { href: '/customer', label: 'My Repairs', icon: Wrench, roles: ['customer'] },
   { href: '/customer/new-order', label: 'New Repair', icon: Package, roles: ['customer'] },
