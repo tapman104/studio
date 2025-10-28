@@ -3,7 +3,7 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getUserRole } from '@/lib/firebase/firestore';
+import { getUserRole } from '@/lib/firebase/firestore.client';
 import { Loader2 } from 'lucide-react';
 
 export default function ProtectedRoute({ children, requiredRole }: { children: React.ReactNode, requiredRole: string }) {

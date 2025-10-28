@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import OrdersClient from '@/components/dashboard/OrdersClient';
-import { getCustomerOrders } from '@/lib/firebase/firestore';
+import { getCustomerOrders } from '@/lib/firebase/firestore.server';
 import { useAuth } from '@/hooks/use-auth';
 import type { Order } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';

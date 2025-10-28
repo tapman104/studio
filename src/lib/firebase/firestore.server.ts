@@ -1,0 +1,54 @@
+
+import { db as adminDb } from './server-config';
+import type { Service, Order } from '@/types';
+
+// Services CRUD - These are called from server components
+export const getServices = async (): Promise<Service[]> => {
+    const servicesCol = adminDb.collection('services');
+    const serviceSnapshot = await servicesCol.get();
+    return serviceSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Service));
+};
+
+// This function is called from server components
+export const getOrders = async (): Promise<Order[]> => {
+    const ordersCol = adminDb.collection('orders');
+    const usersCol = adminDb.collection('users');
+    const [orderSnapshot, usersSnapshot] = await Promise.all([ordersCol.get(), usersCol.get()]);
+    
+    const users = Object.fromEntries(usersSnapshot.docs.map(doc => [doc.id, doc.data()]));
+    
+    const orders = orderSnapshot.docs.map(doc => {
+        const data = doc.data();
+        const createdAt = (data.createdAt as FirebaseFirestore.Timestamp).toDate();
+        return {
+            id: doc.id,
+            ...data,
+            customerName: users[data.customerId]?.name || 'Unknown User',
+            createdAt: createdAt,
+        } as Order;
+    });
+    return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+};
+
+// This function can be called from client or server. Let's make it robust.
+export const getCustomerOrders = async (customerId: string): Promise<Order[]> => {
+    const ordersQuery = adminDb.collection('orders').where('customerId', '==', customerId);
+    const serviceSnapshot = await adminDb.collection('services').get();
+
+    const [orderSnapshot] = await Promise.all([ordersQuery.get()]);
+
+    const serviceMap = Object.fromEntries(serviceSnapshot.docs.map(s => [s.id, s.data().name]));
+
+    const orders = orderSnapshot.docs.map(doc => {
+        const data = doc.data();
+        const createdAt = (data.createdAt as FirebaseFirestore.Timestamp).toDate();
+        return {
+            id: doc.id,
+            ...data,
+            serviceName: serviceMap[data.serviceId] || 'Unknown Service',
+            createdAt: createdAt,
+        } as Order;
+    });
+
+    return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+};

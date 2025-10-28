@@ -1,5 +1,5 @@
 import NewOrderForm from '@/components/dashboard/NewOrderForm';
-import { getServices } from '@/lib/firebase/firestore';
+import { getServices } from '@/lib/firebase/firestore.server';
 
 export default async function NewOrderPage() {
   const services = await getServices();

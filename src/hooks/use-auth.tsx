@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase/config';
-import { getUserRole } from '@/lib/firebase/firestore';
+import { getUserRole } from '@/lib/firebase/firestore.client';
 import type { User } from '@/types';
 
 interface AuthContextType {

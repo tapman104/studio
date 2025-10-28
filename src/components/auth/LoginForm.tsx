@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import { createUserInFirestore } from '@/lib/firebase/firestore';
+import { createUserInFirestore } from '@/lib/firebase/firestore.client';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),

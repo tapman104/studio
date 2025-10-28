@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { createOrder } from '@/lib/firebase/firestore';
+import { createOrder } from '@/lib/firebase/firestore.client';
 import type { Service } from '@/types';
 import { Loader2 } from 'lucide-react';
 

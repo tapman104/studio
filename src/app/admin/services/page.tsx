@@ -1,5 +1,5 @@
 import ServicesClient from '@/components/dashboard/ServicesClient';
-import { getServices } from '@/lib/firebase/firestore';
+import { getServices } from '@/lib/firebase/firestore.server';
 
 export default async function ServicesPage() {
   const initialServices = await getServices();

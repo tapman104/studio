@@ -1,5 +1,5 @@
 import OrdersClient from '@/components/dashboard/OrdersClient';
-import { getOrders } from '@/lib/firebase/firestore';
+import { getOrders } from '@/lib/firebase/firestore.server';
 
 export default async function StaffDashboardPage() {
   const initialOrders = await getOrders();

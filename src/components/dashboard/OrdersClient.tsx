@@ -28,7 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { MoreHorizontal } from 'lucide-react';
-import { updateOrderStatus } from '@/lib/firebase/firestore';
+import { updateOrderStatus } from '@/lib/firebase/firestore.client';
 import { useToast } from '@/hooks/use-toast';
 
 type OrdersClientProps = {
