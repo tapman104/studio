@@ -1,6 +1,10 @@
 import type { User as FirebaseUser } from 'firebase/auth';
 
-export interface User extends FirebaseUser {
+export interface User extends Omit<FirebaseUser, 'role'> {
+  uid: string;
+  email?: string | null;
+  name?: string | null;
+  displayName?: string | null;
   role?: 'admin' | 'staff' | 'customer';
 }
 

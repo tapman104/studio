@@ -2,7 +2,7 @@
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db } from './config';
-import type { Service, Order } from '@/types';
+import type { Service, Order, User } from '@/types';
 
 // This function is called from the client (Signup/Login forms)
 export const createUserInFirestore = async (uid: string, email: string, name: string) => {
@@ -73,4 +73,10 @@ export const createOrder = async (order: Omit<Order, 'id' | 'createdAt'>) => {
 export const updateOrderStatus = async (id: string, status: Order['status']) => {
     const orderDoc = doc(db, 'orders', id);
     return await updateDoc(orderDoc, { status });
+};
+
+// This function is called from the client
+export const updateUserRole = async (uid: string, role: User['role']) => {
+    const userDoc = doc(db, 'users', uid);
+    return await updateDoc(userDoc, { role });
 };

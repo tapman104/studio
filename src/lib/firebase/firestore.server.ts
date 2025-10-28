@@ -1,5 +1,5 @@
 import { db as adminDb } from './server-config';
-import type { Service, Order } from '@/types';
+import type { Service, Order, User } from '@/types';
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
@@ -53,4 +53,12 @@ export const getCustomerOrders = async (customerId: string): Promise<Order[]> =>
     });
 
     return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+};
+
+// This function is called from server components
+export const getUsers = async (): Promise<User[]> => {
+    if (!adminDb) return [];
+    const usersCol = adminDb.collection('users');
+    const usersSnapshot = await usersCol.get();
+    return usersSnapshot.docs.map(doc => ({ ...doc.data() } as User));
 };
