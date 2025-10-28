@@ -28,8 +28,7 @@ const navLinks: NavLink[] = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin'] },
   { href: '/admin/services', label: 'Services', icon: Package, roles: ['admin'] },
   { href: '/admin/orders', label: 'All Orders', icon: FolderKanban, roles: ['admin'] },
-  { href: '/admin/users', label: 'Users', icon: Users, roles: ['admin'] },
-  { href: '/staff', label: 'Orders', icon: FolderKanban, roles: ['staff'] },
+  { href: '/staff', label: 'Dashboard', icon: LayoutDashboard, roles: ['staff'] },
   { href: '/customer', label: 'My Repairs', icon: Wrench, roles: ['customer'] },
   { href: '/customer/new-order', label: 'New Repair', icon: Package, roles: ['customer'] },
 ];
