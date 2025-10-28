@@ -1,9 +1,9 @@
-
 import { db as adminDb } from './server-config';
 import type { Service, Order } from '@/types';
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
+    if (!adminDb) return [];
     const servicesCol = adminDb.collection('services');
     const serviceSnapshot = await servicesCol.get();
     return serviceSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Service));
@@ -11,6 +11,7 @@ export const getServices = async (): Promise<Service[]> => {
 
 // This function is called from server components
 export const getOrders = async (): Promise<Order[]> => {
+    if (!adminDb) return [];
     const ordersCol = adminDb.collection('orders');
     const usersCol = adminDb.collection('users');
     const [orderSnapshot, usersSnapshot] = await Promise.all([ordersCol.get(), usersCol.get()]);
@@ -32,6 +33,7 @@ export const getOrders = async (): Promise<Order[]> => {
 
 // This function can be called from client or server. Let's make it robust.
 export const getCustomerOrders = async (customerId: string): Promise<Order[]> => {
+    if (!adminDb) return [];
     const ordersQuery = adminDb.collection('orders').where('customerId', '==', customerId);
     const serviceSnapshot = await adminDb.collection('services').get();
 
