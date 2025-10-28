@@ -83,6 +83,7 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
+              <TableHead>User ID</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Change Role</TableHead>
@@ -94,6 +95,7 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
               <TableRow key={user.uid}>
                 <TableCell className="font-medium">{user.name || user.displayName}</TableCell>
                 <TableCell>{user.email}</TableCell>
+                <TableCell className="font-mono text-xs">{user.uid}</TableCell>
                 <TableCell>
                   <Badge variant={getRoleVariant(user.role)}>{user.role}</Badge>
                 </TableCell>
