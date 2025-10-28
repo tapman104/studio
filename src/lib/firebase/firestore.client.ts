@@ -15,6 +15,7 @@ export const createUserInFirestore = async (uid: string, email: string, name: st
         email,
         name,
         role: 'customer', // Default role
+        disabled: false,
       });
     } else {
         const userData = userDoc.data();
@@ -28,12 +29,16 @@ export const createUserInFirestore = async (uid: string, email: string, name: st
 };
 
 // This function is called from the client (ProtectedRoute)
-export const getUserRole = async (uid: string): Promise<string | null> => {
+export const getUserRole = async (uid: string): Promise<{role: User['role'], disabled: boolean} | null> => {
   try {
     const userDocRef = doc(db, 'users', uid);
     const userDoc = await getDoc(userDocRef);
     if (userDoc.exists()) {
-      return userDoc.data().role;
+      const data = userDoc.data();
+      return {
+          role: data.role,
+          disabled: data.disabled || false
+      }
     }
     return null;
   } catch (error) {
@@ -79,4 +84,13 @@ export const updateOrderStatus = async (id: string, status: Order['status']) => 
 export const updateUserRole = async (uid: string, role: User['role']) => {
     const userDoc = doc(db, 'users', uid);
     return await updateDoc(userDoc, { role });
+};
+
+// This function is called from the client to trigger server-side user status change
+export const setUserDisabledStatus = async (uid: string, disabled: boolean) => {
+    const userDoc = doc(db, 'users', uid);
+    return await updateDoc(userDoc, { disabled });
+    // This is where you would call a Cloud Function or API route
+    // to update the user's status in Firebase Auth.
+    // For now, we just update the Firestore document.
 };

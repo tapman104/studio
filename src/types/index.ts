@@ -6,6 +6,7 @@ export interface User extends Omit<FirebaseUser, 'role'> {
   name?: string | null;
   displayName?: string | null;
   role?: 'admin' | 'staff' | 'customer';
+  disabled?: boolean;
 }
 
 export type Service = {
@@ -16,7 +17,7 @@ export type Service = {
 };
 
 export type Order = {
-  id: string;
+  id:string;
   customerId: string;
   customerName?: string;
   serviceId: string;

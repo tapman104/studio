@@ -18,15 +18,18 @@ import {
     SelectValue,
   } from "@/components/ui/select"
 import { Card, CardContent } from '@/components/ui/card';
-import { updateUserRole } from '@/lib/firebase/firestore.client';
+import { updateUserRole, setUserDisabledStatus } from '@/lib/firebase/firestore.client';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '../ui/badge';
+import { Switch } from '../ui/switch';
+import { useAuth } from '@/hooks/use-auth';
 
 type UsersClientProps = {
   initialUsers: User[];
 };
 
 export default function UsersClient({ initialUsers }: UsersClientProps) {
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState(initialUsers);
   const { toast } = useToast();
 
@@ -45,6 +48,20 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
     }
   };
 
+  const handleStatusChange = async (uid: string, disabled: boolean) => {
+    const originalUsers = [...users];
+    const updatedUsers = users.map(u => u.uid === uid ? { ...u, disabled } : u);
+    setUsers(updatedUsers);
+
+    try {
+        await setUserDisabledStatus(uid, disabled);
+        toast({ title: "Status Updated", description: `User has been ${disabled ? 'disabled' : 'enabled'}.` });
+    } catch (error) {
+        setUsers(originalUsers);
+        toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user status." });
+    }
+  };
+
   const getRoleVariant = (role: User['role']) => {
     switch (role) {
       case 'admin': return 'destructive';
@@ -52,6 +69,10 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
       case 'customer':
       default: return 'outline';
     }
+  }
+
+  const getStatusVariant = (disabled?: boolean) => {
+    return disabled ? 'secondary' : 'default';
   }
 
   return (
@@ -63,7 +84,9 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead className="text-right">Change Role</TableHead>
+              <TableHead className="text-right">Enable/Disable</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -74,8 +97,15 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
                 <TableCell>
                   <Badge variant={getRoleVariant(user.role)}>{user.role}</Badge>
                 </TableCell>
+                <TableCell>
+                  <Badge variant={getStatusVariant(user.disabled)}>{user.disabled ? 'Disabled' : 'Active'}</Badge>
+                </TableCell>
                 <TableCell className="text-right">
-                    <Select onValueChange={(value: User['role']) => handleRoleChange(user.uid, value)} defaultValue={user.role}>
+                    <Select 
+                      onValueChange={(value: User['role']) => handleRoleChange(user.uid, value)} 
+                      defaultValue={user.role}
+                      disabled={user.uid === currentUser?.uid}
+                    >
                         <SelectTrigger className="h-8 w-[140px] ml-auto">
                             <SelectValue placeholder="Change role" />
                         </SelectTrigger>
@@ -85,6 +115,14 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
                             <SelectItem value="admin">Admin</SelectItem>
                         </SelectContent>
                     </Select>
+                </TableCell>
+                <TableCell className="text-right">
+                  <Switch
+                    checked={!user.disabled}
+                    onCheckedChange={(checked) => handleStatusChange(user.uid, !checked)}
+                    disabled={user.uid === currentUser?.uid}
+                    aria-label={`Disable user ${user.name}`}
+                  />
                 </TableCell>
               </TableRow>
             ))}

@@ -21,7 +21,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
       if (firebaseUser) {
         // Fetch role separately to ensure it's loaded before setting the user
-        const role = await getUserRole(firebaseUser.uid);
+        const userDetails = await getUserRole(firebaseUser.uid);
         setUser({ 
           uid: firebaseUser.uid,
           email: firebaseUser.email,
@@ -29,7 +29,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           photoURL: firebaseUser.photoURL,
           // All other required FirebaseUser properties can be spread or added here
           ...firebaseUser,
-          role: role || 'customer' 
+          role: userDetails?.role || 'customer',
+          disabled: userDetails?.disabled || false,
         });
       } else {
         setUser(null);
