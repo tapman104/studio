@@ -9,11 +9,12 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 
@@ -69,6 +70,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 {link.label}
               </Link>
             ))}
+             {user?.role === 'customer' && (
+              <Link
+                href="/customer/profile"
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
+                  pathname === '/customer/profile' ? 'bg-muted text-primary' : 'text-muted-foreground'
+                }`}
+              >
+                <User className="h-4 w-4" />
+                Profile
+              </Link>
+            )}
           </nav>
         </div>
       </div>
@@ -109,6 +121,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
+               <DropdownMenuItem asChild className="cursor-pointer">
+                  <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
+                </DropdownMenuItem>
               <LogoutButton />
             </DropdownMenuContent>
           </DropdownMenu>
