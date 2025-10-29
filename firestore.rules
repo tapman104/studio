@@ -2,26 +2,33 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Users can only read and write to their own document.
+    // Admins can read and write to any user document.
     match /users/{userId} {
-      allow read, update: if request.auth.uid == userId;
-      allow create: if request.auth.uid != null;
+      allow read, update, delete: if request.auth.uid == userId || request.auth.token.role == 'admin';
+      allow create: if request.auth != null;
     }
+
+    // Services can be read by any authenticated user, but only written by admins.
     match /services/{serviceId} {
       allow read: if request.auth != null;
+      allow write: if request.auth.token.role == 'admin';
     }
+
+    // Orders can be managed by admins/staff.
+    // Customers can create orders and read their own.
     match /orders/{orderId} {
-      // Allow create if the user is creating an order for themselves.
+      // Admins and staff have full access to all orders.
+      allow read, write: if request.auth.token.role == 'admin' || request.auth.token.role == 'staff';
+
+      // Customers can create orders for themselves.
       allow create: if request.auth.uid == request.resource.data.customerId;
-
-      // Allow read if the user is an admin/staff, OR if they are the customer who owns the order.
-      allow read: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'staff'] 
-                  || resource.data.customerId == request.auth.uid;
-                  
-      // Allow list for any authenticated user. The `read` rule above will ensure they only see orders they are allowed to.
-      allow list: if request.auth != null;
-
-      // Allow update for admin/staff only.
-      allow update: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'staff'];
+      
+      // Customers can read a single one of their own orders.
+      allow get: if request.auth.uid == resource.data.customerId;
+      
+      // Customers can query for a LIST of their own orders, but only if they filter by their own customerId.
+      allow list: if request.auth.uid == request.query.filters.customerId;
     }
   }
 }
