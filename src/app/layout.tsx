@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Roboto } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
+import FirebaseErrorListener from '@/components/FirebaseErrorListener';
 
 const fontHeadline = Inter({
   subsets: ['latin'],
@@ -30,6 +31,7 @@ export default function RootLayout({
       <body className={`${fontBody.variable} ${fontHeadline.variable} font-body antialiased`}>
         {children}
         <Toaster />
+        <FirebaseErrorListener />
       </body>
     </html>
   );

@@ -3,96 +3,172 @@
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db } from './config';
 import type { Service, Order, User } from '@/types';
+import { errorEmitter } from './error-emitter';
+import { FirestorePermissionError } from './errors';
+
 
 // This function is called from the client (Signup/Login forms)
 export const createUserInFirestore = async (uid: string, email: string, name: string) => {
-  try {
     const userDocRef = doc(db, 'users', uid);
-    const userDoc = await getDoc(userDocRef);
-    if (!userDoc.exists()) {
-      await setDoc(userDocRef, {
+    const userData = {
         uid,
         email,
         name,
         role: 'customer', // Default role
         disabled: false,
-      });
-    } else {
-        const userData = userDoc.data();
-        if (userData.name !== name || userData.email !== email) {
-            await setDoc(userDocRef, { name, email }, { merge: true });
-        }
-    }
-  } catch (error) {
-    console.error("Error creating or updating user in Firestore: ", error);
-  }
+      };
+
+    setDoc(userDocRef, userData, { merge: true }).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: userDocRef.path,
+            operation: 'create',
+            requestResourceData: userData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 };
 
 // This function is called from the client (ProtectedRoute)
 export const getUserRole = async (uid: string): Promise<{role: User['role'], disabled: boolean} | null> => {
-  try {
     const userDocRef = doc(db, 'users', uid);
-    const userDoc = await getDoc(userDocRef);
-    if (userDoc.exists()) {
-      const data = userDoc.data();
-      return {
-          role: data.role,
-          disabled: data.disabled || false
-      }
+    try {
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+            const data = userDoc.data();
+            return {
+                role: data.role,
+                disabled: data.disabled || false
+            }
+        }
+        return null;
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            const permissionError = new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'get',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        }
+        console.error("Error getting user role: ", error);
+        return null;
     }
-    return null;
-  } catch (error) {
-    console.error("Error getting user role: ", error);
-    return null;
-  }
 };
 
 // This function is called from the client
 export const addService = async (service: Omit<Service, 'id'>) => {
-    return await addDoc(collection(db, 'services'), service);
+    const servicesCollection = collection(db, 'services');
+    addDoc(servicesCollection, service).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: servicesCollection.path,
+            operation: 'create',
+            requestResourceData: service,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 };
 
 // This function is called from the client
 export const updateService = async (id: string, service: Partial<Service>) => {
     const serviceDoc = doc(db, 'services', id);
-    return await updateDoc(serviceDoc, service);
+    updateDoc(serviceDoc, service).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: serviceDoc.path,
+            operation: 'update',
+            requestResourceData: service,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 };
 
 // This function is called from the client
 export const deleteService = async (id: string) => {
     const serviceDoc = doc(db, 'services', id);
-    return await deleteDoc(serviceDoc);
+    deleteDoc(serviceDoc).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: serviceDoc.path,
+            operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 };
 
 // This function is called from the client
 export const createOrder = async (order: Omit<Order, 'id' | 'createdAt'>) => {
+    const ordersCollection = collection(db, 'orders');
     const orderData = {
         ...order,
         createdAt: Timestamp.now(),
         status: 'Pending',
     };
-    return await addDoc(collection(db, 'orders'), orderData);
+    addDoc(ordersCollection, orderData).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: ordersCollection.path,
+            operation: 'create',
+            requestResourceData: orderData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 };
 
 // This function is called from the client
 export const updateOrderStatus = async (id: string, status: Order['status']) => {
     const orderDoc = doc(db, 'orders', id);
-    return await updateDoc(orderDoc, { status });
+    updateDoc(orderDoc, { status }).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: orderDoc.path,
+            operation: 'update',
+            requestResourceData: { status },
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 };
 
 // This function is called from the client
 export const updateUserRole = async (uid: string, role: User['role']) => {
     const userDoc = doc(db, 'users', uid);
-    return await updateDoc(userDoc, { role });
+    updateDoc(userDoc, { role }).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: userDoc.path,
+            operation: 'update',
+            requestResourceData: { role },
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 };
 
 // This function is called from the client to trigger server-side user status change
 export const setUserDisabledStatus = async (uid: string, disabled: boolean) => {
     const userDoc = doc(db, 'users', uid);
-    return await updateDoc(userDoc, { disabled });
-    // This is where you would call a Cloud Function or API route
-    // to update the user's status in Firebase Auth.
-    // For now, we just update the Firestore document.
+    updateDoc(userDoc, { disabled }).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: userDoc.path,
+            operation: 'update',
+            requestResourceData: { disabled },
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
+};
+
+export const getCustomerOrders = async (customerId: string): Promise<Order[]> => {
+    const ordersQuery = query(collection(db, 'orders'), where('customerId', '==', customerId));
+    const servicesSnapshot = await getDocs(collection(db, 'services'));
+
+    const [orderSnapshot] = await Promise.all([getDocs(ordersQuery)]);
+
+    const serviceMap = Object.fromEntries(servicesSnapshot.docs.map(s => [s.id, s.data().name]));
+
+    const orders = orderSnapshot.docs.map(doc => {
+        const data = doc.data();
+        const createdAt = (data.createdAt as Timestamp).toDate();
+        return {
+            id: doc.id,
+            ...data,
+            serviceName: serviceMap[data.serviceId] || 'Unknown Service',
+            createdAt: createdAt,
+        } as Order;
+    });
+
+    return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 };
 
 
@@ -135,20 +211,21 @@ export const checkUserInFirestore = async (uid: string): Promise<User | null> =>
 };
 
 export const createMissingUserDoc = async (uid: string, email: string | null, name: string | null) => {
-    try {
-        const userDocRef = doc(db, 'users', uid);
-        const userDoc = await getDoc(userDocRef);
-        if (!userDoc.exists()) {
-            await setDoc(userDocRef, {
-                uid,
-                email: email || `unknown-${uid}@example.com`,
-                name: name || "Unknown Name",
-                role: 'customer',
-                disabled: false,
-            });
-        }
-    } catch (error) {
-        console.error("Error creating missing user document in Firestore: ", error);
-        throw error;
-    }
+    const userDocRef = doc(db, 'users', uid);
+    const userData = {
+        uid,
+        email: email || `unknown-${uid}@example.com`,
+        name: name || "Unknown Name",
+        role: 'customer',
+        disabled: false,
+    };
+    
+    setDoc(userDocRef, userData).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: userDocRef.path,
+            operation: 'create',
+            requestResourceData: userData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
