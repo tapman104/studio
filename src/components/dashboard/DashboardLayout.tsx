@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User, Bug } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User, Bug, Home } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -113,6 +113,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <NavContent links={visibleLinks.main!} />
             )}
           </nav>
+        </div>
+        <div className="mt-auto p-4">
+            <Link href="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary">
+                <Home className="h-4 w-4" />
+                Back to site
+            </Link>
         </div>
       </div>
     );
