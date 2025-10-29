@@ -1,9 +1,13 @@
 
+'use client';
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Smartphone, BatteryCharging, ScreenShare, Component } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
+import { useAuth } from '@/hooks/use-auth';
+import { AuthProvider } from '@/hooks/use-auth';
 
 const features = [
   {
@@ -55,8 +59,37 @@ const services = [
   },
 ];
 
+function HeaderAuthButton() {
+    const { user, loading } = useAuth();
+  
+    if (loading) {
+      return (
+        <Button disabled>
+          Get Started <ArrowRight className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    }
+  
+    if (user) {
+      return (
+        <Button asChild>
+          <Link href="/dashboard">
+            My Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+          </Link>
+        </Button>
+      );
+    }
+  
+    return (
+      <Button asChild>
+        <Link href="/login">
+          Get Started <ArrowRight className="ml-2 h-4 w-4" />
+        </Link>
+      </Button>
+    );
+  }
 
-export default function HomePage() {
+function HomePageContent() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
@@ -72,11 +105,7 @@ export default function HomePage() {
                 <Link href="#why-us">Why Us</Link>
             </Button>
         </nav>
-        <Button asChild>
-          <Link href="/login">
-            Get Started <ArrowRight className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
+        <HeaderAuthButton />
       </header>
 
       <main className="flex-grow">
@@ -186,3 +215,11 @@ export default function HomePage() {
     </div>
   );
 }
+
+export default function HomePage() {
+    return (
+      <AuthProvider>
+        <HomePageContent />
+      </AuthProvider>
+    );
+  }
