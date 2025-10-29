@@ -5,7 +5,7 @@ import DashboardLayout from '@/components/dashboard/DashboardLayout';
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
-      <ProtectedRoute requiredRole="staff">
+      <ProtectedRoute requiredRole={['staff', 'admin']}>
         <DashboardLayout>
           {children}
         </DashboardLayout>

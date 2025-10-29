@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User, Bug } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User, Bug, Separator } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 
@@ -23,18 +23,40 @@ type NavLink = {
   label: string;
   icon: React.ElementType;
   roles: ('admin' | 'staff' | 'customer')[];
+  section: 'admin' | 'staff' | 'customer' | 'common';
 };
 
 const navLinks: NavLink[] = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin'] },
-  { href: '/admin/services', label: 'Services', icon: Package, roles: ['admin'] },
-  { href: '/admin/orders', label: 'All Orders', icon: FolderKanban, roles: ['admin'] },
-  { href: '/admin/users', label: 'Manage Users', icon: Users, roles: ['admin'] },
-  { href: '/admin/debug-user', label: 'User Debug', icon: Bug, roles: ['admin'] },
-  { href: '/staff', label: 'Dashboard', icon: LayoutDashboard, roles: ['staff'] },
-  { href: '/customer', label: 'My Repairs', icon: Wrench, roles: ['customer'] },
-  { href: '/customer/new-order', label: 'New Repair', icon: Package, roles: ['customer'] },
+  // Admin
+  { href: '/admin/services', label: 'Services', icon: Package, roles: ['admin'], section: 'admin' },
+  { href: '/admin/orders', label: 'All Orders', icon: FolderKanban, roles: ['admin'], section: 'admin' },
+  { href: '/admin/users', label: 'Manage Users', icon: Users, roles: ['admin'], section: 'admin' },
+  { href: '/admin/debug-user', label: 'User Debug', icon: Bug, roles: ['admin'], section: 'admin' },
+  
+  // Staff
+  { href: '/staff', label: 'Staff Dashboard', icon: LayoutDashboard, roles: ['staff'], section: 'staff' },
+
+  // Customer
+  { href: '/customer', label: 'My Repairs', icon: Wrench, roles: ['customer'], section: 'customer' },
+  { href: '/customer/new-order', label: 'New Repair', icon: Package, roles: ['customer'], section: 'customer' },
+
+  // Common profile link
+  { href: '/profile', label: 'Profile', icon: User, roles: ['admin', 'staff', 'customer'], section: 'common' },
 ];
+
+const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
+  if (role === 'admin') {
+    return {
+      admin: navLinks.filter(l => l.section === 'admin'),
+      staff: navLinks.filter(l => l.section === 'staff'),
+      customer: navLinks.filter(l => l.section === 'customer'),
+    };
+  }
+  return {
+    main: navLinks.filter(link => link.roles.includes(role || 'customer') && link.section !== 'common'),
+  };
+};
+
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -44,11 +66,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   };
 
+  const NavContent = ({links, title}: {links: NavLink[], title?: string}) => (
+    <>
+        {title && <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-4 mb-2">{title}</p>}
+        {links.map(link => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
+              pathname === link.href ? 'bg-muted text-primary' : 'text-muted-foreground'
+            }`}
+          >
+            <link.icon className="h-4 w-4" />
+            {link.label}
+          </Link>
+        ))}
+    </>
+  );
+
   const SidebarContent = () => {
     const role = user?.role;
     if (!role) return null;
 
-    const filteredNavLinks = navLinks.filter(link => link.roles.includes(role));
+    const visibleLinks = getVisibleLinks(role);
 
     return (
       <div className="flex h-full max-h-screen flex-col gap-2">
@@ -58,30 +98,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <span className="">MobileFix</span>
           </Link>
         </div>
-        <div className="flex-1">
+        <div className="flex-1 overflow-y-auto">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            {filteredNavLinks.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
-                  pathname === link.href ? 'bg-muted text-primary' : 'text-muted-foreground'
-                }`}
-              >
-                <link.icon className="h-4 w-4" />
-                {link.label}
-              </Link>
-            ))}
-             {user?.role === 'customer' && (
-              <Link
-                href="/customer/profile"
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
-                  pathname === '/customer/profile' ? 'bg-muted text-primary' : 'text-muted-foreground'
-                }`}
-              >
-                <User className="h-4 w-4" />
-                Profile
-              </Link>
+            {role === 'admin' ? (
+                <>
+                    <NavContent links={visibleLinks.admin!} title="Admin" />
+                    <Separator className="my-4" />
+                    <NavContent links={visibleLinks.staff!} title="Staff View" />
+                    <Separator className="my-4" />
+                    <NavContent links={visibleLinks.customer!} title="Customer View" />
+                </>
+            ) : (
+                <NavContent links={visibleLinks.main!} />
             )}
           </nav>
         </div>

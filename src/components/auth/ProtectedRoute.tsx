@@ -3,10 +3,9 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { getUserRole } from '@/lib/firebase/firestore.client';
 import { Loader2 } from 'lucide-react';
 
-export default function ProtectedRoute({ children, requiredRole }: { children: React.ReactNode, requiredRole: string }) {
+export default function ProtectedRoute({ children, requiredRole }: { children: React.ReactNode, requiredRole: string | string[] }) {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
@@ -22,11 +21,14 @@ export default function ProtectedRoute({ children, requiredRole }: { children: R
     }
 
     const checkRole = async () => {
-      const role = await getUserRole(user.uid);
-      if (role === requiredRole) {
+      // User role is now available directly from the useAuth hook
+      const userRole = user.role;
+      const requiredRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+
+      if (userRole && (requiredRoles.includes(userRole) || userRole === 'admin')) {
         setIsAuthorized(true);
       } else {
-        router.replace(role ? `/${role}` : '/login');
+        router.replace(userRole ? `/${userRole}` : '/login');
       }
     };
 
