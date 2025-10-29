@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -93,11 +94,14 @@ export default function SignupForm() {
       });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Google Sign-In Failed',
-        description: error.message || 'An unexpected error occurred.',
-      });
+        // Don't show an error toast if the user simply closed the popup
+      if (error.code !== 'auth/popup-closed-by-user') {
+        toast({
+            variant: 'destructive',
+            title: 'Google Sign-In Failed',
+            description: error.message || 'An unexpected error occurred.',
+        });
+      }
     } finally {
         setGoogleIsLoading(false);
     }
@@ -174,3 +178,5 @@ export default function SignupForm() {
     </Card>
   );
 }
+
+    
