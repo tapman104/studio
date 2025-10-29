@@ -151,24 +151,36 @@ export const setUserDisabledStatus = async (uid: string, disabled: boolean) => {
 
 export const getCustomerOrders = async (customerId: string): Promise<Order[]> => {
     const ordersQuery = query(collection(db, 'orders'), where('customerId', '==', customerId));
-    const servicesSnapshot = await getDocs(collection(db, 'services'));
+    
+    try {
+        const servicesSnapshot = await getDocs(collection(db, 'services'));
+        const orderSnapshot = await getDocs(ordersQuery);
 
-    const [orderSnapshot] = await Promise.all([getDocs(ordersQuery)]);
+        const serviceMap = Object.fromEntries(servicesSnapshot.docs.map(s => [s.id, s.data().name]));
 
-    const serviceMap = Object.fromEntries(servicesSnapshot.docs.map(s => [s.id, s.data().name]));
+        const orders = orderSnapshot.docs.map(doc => {
+            const data = doc.data();
+            const createdAt = (data.createdAt as Timestamp).toDate();
+            return {
+                id: doc.id,
+                ...data,
+                serviceName: serviceMap[data.serviceId] || 'Unknown Service',
+                createdAt: createdAt,
+            } as Order;
+        });
 
-    const orders = orderSnapshot.docs.map(doc => {
-        const data = doc.data();
-        const createdAt = (data.createdAt as Timestamp).toDate();
-        return {
-            id: doc.id,
-            ...data,
-            serviceName: serviceMap[data.serviceId] || 'Unknown Service',
-            createdAt: createdAt,
-        } as Order;
-    });
-
-    return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            const permissionError = new FirestorePermissionError({
+                path: ordersQuery.toString(), // A reasonable representation of the query path
+                operation: 'list',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        }
+        // Return an empty array on error to prevent crashes
+        return [];
+    }
 };
 
 
