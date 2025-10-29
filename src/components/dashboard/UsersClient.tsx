@@ -32,6 +32,8 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState(initialUsers);
   const { toast } = useToast();
+  
+  const isViewingAdmin = currentUser?.role === 'admin';
 
   const handleRoleChange = async (uid: string, newRole: User['role']) => {
     if (!newRole) return;
@@ -83,11 +85,14 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
-              <TableHead>User ID</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Change Role</TableHead>
-              <TableHead className="text-right">Enable/Disable</TableHead>
+              {isViewingAdmin && (
+                <>
+                    <TableHead className="text-right">Change Role</TableHead>
+                    <TableHead className="text-right">Enable/Disable</TableHead>
+                </>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -95,37 +100,40 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
               <TableRow key={user.uid}>
                 <TableCell className="font-medium">{user.name || user.displayName}</TableCell>
                 <TableCell>{user.email}</TableCell>
-                <TableCell className="font-mono text-xs">{user.uid}</TableCell>
                 <TableCell>
                   <Badge variant={getRoleVariant(user.role)}>{user.role}</Badge>
                 </TableCell>
                 <TableCell>
                   <Badge variant={getStatusVariant(user.disabled)}>{user.disabled ? 'Disabled' : 'Active'}</Badge>
                 </TableCell>
-                <TableCell className="text-right">
-                    <Select 
-                      onValueChange={(value: User['role']) => handleRoleChange(user.uid, value)} 
-                      defaultValue={user.role}
-                      disabled={user.uid === currentUser?.uid}
-                    >
-                        <SelectTrigger className="h-8 w-[140px] ml-auto">
-                            <SelectValue placeholder="Change role" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="customer">Customer</SelectItem>
-                            <SelectItem value="staff">Staff</SelectItem>
-                            <SelectItem value="admin">Admin</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </TableCell>
-                <TableCell className="text-right">
-                  <Switch
-                    checked={!user.disabled}
-                    onCheckedChange={(checked) => handleStatusChange(user.uid, !checked)}
-                    disabled={user.uid === currentUser?.uid}
-                    aria-label={`Disable user ${user.name}`}
-                  />
-                </TableCell>
+                {isViewingAdmin && (
+                    <>
+                        <TableCell className="text-right">
+                            <Select 
+                            onValueChange={(value: User['role']) => handleRoleChange(user.uid, value)} 
+                            defaultValue={user.role}
+                            disabled={user.uid === currentUser?.uid || !isViewingAdmin}
+                            >
+                                <SelectTrigger className="h-8 w-[140px] ml-auto">
+                                    <SelectValue placeholder="Change role" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="customer">Customer</SelectItem>
+                                    <SelectItem value="staff">Staff</SelectItem>
+                                    <SelectItem value="admin">Admin</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </TableCell>
+                        <TableCell className="text-right">
+                        <Switch
+                            checked={!user.disabled}
+                            onCheckedChange={(checked) => handleStatusChange(user.uid, !checked)}
+                            disabled={user.uid === currentUser?.uid || !isViewingAdmin}
+                            aria-label={`Disable user ${user.name}`}
+                        />
+                        </TableCell>
+                    </>
+                )}
               </TableRow>
             ))}
           </TableBody>
