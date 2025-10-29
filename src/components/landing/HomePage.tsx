@@ -11,6 +11,7 @@ import { AuthProvider } from '@/hooks/use-auth';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogoutButton } from '../dashboard/LogoutButton';
+import { auth } from '@/lib/firebase/config';
 
 const features = [
   {
@@ -99,12 +100,7 @@ function HeaderAuthButton() {
                   <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                   <button onClick={() => auth.signOut()} className="w-full text-left">
-                     <LogOut className="mr-2 h-4 w-4" />
-                     Log out
-                   </button>
-                 </DropdownMenuItem>
+                <LogoutButton />
             </DropdownMenuContent>
           </DropdownMenu>
       );
