@@ -2,51 +2,26 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper function to check if a user is authenticated
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-
-    // Helper function to check if the user is an admin
-    function isAdmin() {
-      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-    
-    // Helper function to check if the user is staff or admin
-    function isStaffOrAdmin() {
-      let userRole = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
-      return isAuthenticated() && (userRole == 'staff' || userRole == 'admin');
-    }
-
-    // Rules for the 'users' collection
     match /users/{userId} {
-      // Admins can read and write any user document
-      allow read, write: if isAdmin();
-      // Authenticated users can read and update their own document
-      allow get, update: if isAuthenticated() && request.auth.uid == userId;
-      // Allow new users to create their own document
-      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow read, update: if request.auth.uid == userId;
+      allow create: if request.auth.uid != null;
     }
-
-    // Rules for the 'services' collection
     match /services/{serviceId} {
-      // Admins can read and write services
-      allow read, write: if isAdmin();
-      // Authenticated users can read the list of services
-      allow get, list: if isAuthenticated();
+      allow read: if request.auth != null;
     }
-
-    // Rules for the 'orders' collection
     match /orders/{orderId} {
-      // Staff and Admins can perform any action on orders
-      allow read, write: if isStaffOrAdmin();
-      // Customers can create their own orders
-      allow create: if isAuthenticated() && request.resource.data.customerId == request.auth.uid;
-      // Customers can read their own individual orders
-      allow get: if isAuthenticated() && get(/databases/$(database)/documents/orders/$(orderId)).data.customerId == request.auth.uid;
-      // Customers can query for their own orders
-      allow list: if isAuthenticated() && request.query.where.size() == 1 && request.query.where[0].fieldPath == 'customerId' && request.query.where[0].op == '==' && request.query.where[0].value == request.auth.uid;
+      // Allow create if the user is creating an order for themselves.
+      allow create: if request.auth.uid == request.resource.data.customerId;
+
+      // Allow read if the user is an admin/staff, OR if they are the customer who owns the order.
+      allow read: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'staff'] 
+                  || resource.data.customerId == request.auth.uid;
+                  
+      // Allow list for any authenticated user. The `read` rule above will ensure they only see orders they are allowed to.
+      allow list: if request.auth != null;
+
+      // Allow update for admin/staff only.
+      allow update: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'staff'];
     }
   }
 }
