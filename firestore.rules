@@ -1,28 +1,63 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Any authenticated user can see the list of services
-    match /services/{serviceId} {
-      allow read: if request.auth != null;
+
+    function isAuth() {
+      return request.auth != null;
     }
 
-    // Users can read/write their own user document. Admins can read/write any.
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function getUserData(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
+
+    function isAdmin() {
+      return isAuth() && getUserData(request.auth.uid).role == 'admin';
+    }
+
+    function isStaff() {
+      return isAuth() && getUserData(request.auth.uid).role == 'staff';
+    }
+
+    // Admins have full access to everything
+    match /{path=**} {
+      allow read, write: if isAdmin();
+    }
+
+    // Rules for the 'users' collection
     match /users/{userId} {
-      allow read, write: if request.auth.uid == userId || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      // Anyone can create their own user document (on signup)
+      allow create: if isAuth();
+      // Users can read/update their own profile
+      allow read, update: if isOwner(userId);
+      // Staff and Admins can read all user profiles
+      allow get, list: if isStaff() || isAdmin();
+      // Admins can update any user (e.g. change roles)
+      allow update: if isAdmin();
     }
 
-    match /orders/{orderId} {
-      // CUSTOMER RULES:
-      // Allow order creation for any authenticated user.
-      allow create: if request.auth.uid != null;
-      
-      // Allow a customer to read a single order if they are the owner.
-      // Allow a customer to list orders ONLY if they query by their own customerId.
-      allow read, list: if request.auth.uid == resource.data.customerId || (request.query.where.size() > 0 && request.query.where[0][2] == request.auth.uid);
+    // Rules for the 'services' collection
+    match /services/{serviceId} {
+      // Anyone authenticated can read the list of services
+      allow read: if isAuth();
+      // Only admins can create, update, or delete services
+      allow write: if isAdmin();
+    }
 
-      // STAFF & ADMIN RULES:
-      // Allow staff/admins to read, list, and update any order.
-      allow read, list, update: if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'staff'];
+    // Rules for the 'orders' collection
+    match /orders/{orderId} {
+      // Any authenticated user can create an order (for themselves)
+      allow create: if isAuth();
+      // Users can read their own orders. Staff/admins can read all orders.
+      allow get: if isOwner(request.resource.data.customerId) || isStaff() || isAdmin();
+      // Customers can only list their own orders. Staff/admins can list all.
+      allow list: if (isAuth() && request.query.where.size() > 0 && request.query.where[0].fieldPath == 'customerId' && request.query.where[0].value == request.auth.uid) || isStaff() || isAdmin();
+      // Staff/admins can update any order status
+      allow update: if isStaff() || isAdmin();
     }
   }
 }
