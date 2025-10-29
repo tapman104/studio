@@ -14,9 +14,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User, Bug, Separator } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User, Bug } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
+import { Separator } from '@/components/ui/separator';
 
 type NavLink = {
   href: string;
