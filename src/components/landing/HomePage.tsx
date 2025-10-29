@@ -11,7 +11,6 @@ import { AuthProvider } from '@/hooks/use-auth';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogoutButton } from '../dashboard/LogoutButton';
-import { auth } from '@/lib/firebase/config';
 
 const features = [
   {
@@ -84,7 +83,7 @@ function HeaderAuthButton() {
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar>
-                  <AvatarImage src={user?.photoURL ?? ''} />
+                  <AvatarImage src={user?.photoURL || undefined} />
                   <AvatarFallback>{user?.displayName ? getInitials(user.displayName) : 'U'}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>

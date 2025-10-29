@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -35,7 +36,7 @@ export default function ProfilePage() {
         <CardHeader>
           <div className="flex items-center gap-4">
             <Avatar className="h-16 w-16">
-              <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? ''} />
+              <AvatarImage src={user.photoURL || undefined} alt={user.displayName ?? ''} />
               <AvatarFallback>{user.displayName ? getInitials(user.displayName) : 'U'}</AvatarFallback>
             </Avatar>
             <div>

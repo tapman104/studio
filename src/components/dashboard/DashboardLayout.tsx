@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -149,7 +150,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar>
-                  <AvatarImage src={user?.photoURL ?? ''} />
+                  <AvatarImage src={user?.photoURL || undefined} />
                   <AvatarFallback>{user?.displayName ? getInitials(user.displayName) : 'U'}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
