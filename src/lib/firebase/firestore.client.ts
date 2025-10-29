@@ -173,7 +173,7 @@ export const getCustomerOrders = async (customerId: string): Promise<Order[]> =>
     } catch (error: any) {
         if (error.code === 'permission-denied') {
             const permissionError = new FirestorePermissionError({
-                path: ordersQuery.toString(), // A reasonable representation of the query path
+                path: 'orders',
                 operation: 'list',
             });
             errorEmitter.emit('permission-error', permissionError);
