@@ -3,11 +3,14 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Smartphone, BatteryCharging, ScreenShare, Component } from 'lucide-react';
+import { ArrowRight, Smartphone, BatteryCharging, ScreenShare, Component, User, LayoutDashboard, LogOut } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/use-auth';
 import { AuthProvider } from '@/hooks/use-auth';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { LogoutButton } from '../dashboard/LogoutButton';
 
 const features = [
   {
@@ -65,18 +68,45 @@ function HeaderAuthButton() {
     if (loading) {
       return (
         <Button disabled>
-          Get Started <ArrowRight className="ml-2 h-4 w-4" />
+          <ArrowRight className="ml-2 h-4 w-4 animate-spin" />
         </Button>
       );
     }
+
+    const getInitials = (name: string) => {
+        return name.split(' ').map(n => n[0]).join('').toUpperCase();
+    };
   
     if (user) {
       return (
-        <Button asChild>
-          <Link href="/dashboard">
-            My Dashboard <ArrowRight className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="secondary" size="icon" className="rounded-full">
+                <Avatar>
+                  <AvatarImage src={user?.photoURL ?? ''} />
+                  <AvatarFallback>{user?.displayName ? getInitials(user.displayName) : 'U'}</AvatarFallback>
+                </Avatar>
+                <span className="sr-only">Toggle user menu</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild className="cursor-pointer">
+                  <Link href={`/dashboard`}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
+              </DropdownMenuItem>
+               <DropdownMenuItem asChild className="cursor-pointer">
+                  <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                   <button onClick={() => auth.signOut()} className="w-full text-left">
+                     <LogOut className="mr-2 h-4 w-4" />
+                     Log out
+                   </button>
+                 </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
       );
     }
   
