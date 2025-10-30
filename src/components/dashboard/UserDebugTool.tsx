@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -5,9 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { Loader2, AlertTriangle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { checkUserInAuth, checkUserInFirestore, createMissingUserDoc } from '@/lib/firebase/firestore.client';
 import { User } from '@/types';
 
@@ -111,7 +111,7 @@ export default function UserDebugTool() {
 
         {showFixButton && (
              <Alert variant="destructive">
-                <ExclamationTriangleIcon className="h-4 w-4" />
+                <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Discrepancy Found!</AlertTitle>
                 <AlertDescription className="flex items-center justify-between">
                     <p>User exists in Authentication but is missing a document in Firestore. This will prevent them from appearing in user lists.</p>
