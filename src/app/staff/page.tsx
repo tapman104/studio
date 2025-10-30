@@ -1,11 +1,11 @@
 
 import OrdersClient from '@/components/dashboard/OrdersClient';
 import UsersClient from '@/components/dashboard/UsersClient';
-import { getOrders, getUsers } from '@/lib/firebase/firestore.server';
+import { getOrders } from '@/lib/firebase/firestore.server';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default async function StaffDashboardPage() {
-  const [initialOrders, initialUsers] = await Promise.all([getOrders(), getUsers()]);
+  const initialOrders = await getOrders();
 
   return (
     <div className="space-y-6">
@@ -22,7 +22,7 @@ export default async function StaffDashboardPage() {
             <OrdersClient initialOrders={initialOrders} userRole="staff" />
         </TabsContent>
         <TabsContent value="users">
-            <UsersClient initialUsers={initialUsers} />
+            <UsersClient />
         </TabsContent>
       </Tabs>
     </div>

@@ -1,7 +1,9 @@
+
 'use client';
 
 import { useState } from 'react';
 import type { User } from '@/types';
+import { useUsers } from '@/hooks/use-users';
 import {
   Table,
   TableBody,
@@ -25,14 +27,9 @@ import { Switch } from '../ui/switch';
 import { useAuth } from '@/hooks/use-auth';
 import { Skeleton } from '../ui/skeleton';
 
-type UsersClientProps = {
-    initialUsers?: User[];
-}
-
-export default function UsersClient({ initialUsers = [] }: UsersClientProps) {
+export default function UsersClient() {
   const { user: currentUser } = useAuth();
-  const [users, setUsers] = useState<User[]>(initialUsers);
-  const [loading, setLoading] = useState(!initialUsers.length && typeof initialUsers === 'undefined');
+  const { users, loading } = useUsers();
   const { toast } = useToast();
   
   const isViewingAdmin = currentUser?.role === 'admin';
@@ -43,8 +40,6 @@ export default function UsersClient({ initialUsers = [] }: UsersClientProps) {
     try {
         await updateUserRole(uid, newRole);
         toast({ title: "Role Updated", description: `User role change initiated. The list will update shortly.` });
-        // Optimistic update
-        setUsers(users.map(u => u.uid === uid ? { ...u, role: newRole } : u));
     } catch (error) {
         toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user role." });
     }
@@ -54,8 +49,6 @@ export default function UsersClient({ initialUsers = [] }: UsersClientProps) {
     try {
         await setUserDisabledStatus(uid, disabled);
         toast({ title: "Status Updated", description: `User status change initiated. The list will update shortly.` });
-        // Optimistic update
-        setUsers(users.map(u => u.uid === uid ? { ...u, disabled } : u));
     } catch (error) {
         toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user status." });
     }
