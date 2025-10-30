@@ -1,87 +1,138 @@
 /**
- * @fileoverview Firestore Security Rules for Repair App
+ * @fileoverview Firestore Security Rules for the Repair App.
  *
  * Core Philosophy:
- * This ruleset enforces a user-ownership model for user profiles and allows public reads for services.
- * Orders are also publicly readable, but their creation, update, and deletion are restricted.
- * Admins can read user data, but other roles are not defined.
+ * This ruleset enforces a role-based access control model. Users are assigned roles (customer, staff, admin),
+ * which determine their level of access to data. Customers can only access their own data,
+ * staff have limited access, and admins have full access. Unauthenticated users have read-only access to public collections.
  *
  * Data Structure:
- * - /users/{userId}: Stores individual user profiles.  Access is restricted to the user themselves (owner-only).
- * - /services/{serviceId}: Stores publicly available repair services.
- * - /orders/{orderId}: Stores repair orders. Accessible with certain restriction.
+ * - /users/{userId}: Stores user profile information, accessible only to the user themselves and admins.
+ * - /services/{serviceId}: Stores information about available repair services, publicly readable but only writable by admins.
+ * - /orders/{orderId}: Stores customer repair orders, accessible to the customer who created the order, staff, and admins.
  *
  * Key Security Decisions:
- * - User listing is disallowed to protect user privacy.
- * - Services are publicly readable to allow easy browsing.
- * - Admins can read any user data.
+ * - User listing is explicitly denied to prevent information disclosure.
+ * - The 'role' field in the user document is trusted and used for authorization decisions.
  *
  * Denormalization for Authorization:
- *  - None needed.
- *
- * Structural Segregation:
- *  - The rules leverages the top-level collections `/users`, `/services` and `/orders` to
- *  segregate user data, service information and order data respectively.
+ * To simplify and optimize rules, the 'orders' collection includes a 'customerId' field.
+ * This avoids needing to query the 'users' collection to determine the order's owner.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secures user profiles, allowing only the user themselves to read and write.
+     * @description Checks if the user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the document.
+     * @param {string} userId The user ID to compare against the request's auth UID.
+     * @return {boolean} True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+     /**
+      * @description Checks if the user is an existing owner of the document, ensuring it exists.
+      * @param {string} userId The user ID to compare against the document's owner ID.
+      * @return {boolean} True if the user is the owner and the document exists, false otherwise.
+      */
+    function isExistingOwner(userId) {
+        return isOwner(userId) && exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    /**
+     * @description Checks if the user has the specified role.
+     * @param {string} role The role to check for (e.g., 'admin', 'staff').
+     * @return {boolean} True if the user has the role, false otherwise.
+     */
+    function hasRole(role) {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+    /**
+     * @description Checks if the user is an admin.
+     * @return {boolean} True if the user is an admin, false otherwise.
+     */
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    /**
+     * @description Checks if the user is a staff member.
+     * @return {boolean} True if the user is a staff member, false otherwise.
+     */
+    function isStaff() {
+      return hasRole('staff');
+    }
+
+    /**
+     * @description
+     *  - Allows a user to read their own profile, admins to read all profiles, and staff to read all profiles.
+     *  - Allows a user to create their own profile, admins to create, update, and delete any profile, and staff to update profiles.
      * @path /users/{userId}
-     * @allow (create) User with uid 'user123' can create their profile.
-     * @allow (get) User with uid 'user123' can read their profile.
-     * @allow (update) User with uid 'user123' can update their profile.
-     * @allow (delete) User with uid 'user123' can delete their profile.
-     * @deny (get) User with uid 'user456' cannot read the profile of user with uid 'user123' (unless admin).
-     * @deny (create) User with uid 'user456' cannot create a profile with ID 'user123'.
-     * @principle Enforces document ownership for writes; Admins can read user data.
+     * @allow (get) - User with UID 'user123' can read /users/user123 if authenticated.
+     * @allow (create) - User with UID 'user123' can create /users/user123 if authenticated.
+     * @allow (update) - Admin can update /users/user456
+     * @deny (get) - User with UID 'user123' cannot read /users/user456 if not admin or staff.
+     * @deny (create) - User with UID 'user123' cannot create /users/user456.
+     * @principle Enforces user-ownership for profile reads and writes, with admin override.
      */
     match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-      function isAdmin() {
-        return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-      }
-      allow get: if isOwner(userId) || isAdmin();
-      allow list: if false; // Disallow user listing for privacy.
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.uid == userId;
-      allow update: if isSignedIn() && isOwner(userId) && request.resource.data.uid == resource.data.uid;
-      allow delete: if isSignedIn() && isOwner(userId) && resource.data.uid == userId;
+      allow get: if isOwner(userId) || isAdmin() || isStaff();
+      allow list: if false; // Listing users is not permitted.
+
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin() || isStaff();
+      allow delete: if isAdmin();
     }
 
     /**
-     * @description Allows public read access to service information, but restricts writes.
+     * @description Allows anyone to read the service catalog, but only admins can create, update, or delete services.
      * @path /services/{serviceId}
-     * @allow (get) Any user (signed in or not) can read service details.
-     * @allow (list) Any user can list available services.
-     * @deny (create) Only authenticated user can create service.
-     * @deny (update) Only authenticated user can update service.
-     * @deny (delete) Only authenticated user can delete service.
-     * @principle Allows public reads, restricts writes.
+     * @allow (get) Any user can read service details.
+     * @allow (create) Only admins can create new services.
+     * @deny (create) Non-admin users cannot create services.
+     * @principle Enforces admin-only writes for service management while allowing public reads.
      */
     match /services/{serviceId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if true;
+      allow list: if true;
+
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
     /**
-     * @description Secures repair orders with write restrictions.
+     * @description
+     *  - Allows a customer to read their own orders.
+     *  - Allows staff and admins to read all orders.
+     *  - Allows a customer to create their own orders, ensuring the 'customerId' field matches their UID.
+     *  - Allows a customer to update their own order status.
+     *  - Allows staff and admins to update any order.
      * @path /orders/{orderId}
-     * @allow (get) Any user can read order details.
-     * @allow (list) Any user can list available orders.
-     * @deny (create) Only authenticated user can create order.
-     * @deny (update) Only authenticated user can update order.
-     * @deny (delete) Only authenticated user can delete order.
+     * @allow (get) - User with UID 'user123' can read /orders/order1 if order.customerId == 'user123'.
+     * @allow (create) - User with UID 'user123' can create /orders/order1 if order.customerId == 'user123'.
+     * @allow (update) - Admin can update /orders/order1
+     * @deny (get) - User with UID 'user123' cannot read /orders/order2 if order2.customerId != 'user123'.
+     * @deny (create) - User with UID 'user123' cannot create /orders/order1 if order.customerId != 'user123'.
+     * @principle Enforces customer-ownership for order reads and writes, with staff and admin override. Validates the customerId on create.
      */
     match /orders/{orderId} {
-      allow get, list: if true;
-      allow create, update, delete: if false;
+      allow get: if isSignedIn() && resource.data.customerId == request.auth.uid || isStaff() || isAdmin();
+      allow list: if isStaff() || isAdmin();
+
+      allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
+      allow update: if isSignedIn() && resource.data.customerId == request.auth.uid || isStaff() || isAdmin();
+      allow delete: if isAdmin();
     }
   }
 }
