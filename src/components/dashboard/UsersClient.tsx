@@ -1,7 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { collection, onSnapshot, query } from 'firebase/firestore';
+import { useState } from 'react';
 import type { User } from '@/types';
 import {
   Table,
@@ -24,69 +23,39 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
 import { useAuth } from '@/hooks/use-auth';
-import { db } from '@/lib/firebase/config';
 import { Skeleton } from '../ui/skeleton';
-import { FirestorePermissionError } from '@/lib/firebase/errors';
-import { errorEmitter } from '@/lib/firebase/error-emitter';
 
-export default function UsersClient() {
+type UsersClientProps = {
+    initialUsers?: User[];
+}
+
+export default function UsersClient({ initialUsers = [] }: UsersClientProps) {
   const { user: currentUser } = useAuth();
-  const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<User[]>(initialUsers);
+  const [loading, setLoading] = useState(!initialUsers.length && typeof initialUsers === 'undefined');
   const { toast } = useToast();
   
   const isViewingAdmin = currentUser?.role === 'admin';
-
-  useEffect(() => {
-    const usersQuery = query(collection(db, 'users'));
-    const unsubscribe = onSnapshot(usersQuery, 
-      (snapshot) => {
-        const usersData = snapshot.docs.map(doc => ({
-          uid: doc.id,
-          ...doc.data()
-        } as User));
-        setUsers(usersData);
-        setLoading(false);
-      },
-      (error) => {
-        console.error("Error fetching users:", error);
-        if (error.code === 'permission-denied') {
-          const permissionError = new FirestorePermissionError({
-              path: 'users',
-              operation: 'list',
-          });
-          errorEmitter.emit('permission-error', permissionError);
-        }
-        toast({
-          variant: 'destructive',
-          title: 'Error',
-          description: 'Could not fetch users. You may not have permission.'
-        });
-        setLoading(false);
-      }
-    );
-
-    return () => unsubscribe();
-  }, [toast]);
-
-
+  
   const handleRoleChange = async (uid: string, newRole: User['role']) => {
     if (!newRole) return;
     
-    // Optimistic update is handled by onSnapshot listener
     try {
         await updateUserRole(uid, newRole);
-        toast({ title: "Role Updated", description: `User role change initiated.` });
+        toast({ title: "Role Updated", description: `User role change initiated. The list will update shortly.` });
+        // Optimistic update
+        setUsers(users.map(u => u.uid === uid ? { ...u, role: newRole } : u));
     } catch (error) {
         toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user role." });
     }
   };
 
   const handleStatusChange = async (uid: string, disabled: boolean) => {
-    // Optimistic update is handled by onSnapshot listener
     try {
         await setUserDisabledStatus(uid, disabled);
-        toast({ title: "Status Updated", description: `User status change initiated.` });
+        toast({ title: "Status Updated", description: `User status change initiated. The list will update shortly.` });
+        // Optimistic update
+        setUsers(users.map(u => u.uid === uid ? { ...u, disabled } : u));
     } catch (error) {
         toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user status." });
     }
