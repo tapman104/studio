@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { collection, onSnapshot, query } from 'firebase/firestore';
 import type { User } from '@/types';
 import {
   Table,
@@ -23,48 +24,75 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '../ui/badge';
 import { Switch } from '../ui/switch';
 import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase/config';
+import { Skeleton } from '../ui/skeleton';
+import { FirestorePermissionError } from '@/lib/firebase/errors';
+import { errorEmitter } from '@/lib/firebase/error-emitter';
 
-type UsersClientProps = {
-  initialUsers: User[];
-};
-
-export default function UsersClient({ initialUsers }: UsersClientProps) {
+export default function UsersClient() {
   const { user: currentUser } = useAuth();
-  const [users, setUsers] = useState(initialUsers);
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
   const { toast } = useToast();
   
   const isViewingAdmin = currentUser?.role === 'admin';
 
+  useEffect(() => {
+    const usersQuery = query(collection(db, 'users'));
+    const unsubscribe = onSnapshot(usersQuery, 
+      (snapshot) => {
+        const usersData = snapshot.docs.map(doc => ({
+          uid: doc.id,
+          ...doc.data()
+        } as User));
+        setUsers(usersData);
+        setLoading(false);
+      },
+      (error) => {
+        console.error("Error fetching users:", error);
+        if (error.code === 'permission-denied') {
+          const permissionError = new FirestorePermissionError({
+              path: 'users',
+              operation: 'list',
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        }
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Could not fetch users. You may not have permission.'
+        });
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [toast]);
+
+
   const handleRoleChange = async (uid: string, newRole: User['role']) => {
     if (!newRole) return;
-    const originalUsers = [...users];
-    const updatedUsers = users.map(u => u.uid === uid ? { ...u, role: newRole } : u);
-    setUsers(updatedUsers);
-
+    
+    // Optimistic update is handled by onSnapshot listener
     try {
         await updateUserRole(uid, newRole);
-        toast({ title: "Role Updated", description: `User role changed to ${newRole}.` });
+        toast({ title: "Role Updated", description: `User role change initiated.` });
     } catch (error) {
-        setUsers(originalUsers);
         toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user role." });
     }
   };
 
   const handleStatusChange = async (uid: string, disabled: boolean) => {
-    const originalUsers = [...users];
-    const updatedUsers = users.map(u => u.uid === uid ? { ...u, disabled } : u);
-    setUsers(updatedUsers);
-
+    // Optimistic update is handled by onSnapshot listener
     try {
         await setUserDisabledStatus(uid, disabled);
-        toast({ title: "Status Updated", description: `User has been ${disabled ? 'disabled' : 'enabled'}.` });
+        toast({ title: "Status Updated", description: `User status change initiated.` });
     } catch (error) {
-        setUsers(originalUsers);
         toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user status." });
     }
   };
 
-  const getRoleVariant = (role: User['role']) => {
+  const getRoleVariant = (role?: User['role']) => {
     switch (role) {
       case 'admin': return 'destructive';
       case 'staff': return 'secondary';
@@ -75,6 +103,39 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
 
   const getStatusVariant = (disabled?: boolean) => {
     return disabled ? 'secondary' : 'default';
+  }
+
+  if (loading) {
+    return (
+        <Card>
+            <CardContent className="p-0">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Role</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Change Role</TableHead>
+                            <TableHead className="text-right">Enable/Disable</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {[...Array(3)].map((_, i) => (
+                            <TableRow key={i}>
+                                <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-40" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-12" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-8 w-[140px] ml-auto" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-6 w-11 ml-auto" /></TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+    );
   }
 
   return (
@@ -101,7 +162,7 @@ export default function UsersClient({ initialUsers }: UsersClientProps) {
                 <TableCell className="font-medium">{user.name || user.displayName}</TableCell>
                 <TableCell>{user.email}</TableCell>
                 <TableCell>
-                  <Badge variant={getRoleVariant(user.role)}>{user.role}</Badge>
+                  <Badge variant={getRoleVariant(user.role)}>{user.role || 'N/A'}</Badge>
                 </TableCell>
                 <TableCell>
                   <Badge variant={getStatusVariant(user.disabled)}>{user.disabled ? 'Disabled' : 'Active'}</Badge>
