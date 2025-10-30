@@ -60,5 +60,6 @@ export const getUsers = async (): Promise<User[]> => {
     if (!adminDb) return [];
     const usersCol = adminDb.collection('users');
     const usersSnapshot = await usersCol.get();
-    return usersSnapshot.docs.map(doc => ({ ...doc.data() } as User));
+    // Ensure the document ID is always included as the uid
+    return usersSnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as User));
 };
