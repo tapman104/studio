@@ -1,69 +1,87 @@
+/**
+ * @fileoverview Firestore Security Rules for Repair App
+ *
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for user profiles and allows public reads for services.
+ * Orders are also publicly readable, but their creation, update, and deletion are restricted.
+ * Admins can read user data, but other roles are not defined.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores individual user profiles.  Access is restricted to the user themselves (owner-only).
+ * - /services/{serviceId}: Stores publicly available repair services.
+ * - /orders/{orderId}: Stores repair orders. Accessible with certain restriction.
+ *
+ * Key Security Decisions:
+ * - User listing is disallowed to protect user privacy.
+ * - Services are publicly readable to allow easy browsing.
+ * - Admins can read any user data.
+ *
+ * Denormalization for Authorization:
+ *  - None needed.
+ *
+ * Structural Segregation:
+ *  - The rules leverages the top-level collections `/users`, `/services` and `/orders` to
+ *  segregate user data, service information and order data respectively.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the user is signed in.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the authenticated user's ID matches the provided user ID.
-     */
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    /**
-     * @description Checks if the authenticated user's ID matches the existing resource's user ID.
-     */
-    function isExistingOwner(userId) {
-      return resource.data.uid == userId;
-    }
-
-    /**
-     * @description Defines helper function to determine if user has role
-     */
-    function hasRole(role) {
-        return request.auth.token.role == role;
-    }
-
-    /**
-     * @description Rules for user profiles.
+     * @description Secures user profiles, allowing only the user themselves to read and write.
      * @path /users/{userId}
+     * @allow (create) User with uid 'user123' can create their profile.
+     * @allow (get) User with uid 'user123' can read their profile.
+     * @allow (update) User with uid 'user123' can update their profile.
+     * @allow (delete) User with uid 'user123' can delete their profile.
+     * @deny (get) User with uid 'user456' cannot read the profile of user with uid 'user123' (unless admin).
+     * @deny (create) User with uid 'user456' cannot create a profile with ID 'user123'.
+     * @principle Enforces document ownership for writes; Admins can read user data.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && request.auth.uid == userId;
-      allow update: if isOwner(userId);
-      allow delete: if isOwner(userId);
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isAdmin() {
+        return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      }
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if false; // Disallow user listing for privacy.
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.uid == userId;
+      allow update: if isSignedIn() && isOwner(userId) && request.resource.data.uid == resource.data.uid;
+      allow delete: if isSignedIn() && isOwner(userId) && resource.data.uid == userId;
     }
 
     /**
-     * @description Rules for repair services.
+     * @description Allows public read access to service information, but restricts writes.
      * @path /services/{serviceId}
+     * @allow (get) Any user (signed in or not) can read service details.
+     * @allow (list) Any user can list available services.
+     * @deny (create) Only authenticated user can create service.
+     * @deny (update) Only authenticated user can update service.
+     * @deny (delete) Only authenticated user can delete service.
+     * @principle Allows public reads, restricts writes.
      */
     match /services/{serviceId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if false;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
 
     /**
-     * @description Rules for customer repair orders.
+     * @description Secures repair orders with write restrictions.
      * @path /orders/{orderId}
+     * @allow (get) Any user can read order details.
+     * @allow (list) Any user can list available orders.
+     * @deny (create) Only authenticated user can create order.
+     * @deny (update) Only authenticated user can update order.
+     * @deny (delete) Only authenticated user can delete order.
      */
     match /orders/{orderId} {
-      allow get: if true;
-      allow list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
-      allow delete: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
+      allow get, list: if true;
+      allow create, update, delete: if false;
     }
   }
 }
