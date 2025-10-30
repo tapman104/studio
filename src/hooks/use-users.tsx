@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { collection, onSnapshot, Query } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import type { User } from '@/types';
 import { useAuth } from './use-auth';
@@ -15,19 +15,27 @@ export function useUsers() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!currentUser) {
-        setLoading(false);
-        return;
+    // If we are waiting for auth or the user has no role, do nothing.
+    if (!currentUser || !currentUser.role) {
+      setLoading(false);
+      return;
     };
+
+    // Only admins and staff should be able to fetch the full user list.
+    if (currentUser.role !== 'admin' && currentUser.role !== 'staff') {
+      setUsers([]);
+      setLoading(false);
+      return;
+    }
 
     const usersColRef = collection(db, 'users');
 
-    const unsubscribe = onSnapshot(usersColRef, 
+    const unsubscribe = onSnapshot(usersColRef as Query<User>, 
       (snapshot) => {
         const usersData = snapshot.docs.map(doc => ({
           uid: doc.id,
           ...doc.data()
-        } as User));
+        }));
         setUsers(usersData);
         setLoading(false);
       },
