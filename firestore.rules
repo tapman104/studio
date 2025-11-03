@@ -8,7 +8,7 @@ service cloud.firestore {
     }
 
     function isOwner(userId) {
-      return request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
     // Check for admin custom claim. This is more secure than a document-based role.
@@ -16,16 +16,19 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.role == 'admin';
     }
 
+    // New helper for Staff role check via custom claim
+    function isStaff() {
+      return isSignedIn() && (request.auth.token.role == 'staff' || isAdmin());
+    }
+
     match /users/{userId} {
-      // Admins can get/update/delete any user.
-      // Regular users can only get/update/delete their own document.
-      allow get, update, delete: if isSignedIn() && (isOwner(userId) || isAdmin());
-      
-      // Only admins can list all users.
-      allow list: if isAdmin();
-      
-      // Any signed-in user can create their own user document.
-      allow create: if isSignedIn() && isOwner(userId);
+      // READ: Admins and Staff can get any user. Regular users can only get their own document.
+      allow get: if isStaff() || isOwner(userId);
+      // LIST: Admins and Staff can list all users.
+      allow list: if isStaff();
+      // WRITE: Admins can create/update/delete any user. Regular users can only create/update their own.
+      allow create, update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
     }
 
     // Public read for services, admin write
@@ -35,17 +38,16 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      // READ: An admin or the user who owns the order can get a single document.
-      allow get: if isSignedIn() && (isAdmin() || resource.data.customerId == request.auth.uid);
-      
-      // LIST: No one is allowed to list orders directly.
-      allow list: if false;
-      
+      // READ: Admins or Staff can get any order. Customers can get their own.
+      allow get: if isStaff() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      // LIST: Admins or Staff can list all orders. Customers can query for their own.
+      allow list: if isStaff() || (isSignedIn() && request.query.where.customerId == request.auth.uid);
       // CREATE: A signed-in user can create an order for themselves.
       allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
-      
-      // UPDATE/DELETE: Only admins or the user who owns the order can update or delete it.
-      allow update, delete: if isSignedIn() && (isAdmin() || resource.data.customerId == request.auth.uid);
+      // UPDATE: Admins or Staff can update any order. Customers can update their own.
+      allow update: if isStaff() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      // DELETE: Only Admins can delete orders.
+      allow delete: if isAdmin();
     }
   }
 }
