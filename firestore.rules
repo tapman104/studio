@@ -28,17 +28,14 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      // GET: Admins can get any user doc. Regular users can only get their own.
-      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+      // GET, UPDATE, DELETE: Admins can get/update/delete any user doc. Regular users can only get/update/delete their own.
+      allow get, update, delete: if isSignedIn() && (isOwner(userId) || isAdmin());
 
       // LIST: Only admins can list all users.
       allow list: if isAdmin();
 
       // CREATE: Any signed-in user can create their own user document upon signup.
       allow create: if isSignedIn() && isOwner(userId);
-      
-      // UPDATE, DELETE: Admins can update/delete any user. Regular users can only update/delete their own.
-      allow update, delete: if isSignedIn() && (isOwner(userId) || isAdmin());
     }
 
     // Public read for services, admin write
@@ -54,7 +51,7 @@ service cloud.firestore {
       
       // List: Admins can list all orders. Customers can only list their own.
       // This rule requires that a non-admin's query MUST include `where('customerId', '==', request.auth.uid)`.
-      allow list: if isSignedIn() && (request.query.where.size() > 0 && request.query.where.customerId == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && request.query.where.customerId == request.auth.uid);
       
       // Create: A signed-in user can create an order.
       allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
