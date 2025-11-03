@@ -1,14 +1,3 @@
-/**
- * @file Firestore Security Rules
- * @description This ruleset enforces a role-based access control model using custom claims.
- *
- * Key Security Decisions:
- * - User listing is restricted to admins only.
- * - Users can only read and write their own user document.
- * - Admins (via custom claims) have full access to all user data.
- * - Services are publicly readable but writable only by admins.
- * - Orders are private to the customer who created them, but manageable by admins.
- */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -46,17 +35,17 @@ service cloud.firestore {
 
     // Customers can create/read their own orders. Admins can manage all orders.
     match /orders/{orderId} {
-      // Read: An admin can get any order. A user can only get their own order.
+      // READ: An admin can get any order. A user can only get their own order.
       allow get: if isSignedIn() && (resource.data.customerId == request.auth.uid || isAdmin());
       
-      // List: Admins can list all orders. Customers can only list their own.
+      // LIST: Admins can list all orders. Customers can only list their own.
       // This rule requires that a non-admin's query MUST include `where('customerId', '==', request.auth.uid)`.
       allow list: if isAdmin() || (isSignedIn() && request.query.where.customerId == request.auth.uid);
       
-      // Create: A signed-in user can create an order.
+      // CREATE: A signed-in user can create an order for themselves.
       allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
       
-      // Update/Delete: Only admins can update or delete orders.
+      // UPDATE/DELETE: Only admins can update or delete orders.
       allow update, delete: if isAdmin();
     }
   }
