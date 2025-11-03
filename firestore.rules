@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -11,14 +12,18 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Check for admin custom claim. This is more secure than a document-based role.
-    function isAdmin() {
-      return isSignedIn() && request.auth.token.role == 'admin';
+    // Role check functions using document data, not custom claims.
+    // This allows you to set roles directly in the /users/{uid} document.
+    function getUserRole(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
     }
 
-    // New helper for Staff role check via custom claim
+    function isAdmin() {
+      return isSignedIn() && getUserRole(request.auth.uid) == 'admin';
+    }
+
     function isStaff() {
-      return isSignedIn() && (request.auth.token.role == 'staff' || isAdmin());
+      return isSignedIn() && (getUserRole(request.auth.uid) == 'staff' || isAdmin());
     }
 
     match /users/{userId} {
