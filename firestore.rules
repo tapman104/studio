@@ -50,11 +50,15 @@ service cloud.firestore {
     // Customers can create/read their own orders. Admins can manage all orders.
     match /orders/{orderId} {
       // Read: An admin can get any order. A user can only get their own order.
-      allow get: if isSignedIn() && (isOwner(resource.data.customerId) || isAdmin());
+      allow get: if isSignedIn() && (resource.data.customerId == request.auth.uid || isAdmin());
+      
       // List: Admins can list all orders. Customers can only list their own.
-      allow list: if isSignedIn() && (request.query.where.size() > 0 && request.query.where[0][2] == request.auth.uid || isAdmin());
+      // This rule requires that a non-admin's query MUST include `where('customerId', '==', request.auth.uid)`.
+      allow list: if isSignedIn() && (request.query.where.size() > 0 && request.query.where.customerId == request.auth.uid || isAdmin());
+      
       // Create: A signed-in user can create an order.
-      allow create: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
+      
       // Update/Delete: Only admins can update or delete orders.
       allow update, delete: if isAdmin();
     }
