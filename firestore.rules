@@ -1,66 +1,17 @@
 /**
  * @file Firestore Security Rules
- * @description This ruleset enforces a role-based access control model with user-owned data.
- *
- * Data Structure:
- * - /users/{userId}: Stores user profiles. Accessible only to the user themselves and admins.
- * - /services/{serviceId}: Stores public service information. Publicly readable.
- * - /orders/{orderId}: Stores order information.
+ * @description This ruleset enforces a role-based access control model using custom claims.
  *
  * Key Security Decisions:
  * - User listing is restricted to admins only.
  * - Users can only read and write their own user document.
- * - Public read access for services, but writes are restricted.
+ * - Admins (via custom claims) have full access to all user data.
+ * - Services are publicly readable but writable only by admins.
+ * - Orders are private to the customer who created them, but manageable by admins.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * @description Controls access to user profile data.
-     * @path /users/{userId}
-     * @allow (get, update, delete) User with matching UID can access their own data.
-     * @allow (list) Users with role "admin" can list all users.
-     * @allow (create) User with matching UID can create their own data.
-     * @deny (get, update, delete) Non-admin user tries to access another user's data.
-     * @deny (list) Non-admin user tries to list all users.
-     * @principle Enforces user-ownership for data access and restricts user listing.
-     */
-    match /users/{userId} {
-      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
-      allow list: if isAdmin();
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId);
-      allow delete: if isSignedIn() && isOwner(userId);
-    }
-
-    /**
-     * @description Controls access to service data.
-     * @path /services/{serviceId}
-     * @allow (get, list) Public access to read service information.
-     * @deny (create, update, delete) No public write access to service information.
-     * @principle Allows public reads but restricts writes for service data.
-     */
-    match /services/{serviceId} {
-      allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
-    }
-
-    /**
-     * @description Controls access to order data.
-     * @path /orders/{orderId}
-     * @allow (get, list) Public access to read order information.
-     * @deny (create, update, delete) No public write access to order information.
-     * @principle Allows public reads but restricts writes for order data.
-     */
-    match /orders/{orderId} {
-      allow get, list: if true;
-      allow create: if isAdmin();
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
-    }
 
     // Helper functions
     function isSignedIn() {
@@ -71,21 +22,41 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
 
+    // Check for admin custom claim. This is more secure than a document-based role.
     function isAdmin() {
-        return request.auth.token.role == 'admin';
+      return request.auth.token.role == 'admin';
+    }
+
+    match /users/{userId} {
+      // GET: Admins can get any user doc. Regular users can only get their own.
+      allow get: if isSignedIn() && (isOwner(userId) || isAdmin());
+
+      // LIST: Only admins can list all users.
+      allow list: if isAdmin();
+
+      // CREATE: Any signed-in user can create their own user document upon signup.
+      allow create: if isSignedIn() && isOwner(userId);
+      
+      // UPDATE, DELETE: Admins can update/delete any user. Regular users can only update/delete their own.
+      allow update, delete: if isSignedIn() && (isOwner(userId) || isAdmin());
+    }
+
+    // Public read for services, admin write
+    match /services/{serviceId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Customers can create/read their own orders. Admins can manage all orders.
+    match /orders/{orderId} {
+      // Read: An admin can get any order. A user can only get their own order.
+      allow get: if isSignedIn() && (isOwner(resource.data.customerId) || isAdmin());
+      // List: Admins can list all orders. Customers can only list their own.
+      allow list: if isSignedIn() && (request.query.where.size() > 0 && request.query.where[0][2] == request.auth.uid || isAdmin());
+      // Create: A signed-in user can create an order.
+      allow create: if isSignedIn();
+      // Update/Delete: Only admins can update or delete orders.
+      allow update, delete: if isAdmin();
     }
   }
 }
-
-/**
-* Setup Instructions:
-*
-* 1. Paste and Publish these Rules in Firebase Console:
-*   - Go to the Firebase Console: https://console.firebase.google.com/
-*   - Select your project.
-*   - Navigate to "Firestore Database" -> "Rules".
-*   - Paste the generated rules into the editor.
-*   - Click "Publish".
-*
-* 2. Add an Admin Custom Claim using Firebase Admin SDK:
-*
