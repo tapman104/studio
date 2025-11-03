@@ -13,17 +13,18 @@ service cloud.firestore {
 
     // Check for admin custom claim. This is more secure than a document-based role.
     function isAdmin() {
-      return request.auth.token.role == 'admin';
+      return isSignedIn() && request.auth.token.role == 'admin';
     }
 
     match /users/{userId} {
-      // GET, UPDATE, DELETE: Admins can get/update/delete any user doc. Regular users can only get/update/delete their own.
+      // Admins can get/update/delete any user.
+      // Regular users can only get/update/delete their own document.
       allow get, update, delete: if isSignedIn() && (isOwner(userId) || isAdmin());
-
-      // LIST: Only admins can list all users.
+      
+      // Only admins can list all users.
       allow list: if isAdmin();
-
-      // CREATE: Any signed-in user can create their own user document upon signup.
+      
+      // Any signed-in user can create their own user document.
       allow create: if isSignedIn() && isOwner(userId);
     }
 
@@ -33,10 +34,9 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // Customers can create/read their own orders. Admins can manage all orders.
     match /orders/{orderId} {
       // READ: An admin can get any order. A user can only get their own order.
-      allow get: if isSignedIn() && (resource.data.customerId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && (isAdmin() || resource.data.customerId == request.auth.uid);
       
       // LIST: Admins can list all orders. Customers can only list their own.
       // This rule requires that a non-admin's query MUST include `where('customerId', '==', request.auth.uid)`.
@@ -45,8 +45,9 @@ service cloud.firestore {
       // CREATE: A signed-in user can create an order for themselves.
       allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
       
-      // UPDATE/DELETE: Only admins can update or delete orders.
-      allow update, delete: if isAdmin();
+      // UPDATE/DELETE: Only admins or the user who owns the order can update or delete it.
+      // NOTE: In the app's current logic, only admins have UI to do this, but this rule allows owners as well.
+      allow update, delete: if isSignedIn() && (isAdmin() || resource.data.customerId == request.auth.uid);
     }
   }
 }
