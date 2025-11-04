@@ -1,7 +1,7 @@
-
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
-import { db } from './config';
+import { db, auth } from './config';
+import { updateProfile } from 'firebase/auth';
 import type { Service, Order, User } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
@@ -11,51 +11,47 @@ import { FirestorePermissionError } from './errors';
 export const createUserInFirestore = async (uid: string, email: string | null, name: string | null) => {
     const userDocRef = doc(db, 'users', uid);
 
-    try {
-        const userDoc = await getDoc(userDocRef);
+    const userDoc = await getDoc(userDocRef);
 
-        if (!userDoc.exists()) {
-            // Document doesn't exist, create it with a default role
-            const userData = {
-                uid,
-                email,
-                name,
-                role: 'customer', // Default role
-                disabled: false,
-              };
-            
-            // Use setDoc without merge to create the new document
-            setDoc(userDocRef, userData).catch(serverError => {
+    if (!userDoc.exists()) {
+        // Document doesn't exist, create it with a default role
+        const userData = {
+            uid,
+            email,
+            name,
+            role: 'customer', // Default role
+            disabled: false,
+            };
+        
+        // Use setDoc without merge to create the new document
+        setDoc(userDocRef, userData).catch(serverError => {
+            const permissionError = new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'create',
+                requestResourceData: userData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        });
+    } else {
+        // Document exists, only update non-sensitive info if needed, but preserve the role
+        const existingData = userDoc.data();
+        const updateData: { name?: string | null } = {};
+
+        // Only update the name if it's different or wasn't set before
+        if (name && existingData.name !== name) {
+            updateData.name = name;
+        }
+
+        if (Object.keys(updateData).length > 0) {
+                updateDoc(userDocRef, updateData).catch(serverError => {
                 const permissionError = new FirestorePermissionError({
                     path: userDocRef.path,
-                    operation: 'create',
-                    requestResourceData: userData,
+                    operation: 'update',
+                    requestResourceData: updateData,
                 });
                 errorEmitter.emit('permission-error', permissionError);
             });
-        } else {
-            // Document exists, only update non-sensitive info if needed, but preserve the role
-            const existingData = userDoc.data();
-            const updateData: { name?: string | null } = {};
-
-            // Only update the name if it's different or wasn't set before
-            if (name && existingData.name !== name) {
-                updateData.name = name;
-            }
-
-            if (Object.keys(updateData).length > 0) {
-                 updateDoc(userDocRef, updateData).catch(serverError => {
-                    const permissionError = new FirestorePermissionError({
-                        path: userDocRef.path,
-                        operation: 'update',
-                        requestResourceData: updateData,
-                    });
-                    errorEmitter.emit('permission-error', permissionError);
-                });
-            }
         }
-    } catch (error) {
-        console.error("Error checking or creating user in Firestore: ", error);
     }
 };
 
@@ -84,6 +80,27 @@ export const getUserRole = async (uid: string): Promise<{role: User['role'], dis
         return null;
     }
 };
+
+export const updateUserName = async (uid: string, name: string) => {
+    if (!auth.currentUser || auth.currentUser.uid !== uid) {
+      throw new Error("You can only update your own profile.");
+    }
+  
+    // Update Firebase Auth profile
+    await updateProfile(auth.currentUser, { displayName: name });
+  
+    // Update Firestore document
+    const userDocRef = doc(db, 'users', uid);
+    const updateData = { name };
+    updateDoc(userDocRef, updateData).catch(serverError => {
+      const permissionError = new FirestorePermissionError({
+        path: userDocRef.path,
+        operation: 'update',
+        requestResourceData: updateData,
+      });
+      errorEmitter.emit('permission-error', permissionError);
+    });
+  };
 
 // This function is called from the client
 export const addService = async (service: Omit<Service, 'id'>) => {
