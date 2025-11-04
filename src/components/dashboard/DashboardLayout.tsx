@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -42,6 +42,9 @@ const navLinks: NavLink[] = [
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
+  { href: '/customer/orders', label: 'Order History', icon: Package, roles: ['customer'], section: 'customer' },
+  { href: '/customer/transactions', label: 'Transactions', icon: History, roles: ['customer'], section: 'customer' },
+  { href: '/customer/credits', label: 'Credits', icon: CreditCard, roles: ['customer'], section: 'customer' },
 
 
   // Common profile link
@@ -49,15 +52,21 @@ const navLinks: NavLink[] = [
 ];
 
 const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
+  if (!role) return { admin: [], staff: [], customer: [], main: [] };
+
   if (role === 'admin') {
     return {
       admin: navLinks.filter(l => l.section === 'admin'),
       staff: navLinks.filter(l => l.section === 'staff'),
       customer: [],
+      main: [],
     };
   }
+  
+  const mainLinks = navLinks.filter(link => link.roles.includes(role) && (link.section === role || link.section === 'common'));
+
   return {
-    main: navLinks.filter(link => link.roles.includes(role || 'customer') && link.section !== 'common'),
+    main: mainLinks,
   };
 };
 
@@ -73,18 +82,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const NavContent = ({links, title}: {links: NavLink[], title?: string}) => (
     <>
         {title && <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-4 mb-2">{title}</p>}
-        {links.map(link => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
-              pathname === link.href ? 'bg-muted text-primary' : 'text-muted-foreground'
-            }`}
-          >
-            <link.icon className="h-4 w-4" />
-            {link.label}
-          </Link>
-        ))}
+        {links.map(link => {
+          const actualPath = link.href === '/profile' ? `/${user?.role}/profile` : link.href;
+          return (
+            <Link
+              key={link.href}
+              href={actualPath}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
+                pathname === actualPath ? 'bg-muted text-primary' : 'text-muted-foreground'
+              }`}
+            >
+              <link.icon className="h-4 w-4" />
+              {link.label}
+            </Link>
+          )
+        })}
     </>
   );
 
