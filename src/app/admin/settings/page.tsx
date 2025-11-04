@@ -1,14 +1,31 @@
 
 'use client';
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminSettingsPage() {
+  const { toast } = useToast();
+  const [footerDescription, setFooterDescription] = useState("© 2024 4u care. All rights reserved.");
+  const [footerLinks, setFooterLinks] = useState("Privacy Policy\nTerms of Service");
+  const [facebookUrl, setFacebookUrl] = useState("https://facebook.com/your-page");
+  const [instagramUrl, setInstagramUrl] = useState("https://instagram.com/your-profile");
+  const [linkedinUrl, setLinkedinUrl] = useState("https://linkedin.com/company/your-company");
+  const [twitterUrl, setTwitterUrl] = useState("https://twitter.com/your-handle");
+
+  const handleSave = () => {
+    toast({
+      title: "Settings Saved",
+      description: "Your footer settings have been updated.",
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -69,14 +86,22 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="footer-description">Footer Description</Label>
-                <Textarea id="footer-description" placeholder="© 2024 4u care. All rights reserved." />
+                <Textarea 
+                  id="footer-description" 
+                  value={footerDescription}
+                  onChange={(e) => setFooterDescription(e.target.value)}
+                />
                 <p className="text-sm text-muted-foreground">
                   Copyright information or any custom text for the footer.
                 </p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="footer-links">Footer Links</Label>
-                <Textarea id="footer-links" placeholder="Privacy Policy\nTerms of Service" />
+                <Textarea 
+                  id="footer-links" 
+                  value={footerLinks}
+                  onChange={(e) => setFooterLinks(e.target.value)}
+                />
                  <p className="text-sm text-muted-foreground">
                   Enter one link label per line. The URL will be configured elsewhere.
                 </p>
@@ -84,23 +109,39 @@ export default function AdminSettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="facebook-url">Facebook URL</Label>
-                  <Input id="facebook-url" placeholder="https://facebook.com/your-page" />
+                  <Input 
+                    id="facebook-url" 
+                    value={facebookUrl}
+                    onChange={(e) => setFacebookUrl(e.target.value)}
+                  />
                 </div>
                  <div className="space-y-2">
                   <Label htmlFor="instagram-url">Instagram URL</Label>
-                  <Input id="instagram-url" placeholder="https://instagram.com/your-profile" />
+                  <Input 
+                    id="instagram-url" 
+                    value={instagramUrl}
+                    onChange={(e) => setInstagramUrl(e.target.value)}
+                  />
                 </div>
                  <div className="space-y-2">
                   <Label htmlFor="linkedin-url">LinkedIn URL</Label>
-                  <Input id="linkedin-url" placeholder="https://linkedin.com/company/your-company" />
+                  <Input 
+                    id="linkedin-url" 
+                    value={linkedinUrl}
+                    onChange={(e) => setLinkedinUrl(e.target.value)}
+                  />
                 </div>
                  <div className="space-y-2">
                   <Label htmlFor="twitter-url">Twitter URL</Label>
-                  <Input id="twitter-url" placeholder="https://twitter.com/your-handle" />
+                  <Input 
+                    id="twitter-url" 
+                    value={twitterUrl}
+                    onChange={(e) => setTwitterUrl(e.target.value)}
+                  />
                 </div>
               </div>
               <div>
-                <Button>Save Settings</Button>
+                <Button onClick={handleSave}>Save Settings</Button>
               </div>
             </CardContent>
           </Card>
