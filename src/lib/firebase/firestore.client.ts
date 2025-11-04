@@ -8,7 +8,7 @@ import { FirestorePermissionError } from './errors';
 
 
 // This function is called from the client (Signup/Login forms)
-export const createUserInFirestore = async (uid: string, email: string, name: string) => {
+export const createUserInFirestore = async (uid: string, email: string | null, name: string | null) => {
     const userDocRef = doc(db, 'users', uid);
 
     try {
@@ -36,7 +36,7 @@ export const createUserInFirestore = async (uid: string, email: string, name: st
         } else {
             // Document exists, only update non-sensitive info if needed, but preserve the role
             const existingData = userDoc.data();
-            const updateData: { name?: string } = {};
+            const updateData: { name?: string | null } = {};
 
             // Only update the name if it's different or wasn't set before
             if (name && existingData.name !== name) {
