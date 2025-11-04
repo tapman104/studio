@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Smartphone, BatteryCharging, ScreenShare, Component, User, LayoutDashboard, LogOut } from 'lucide-react';
+import { ArrowRight, Smartphone, BatteryCharging, ScreenShare, Component, User, LayoutDashboard, LogOut, Shield } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/use-auth';
@@ -98,8 +98,13 @@ function HeaderAuthButton() {
                <DropdownMenuItem asChild className="cursor-pointer">
                   <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <LogoutButton />
+              {user?.role === 'admin' && (
+                <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <LogoutButton />
             </DropdownMenuContent>
           </DropdownMenu>
       );
@@ -234,7 +239,7 @@ function HomePageContent() {
       {/* Footer */}
       <footer className="bg-card border-t">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} MobileFix. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} 4u care. All rights reserved.</p>
         </div>
       </footer>
     </div>
