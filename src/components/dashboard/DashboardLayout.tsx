@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, Wrench, FolderKanban, Users, User, Bug, Home } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -166,6 +166,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                <DropdownMenuItem asChild className="cursor-pointer">
                   <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
                 </DropdownMenuItem>
+                {user?.role === 'admin' && (
+                    <DropdownMenuItem asChild className="cursor-pointer">
+                        <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
+                    </DropdownMenuItem>
+                )}
               <DropdownMenuSeparator />
               <LogoutButton />
             </DropdownMenuContent>
