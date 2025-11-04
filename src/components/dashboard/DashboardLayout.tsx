@@ -34,11 +34,11 @@ const navLinks: NavLink[] = [
   { href: '/admin/orders', label: 'All Orders', icon: FolderKanban, roles: ['admin'], section: 'admin' },
   { href: '/admin/users', label: 'Manage Users', icon: Users, roles: ['admin'], section: 'admin' },
   { href: '/admin/activity', label: 'Activity Log', icon: History, roles: ['admin'], section: 'admin' },
-  { href: '/admin/ledger', label: 'Ledger', icon: BookCopy, roles: ['admin'], section: 'admin' },
   { href: '/admin/debug-user', label: 'User Debug', icon: Bug, roles: ['admin'], section: 'admin' },
   
   // Staff
   { href: '/staff', label: 'Staff Dashboard', icon: LayoutDashboard, roles: ['staff'], section: 'staff' },
+  { href: '/staff/ledger', label: 'Ledger', icon: BookCopy, roles: ['staff', 'admin'], section: 'staff' },
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
