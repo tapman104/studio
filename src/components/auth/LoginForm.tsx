@@ -64,9 +64,9 @@ export default function LoginForm() {
       await signInWithEmailAndPassword(auth, values.email, values.password);
       toast({
         title: 'Login Successful',
-        description: "You're being redirected to your dashboard.",
+        description: "You're being redirected to your account.",
       });
-      router.push('/dashboard');
+      router.push('/account');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -87,9 +87,9 @@ export default function LoginForm() {
       await createUserInFirestore(result.user.uid, result.user.email || '', result.user.displayName || '');
       toast({
         title: 'Login Successful',
-        description: "You're being redirected to your dashboard.",
+        description: "You're being redirected to your account.",
       });
-      router.push('/dashboard');
+      router.push('/account');
     } catch (error: any) {
       // Don't show an error toast if the user simply closed the popup
       if (error.code !== 'auth/popup-closed-by-user') {

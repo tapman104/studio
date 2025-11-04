@@ -3,7 +3,7 @@ import { AuthProvider } from '@/hooks/use-auth';
 import Redirector from '@/components/auth/Redirector';
 
 
-export default function DashboardRedirectPage() {
+export default function AccountRedirectPage() {
   return (
     <AuthProvider>
       <Redirector />
