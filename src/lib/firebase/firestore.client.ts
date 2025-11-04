@@ -10,22 +10,53 @@ import { FirestorePermissionError } from './errors';
 // This function is called from the client (Signup/Login forms)
 export const createUserInFirestore = async (uid: string, email: string, name: string) => {
     const userDocRef = doc(db, 'users', uid);
-    const userData = {
-        uid,
-        email,
-        name,
-        role: 'customer', // Default role
-        disabled: false,
-      };
 
-    setDoc(userDocRef, userData, { merge: true }).catch(serverError => {
-        const permissionError = new FirestorePermissionError({
-            path: userDocRef.path,
-            operation: 'create',
-            requestResourceData: userData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-    });
+    try {
+        const userDoc = await getDoc(userDocRef);
+
+        if (!userDoc.exists()) {
+            // Document doesn't exist, create it with a default role
+            const userData = {
+                uid,
+                email,
+                name,
+                role: 'customer', // Default role
+                disabled: false,
+              };
+            
+            // Use setDoc without merge to create the new document
+            setDoc(userDocRef, userData).catch(serverError => {
+                const permissionError = new FirestorePermissionError({
+                    path: userDocRef.path,
+                    operation: 'create',
+                    requestResourceData: userData,
+                });
+                errorEmitter.emit('permission-error', permissionError);
+            });
+        } else {
+            // Document exists, only update non-sensitive info if needed, but preserve the role
+            const existingData = userDoc.data();
+            const updateData: { name?: string } = {};
+
+            // Only update the name if it's different or wasn't set before
+            if (name && existingData.name !== name) {
+                updateData.name = name;
+            }
+
+            if (Object.keys(updateData).length > 0) {
+                 updateDoc(userDocRef, updateData).catch(serverError => {
+                    const permissionError = new FirestorePermissionError({
+                        path: userDocRef.path,
+                        operation: 'update',
+                        requestResourceData: updateData,
+                    });
+                    errorEmitter.emit('permission-error', permissionError);
+                });
+            }
+        }
+    } catch (error) {
+        console.error("Error checking or creating user in Firestore: ", error);
+    }
 };
 
 // This function is called from the client (ProtectedRoute)
