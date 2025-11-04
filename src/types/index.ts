@@ -39,8 +39,8 @@ export interface Activity {
   id: string;
   userId: string;
   userName: string;
+  userEmail?: string;
   action: string;
-  description: string;
   timestamp: Date;
 };
 

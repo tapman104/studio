@@ -55,12 +55,10 @@
       "type": "object",
       "properties": {
         "userId": { "type": "string", "description": "The ID of the user who performed the action." },
-        "userName": { "type": "string", "description": "The name of the user." },
         "action": { "type": "string", "description": "A summary of the action taken." },
-        "description": { "type": "string", "description": "A detailed description of the activity." },
         "timestamp": { "type": "string", "format": "date-time", "description": "The timestamp when the activity occurred." }
       },
-      "required": ["userId", "userName", "action", "timestamp"]
+      "required": ["userId", "action", "timestamp"]
     },
     "LedgerEntry": {
         "title": "Ledger Entry",
