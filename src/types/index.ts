@@ -7,6 +7,15 @@ export interface User extends Omit<FirebaseUser, 'role'> {
   displayName?: string | null;
   role?: 'admin' | 'staff' | 'customer';
   disabled?: boolean;
+  phoneNumber?: string | null;
+  photoURL?: string | null;
+  billingAddress?: {
+    street?: string;
+    city?: string;
+    state?: string;
+    postalCode?: string;
+    country?: string;
+  }
 }
 
 export type Service = {

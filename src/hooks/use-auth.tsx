@@ -26,11 +26,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           uid: firebaseUser.uid,
           email: firebaseUser.email,
           displayName: firebaseUser.displayName,
-          photoURL: firebaseUser.photoURL,
           // All other required FirebaseUser properties can be spread or added here
           ...firebaseUser,
-          role: userDetails?.role || 'customer',
-          disabled: userDetails?.disabled || false,
+          ...userDetails, // This will include role, disabled status, and any other fields from firestore
         });
       } else {
         setUser(null);

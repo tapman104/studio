@@ -15,7 +15,7 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
 
     if (!userDoc.exists()) {
         // Document doesn't exist, create it with a default role
-        const userData = {
+        const userData: Partial<User> = {
             uid,
             email,
             name,
@@ -56,16 +56,12 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
 };
 
 // This function is called from the client (ProtectedRoute)
-export const getUserRole = async (uid: string): Promise<{role: User['role'], disabled: boolean} | null> => {
+export const getUserRole = async (uid: string): Promise<User | null> => {
     const userDocRef = doc(db, 'users', uid);
     try {
         const userDoc = await getDoc(userDocRef);
         if (userDoc.exists()) {
-            const data = userDoc.data();
-            return {
-                role: data.role,
-                disabled: data.disabled || false
-            }
+            return userDoc.data() as User;
         }
         return null;
     } catch (error: any) {
@@ -97,6 +93,31 @@ export const updateUserName = async (uid: string, name: string) => {
         path: userDocRef.path,
         operation: 'update',
         requestResourceData: updateData,
+      });
+      errorEmitter.emit('permission-error', permissionError);
+    });
+};
+
+export const updateUserProfile = async (uid: string, profileData: Partial<User>) => {
+    if (!auth.currentUser || auth.currentUser.uid !== uid) {
+      throw new Error("You can only update your own profile.");
+    }
+  
+    // Update Firebase Auth profile if name or photoURL are changed
+    if (profileData.displayName || profileData.photoURL) {
+      await updateProfile(auth.currentUser, { 
+        displayName: profileData.displayName,
+        photoURL: profileData.photoURL
+      });
+    }
+  
+    // Update Firestore document
+    const userDocRef = doc(db, 'users', uid);
+    updateDoc(userDocRef, profileData).catch(serverError => {
+      const permissionError = new FirestorePermissionError({
+        path: userDocRef.path,
+        operation: 'update',
+        requestResourceData: profileData,
       });
       errorEmitter.emit('permission-error', permissionError);
     });
