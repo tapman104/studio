@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import { Inter, Roboto } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
@@ -17,7 +18,7 @@ const fontBody = Roboto({
 
 
 export const metadata: Metadata = {
-  title: 'MobileFix - Fast Phone Repair',
+  title: '4u care - Fast Phone Repair',
   description: 'Your reliable mobile phone repair service.',
 };
 

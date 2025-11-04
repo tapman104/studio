@@ -1,3 +1,4 @@
+
 import { AuthProvider } from '@/hooks/use-auth';
 import SignupForm from '@/components/auth/SignupForm';
 import { Smartphone } from 'lucide-react';
@@ -10,7 +11,7 @@ function SignupPageContent() {
             <div className="flex justify-center items-center mb-8">
                 <Link href="/" className="flex items-center gap-2">
                     <Smartphone className="h-10 w-10 text-primary" />
-                    <h1 className="ml-2 text-4xl font-headline font-bold text-primary">MobileFix</h1>
+                    <h1 className="ml-2 text-4xl font-headline font-bold text-primary">4u care</h1>
                 </Link>
             </div>
             <SignupForm />
