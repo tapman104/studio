@@ -39,8 +39,9 @@ const navLinks: NavLink[] = [
   { href: '/staff', label: 'Staff Dashboard', icon: LayoutDashboard, roles: ['staff'], section: 'staff' },
 
   // Customer
-  { href: '/customer', label: 'My Repairs', icon: Wrench, roles: ['customer'], section: 'customer' },
-  { href: '/customer/new-order', label: 'New Repair', icon: Package, roles: ['customer'], section: 'customer' },
+  // Links removed as per request
+  { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
+
 
   // Common profile link
   { href: '/profile', label: 'Profile', icon: User, roles: ['admin', 'staff', 'customer'], section: 'common' },
