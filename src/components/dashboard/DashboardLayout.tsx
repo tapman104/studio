@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -51,7 +51,7 @@ const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
     return {
       admin: navLinks.filter(l => l.section === 'admin'),
       staff: navLinks.filter(l => l.section === 'staff'),
-      customer: navLinks.filter(l => l.section === 'customer'),
+      customer: [],
     };
   }
   return {
@@ -107,8 +107,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <NavContent links={visibleLinks.admin!} title="Admin" />
                     <Separator className="my-4" />
                     <NavContent links={visibleLinks.staff!} title="Staff View" />
-                    <Separator className="my-4" />
-                    <NavContent links={visibleLinks.customer!} title="Customer View" />
                 </>
             ) : (
                 <NavContent links={visibleLinks.main!} />
@@ -160,7 +158,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild className="cursor-pointer">
-                <Link href={`/account`}><LayoutDashboard className="mr-2 h-4 w-4" />Account</Link>
+                <Link href={`/${user?.role}`}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
               </DropdownMenuItem>
                <DropdownMenuItem asChild className="cursor-pointer">
                   <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
