@@ -60,5 +60,11 @@ service cloud.firestore {
         allow get, list: if isStaff();
         allow create, update, delete: if false; // Logs should be created by trusted server-side code.
     }
+
+    // Ledger is read-only for admins and staff. Writable only by admins.
+    match /ledger/{ledgerEntryId} {
+        allow get, list: if isStaff();
+        allow create, update, delete: if isAdmin();
+    }
   }
 }

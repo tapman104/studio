@@ -48,6 +48,18 @@
         "timestamp": { "type": "string", "format": "date-time", "description": "The timestamp when the activity occurred." }
       },
       "required": ["userId", "userName", "action", "timestamp"]
+    },
+    "LedgerEntry": {
+        "title": "Ledger Entry",
+        "description": "A single entry in the financial ledger.",
+        "type": "object",
+        "properties": {
+            "type": { "type": "string", "enum": ["income", "expense"], "description": "The type of the entry." },
+            "amount": { "type": "number", "description": "The amount of the entry." },
+            "description": { "type": "string", "description": "A description of the entry." },
+            "date": { "type": "string", "format": "date-time", "description": "The date of the entry." }
+        },
+        "required": ["type", "amount", "date"]
     }
   },
   "auth": {
@@ -69,6 +81,10 @@
     "/activity/{activityId}": {
       "schema": { "$ref": "#/entities/Activity" },
       "description": "Stores application activity logs."
+    },
+    "/ledger/{ledgerEntryId}": {
+        "schema": { "$ref": "#/entities/LedgerEntry" },
+        "description": "Stores financial ledger entries."
     }
   }
 }

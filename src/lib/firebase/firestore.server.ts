@@ -1,5 +1,5 @@
 import { db as adminDb } from './server-config';
-import type { Service, Order, User, Activity } from '@/types';
+import type { Service, Order, User, Activity, LedgerEntry } from '@/types';
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
@@ -78,3 +78,18 @@ export const getActivityLogs = async (): Promise<Activity[]> => {
         } as Activity;
     });
 }
+
+export const getLedgerEntries = async (): Promise<LedgerEntry[]> => {
+    if (!adminDb) return [];
+    const ledgerCol = adminDb.collection('ledger').orderBy('date', 'desc');
+    const ledgerSnapshot = await ledgerCol.get();
+    return ledgerSnapshot.docs.map(doc => {
+        const data = doc.data();
+        const date = (data.date as FirebaseFirestore.Timestamp).toDate();
+        return {
+            id: doc.id,
+            ...data,
+            date,
+        } as LedgerEntry;
+    });
+};

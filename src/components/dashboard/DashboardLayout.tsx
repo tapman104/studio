@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -34,6 +34,7 @@ const navLinks: NavLink[] = [
   { href: '/admin/orders', label: 'All Orders', icon: FolderKanban, roles: ['admin'], section: 'admin' },
   { href: '/admin/users', label: 'Manage Users', icon: Users, roles: ['admin'], section: 'admin' },
   { href: '/admin/activity', label: 'Activity Log', icon: History, roles: ['admin'], section: 'admin' },
+  { href: '/admin/ledger', label: 'Ledger', icon: BookCopy, roles: ['admin'], section: 'admin' },
   { href: '/admin/debug-user', label: 'User Debug', icon: Bug, roles: ['admin'], section: 'admin' },
   
   // Staff
@@ -159,7 +160,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild className="cursor-pointer">
-                <Link href={`/${user?.role}`}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
+                <Link href={`/account`}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
               </DropdownMenuItem>
                <DropdownMenuItem asChild className="cursor-pointer">
                   <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>

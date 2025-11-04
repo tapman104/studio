@@ -34,3 +34,11 @@ export interface Activity {
   description: string;
   timestamp: Date;
 };
+
+export type LedgerEntry = {
+    id: string;
+    type: 'income' | 'expense';
+    amount: number;
+    description: string;
+    date: Date;
+};
