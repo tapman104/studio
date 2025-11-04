@@ -54,5 +54,11 @@ service cloud.firestore {
       // DELETE: Only Admins can delete orders.
       allow delete: if isAdmin();
     }
+    
+    // Activity log is read-only for admins and staff. No one can write directly.
+    match /activity/{activityId} {
+        allow get, list: if isStaff();
+        allow create, update, delete: if false; // Logs should be created by trusted server-side code.
+    }
   }
 }

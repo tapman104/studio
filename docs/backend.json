@@ -35,6 +35,19 @@
         "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp when the order was created." }
       },
       "required": ["customerId", "serviceId", "status", "createdAt"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "An activity log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The ID of the user who performed the action." },
+        "userName": { "type": "string", "description": "The name of the user." },
+        "userEmail": { "type": "string", "description": "The email of the user." },
+        "action": { "type": "string", "description": "A description of the action taken." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "The timestamp when the activity occurred." }
+      },
+      "required": ["userId", "action", "timestamp"]
     }
   },
   "auth": {
@@ -52,6 +65,10 @@
     "/orders/{orderId}": {
       "schema": { "$ref": "#/entities/Order" },
       "description": "Stores customer repair orders."
+    },
+    "/activity/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Stores application activity logs."
     }
   }
 }

@@ -1,5 +1,5 @@
 import { db as adminDb } from './server-config';
-import type { Service, Order, User } from '@/types';
+import type { Service, Order, User, Activity } from '@/types';
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
@@ -63,3 +63,18 @@ export const getUsers = async (): Promise<User[]> => {
     // Ensure the document ID is always included as the uid
     return usersSnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as User));
 };
+
+export const getActivityLogs = async (): Promise<Activity[]> => {
+    if (!adminDb) return [];
+    const activityCol = adminDb.collection('activity').orderBy('timestamp', 'desc');
+    const activitySnapshot = await activityCol.get();
+    return activitySnapshot.docs.map(doc => {
+        const data = doc.data();
+        const timestamp = (data.timestamp as FirebaseFirestore.Timestamp).toDate();
+        return {
+            id: doc.id,
+            ...data,
+            timestamp: timestamp,
+        } as Activity;
+    });
+}

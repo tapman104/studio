@@ -25,3 +25,12 @@ export type Order = {
   status: 'Pending' | 'In Progress' | 'Completed' | 'Cancelled';
   createdAt: Date;
 };
+
+export type Activity = {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  action: string;
+  timestamp: Date;
+};
