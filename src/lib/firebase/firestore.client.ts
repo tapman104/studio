@@ -1,8 +1,9 @@
+
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db, auth } from './config';
 import { updateProfile } from 'firebase/auth';
-import type { Service, Order, User } from '@/types';
+import type { Service, Order, User, LedgerEntry } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 
@@ -310,3 +311,19 @@ export const createMissingUserDoc = async (uid: string, email: string | null, na
         errorEmitter.emit('permission-error', permissionError);
     });
 }
+
+export const addLedgerEntry = async (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
+    const ledgerCollection = collection(db, 'ledger');
+    const ledgerData = {
+        ...entry,
+        date: Timestamp.now(),
+    };
+    addDoc(ledgerCollection, ledgerData).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: ledgerCollection.path,
+            operation: 'create',
+            requestResourceData: ledgerData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+    });
+};
