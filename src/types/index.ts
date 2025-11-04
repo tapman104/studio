@@ -26,7 +26,7 @@ export type Order = {
   createdAt: Date;
 };
 
-export type Activity = {
+export interface Activity {
   id: string;
   userId: string;
   userName: string;

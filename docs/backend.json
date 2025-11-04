@@ -47,7 +47,7 @@
         "description": { "type": "string", "description": "A detailed description of the activity." },
         "timestamp": { "type": "string", "format": "date-time", "description": "The timestamp when the activity occurred." }
       },
-      "required": ["userId", "action", "timestamp"]
+      "required": ["userId", "userName", "action", "timestamp"]
     }
   },
   "auth": {
