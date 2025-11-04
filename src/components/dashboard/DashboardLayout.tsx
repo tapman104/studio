@@ -160,7 +160,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild className="cursor-pointer">
-                <Link href={`/account`}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
+                <Link href={`/account`}><LayoutDashboard className="mr-2 h-4 w-4" />Account</Link>
               </DropdownMenuItem>
                <DropdownMenuItem asChild className="cursor-pointer">
                   <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
