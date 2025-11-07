@@ -44,5 +44,3 @@ export const logActivity = functions.https.onCall(async (data, context) => {
     );
   }
 });
-
-    
