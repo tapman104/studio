@@ -54,3 +54,11 @@ export type LedgerEntry = {
     description: string;
     date: Date;
 };
+
+export type LogActivity = (data: {
+    action: string;
+    status: 'success' | 'failed';
+    description: string;
+}) => Promise<void>;
+
+    
