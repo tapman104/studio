@@ -1,14 +1,12 @@
 
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
-import { db, auth } from './config';
+import { db, functions } from './config';
 import { updateProfile } from 'firebase/auth';
 import type { Service, Order, User, LedgerEntry } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
-import { getFunctions, httpsCallable } from 'firebase/functions';
-
-const functions = getFunctions(db.app);
+import { httpsCallable } from 'firebase/functions';
 
 // Helper function to call the logActivity Cloud Function
 const logActivity = httpsCallable(functions, 'logActivity');
@@ -88,38 +86,15 @@ export const getUserRole = async (uid: string): Promise<User | null> => {
     }
 };
 
-export const updateUserName = async (uid: string, name: string) => {
-    if (!auth.currentUser || auth.currentUser.uid !== uid) {
-      throw new Error("You can only update your own profile.");
-    }
-  
-    // Update Firebase Auth profile
-    await updateProfile(auth.currentUser, { displayName: name });
-  
-    // Update Firestore document
-    const userDocRef = doc(db, 'users', uid);
-    const updateData = { name };
-    await updateDoc(userDocRef, updateData).catch(serverError => {
-      const permissionError = new FirestorePermissionError({
-        path: userDocRef.path,
-        operation: 'update',
-        requestResourceData: updateData,
-      });
-      errorEmitter.emit('permission-error', permissionError);
-      throw serverError;
-    });
-
-    await logActivity({ action: 'Profile Update', status: 'success', description: `User ${auth.currentUser.email} updated their name.` });
-};
-
 export const updateUserProfile = async (uid: string, profileData: Partial<User>) => {
-    if (!auth.currentUser || auth.currentUser.uid !== uid) {
+    const authUser = auth.currentUser;
+    if (!authUser || authUser.uid !== uid) {
       throw new Error("You can only update your own profile.");
     }
   
     // Update Firebase Auth profile if name or photoURL are changed
     if (profileData.displayName || profileData.photoURL) {
-      await updateProfile(auth.currentUser, { 
+      await updateProfile(authUser, { 
         displayName: profileData.displayName,
         photoURL: profileData.photoURL
       });
@@ -137,8 +112,8 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
        throw serverError;
     });
 
-    await logActivity({ action: 'Profile Update', status: 'success', description: `User ${auth.currentUser.email} updated their profile.` });
-  };
+    await logActivity({ action: 'Profile Update', status: 'success', description: `User ${authUser.email} updated their profile.` });
+};
 
 // This function is called from the client
 export const addService = async (service: Omit<Service, 'id'>) => {

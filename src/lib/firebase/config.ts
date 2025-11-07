@@ -24,5 +24,3 @@ const functions = getFunctions(app);
 setPersistence(auth, browserLocalPersistence);
 
 export { app, auth, db, functions };
-
-    
