@@ -1,3 +1,4 @@
+
 import type { User as FirebaseUser } from 'firebase/auth';
 
 export interface User extends Omit<FirebaseUser, 'role'> {
@@ -39,9 +40,11 @@ export interface Activity {
   id: string;
   userId: string;
   userName: string;
-  userEmail?: string;
   action: string;
   timestamp: Date;
+  status: 'success' | 'failed';
+  ipAddress?: string;
+  description?: string;
 };
 
 export type LedgerEntry = {

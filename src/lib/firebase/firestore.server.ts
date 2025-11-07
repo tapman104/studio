@@ -1,3 +1,4 @@
+
 import { db as adminDb } from './server-config';
 import type { Service, Order, User, Activity, LedgerEntry } from '@/types';
 
@@ -79,7 +80,7 @@ export const getActivityLogs = async (): Promise<Activity[]> => {
         return {
             id: doc.id,
             ...data,
-            userName: user.name || 'Unknown User',
+            userName: user.name || 'System Action',
             userEmail: user.email || 'N/A',
             timestamp: timestamp,
         } as Activity;

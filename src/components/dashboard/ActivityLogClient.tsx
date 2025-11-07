@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Activity } from '@/types';
@@ -11,12 +12,21 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '../ui/badge';
 
 type ActivityLogClientProps = {
   initialLogs: Activity[];
 };
 
 export default function ActivityLogClient({ initialLogs }: ActivityLogClientProps) {
+
+  const getStatusVariant = (status: Activity['status']) => {
+    switch (status) {
+      case 'success': return 'default';
+      case 'failed': return 'destructive';
+      default: return 'outline';
+    }
+  };
 
   return (
     <Card>
@@ -27,14 +37,20 @@ export default function ActivityLogClient({ initialLogs }: ActivityLogClientProp
               <TableHead>Timestamp</TableHead>
               <TableHead>User</TableHead>
               <TableHead>Action</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>IP Address</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {initialLogs.map((log) => (
               <TableRow key={log.id}>
                 <TableCell>{format(new Date(log.timestamp), 'PPpp')}</TableCell>
-                <TableCell>{log.userName} ({log.userEmail})</TableCell>
+                <TableCell>{log.userName}</TableCell>
                 <TableCell className="font-medium">{log.action}</TableCell>
+                <TableCell>
+                  <Badge variant={getStatusVariant(log.status)} className="capitalize">{log.status}</Badge>
+                </TableCell>
+                <TableCell>{log.ipAddress || 'N/A'}</TableCell>
               </TableRow>
             ))}
           </TableBody>
