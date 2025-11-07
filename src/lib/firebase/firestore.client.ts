@@ -363,5 +363,3 @@ export const addLedgerEntry = async (entry: Omit<LedgerEntry, 'id' | 'date'>) =>
     });
     await logActivity({ action: 'Ledger Entry Added', status: 'success', description: `New ledger entry: ${entry.description}` });
 };
-
-    
