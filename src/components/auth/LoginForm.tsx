@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { auth } from '@/lib/firebase/config';
+import { auth, functions } from '@/lib/firebase/config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { createUserInFirestore } from '@/lib/firebase/firestore.client';
+import { httpsCallable } from 'firebase/functions';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -44,6 +45,8 @@ const GoogleIcon = () => (
     </svg>
   );
 
+const logActivity = httpsCallable(functions, 'logActivity');
+
 export default function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
@@ -62,12 +65,14 @@ export default function LoginForm() {
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
+      await logActivity({ action: 'User Login', status: 'success', description: `User logged in: ${values.email}` });
       toast({
         title: 'Login Successful',
         description: "You're being redirected to your account.",
       });
       router.push('/account');
     } catch (error: any) {
+      await logActivity({ action: 'User Login', status: 'failed', description: `Login failed for ${values.email}: ${error.message}` });
       toast({
         variant: 'destructive',
         title: 'Login Failed',
@@ -85,6 +90,7 @@ export default function LoginForm() {
       const result = await signInWithPopup(auth, provider);
       // Ensure user document exists before redirecting
       await createUserInFirestore(result.user.uid, result.user.email || '', result.user.displayName || '');
+      await logActivity({ action: 'User Login (Google)', status: 'success', description: `User logged in: ${result.user.email}` });
       toast({
         title: 'Login Successful',
         description: "You're being redirected to your account.",
@@ -93,6 +99,7 @@ export default function LoginForm() {
     } catch (error: any) {
       // Don't show an error toast if the user simply closed the popup
       if (error.code !== 'auth/popup-closed-by-user') {
+        await logActivity({ action: 'User Login (Google)', status: 'failed', description: `Google Sign-In failed: ${error.message}` });
         toast({
             variant: 'destructive',
             title: 'Google Sign-In Failed',
@@ -163,5 +170,3 @@ export default function LoginForm() {
     </Card>
   );
 }
-
-    

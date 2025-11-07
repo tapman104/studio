@@ -1,25 +1,34 @@
+
 'use client';
 
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase/config';
+import { auth, functions } from '@/lib/firebase/config';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { LogOut } from 'lucide-react';
+import { httpsCallable } from 'firebase/functions';
+import { useAuth } from '@/hooks/use-auth';
+
+const logActivity = httpsCallable(functions, 'logActivity');
 
 export function LogoutButton() {
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const handleLogout = async () => {
+    const userEmail = user?.email;
     try {
       await signOut(auth);
+      await logActivity({ action: 'User Logout', status: 'success', description: `User logged out: ${userEmail}` });
       toast({
         title: 'Logged Out',
         description: 'You have been successfully logged out.',
       });
       router.push('/login');
     } catch (error) {
+        await logActivity({ action: 'User Logout', status: 'failed', description: `Logout failed for ${userEmail}: ${error}` });
       toast({
         variant: 'destructive',
         title: 'Logout Failed',
