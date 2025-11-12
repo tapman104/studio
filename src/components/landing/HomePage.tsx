@@ -298,7 +298,7 @@ function HomePageContent() {
                 </div>
             </div>
             <div className="border-t border-brand-steel-blue pt-6 text-center text-sm">
-                <p>&copy; {new Date().getFullYear()} {siteConfig.general.siteTitle}. All Rights Reserved.</p>
+                <p>&copy; {new Date().getFullYear()} {siteConfig.general.siteTitle.split(' ')[0]}. All Rights Reserved.</p>
                 <p className="mt-1">Developed by a Gemini Prototype.</p>
             </div>
         </div>
