@@ -1,6 +1,7 @@
 
 import { db as adminDb } from './server-config';
 import type { Service, Order, User, Activity, LedgerEntry } from '@/types';
+import { siteConfig as defaultConfig, SiteConfig } from '@/lib/site-config';
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
@@ -101,3 +102,14 @@ export const getLedgerEntries = async (): Promise<LedgerEntry[]> => {
         } as LedgerEntry;
     });
 };
+
+export const getSiteConfig = async (): Promise<SiteConfig> => {
+    if (!adminDb) return defaultConfig;
+    const configDoc = await adminDb.collection('config').doc('site').get();
+    if (!configDoc.exists) {
+      // If it doesn't exist in Firestore, maybe create it with default values
+      await adminDb.collection('config').doc('site').set(defaultConfig);
+      return defaultConfig;
+    }
+    return configDoc.data() as SiteConfig;
+  };

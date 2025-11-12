@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogoutButton } from '../dashboard/LogoutButton';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
-import { siteConfig } from '@/lib/site-config';
+import { SiteConfig } from '@/lib/site-config';
 
 function HeaderAuthButton() {
     const { user, loading } = useAuth();
@@ -130,7 +130,7 @@ const ServiceContent = ({
 );
 
 
-function HomePageContent() {
+function HomePageContent({ config }: { config: SiteConfig }) {
     const { user } = useAuth();
     const [isMenuOpen, setMenuOpen] = useState(false);
     const [isHeaderScrolled, setHeaderScrolled] = useState(false);
@@ -183,16 +183,16 @@ function HomePageContent() {
         <section id="hero" className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-brand-dark-blue">
             <div ref={heroCanvasRef} className="hero-canvas"></div>
             <div className="hero-content text-center text-brand-white p-4 relative z-10">
-                <h1 className="text-5xl md:text-7xl font-bold mb-4 animate-fade-in-down font-serif">{siteConfig.homepage.hero.title}</h1>
-                <p className="text-lg md:text-xl max-w-2xl mx-auto text-brand-light-gray animate-fade-in-up">{siteConfig.homepage.hero.subtitle}</p>
-                <a href="/login" className="mt-8 inline-block bg-brand-slate-blue hover:bg-brand-steel-blue text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 shadow-lg transform hover:scale-105 animate-fade-in-up animate-pulse-slow delay-200" style={{animationDelay: '200ms'}}>{siteConfig.homepage.hero.cta}</a>
+                <h1 className="text-5xl md:text-7xl font-bold mb-4 animate-fade-in-down font-serif">{config.homepage.hero.title}</h1>
+                <p className="text-lg md:text-xl max-w-2xl mx-auto text-brand-light-gray animate-fade-in-up">{config.homepage.hero.subtitle}</p>
+                <a href="/login" className="mt-8 inline-block bg-brand-slate-blue hover:bg-brand-steel-blue text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 shadow-lg transform hover:scale-105 animate-fade-in-up animate-pulse-slow delay-200" style={{animationDelay: '200ms'}}>{config.homepage.hero.cta}</a>
             </div>
         </section>
 
         <section id="services" className="py-20 bg-brand-white">
             <div className="container mx-auto px-6">
-                <h2 className="text-4xl font-bold text-center mb-2 text-brand-dark-blue animate-fade-in-up font-serif">{siteConfig.homepage.services.title}</h2>
-                <p className="text-center text-brand-steel-blue mb-12 max-w-2xl mx-auto animate-fade-in-up delay-100" style={{animationDelay: '100ms'}}>{siteConfig.homepage.services.subtitle}</p>
+                <h2 className="text-4xl font-bold text-center mb-2 text-brand-dark-blue animate-fade-in-up font-serif">{config.homepage.services.title}</h2>
+                <p className="text-center text-brand-steel-blue mb-12 max-w-2xl mx-auto animate-fade-in-up delay-100" style={{animationDelay: '100ms'}}>{config.homepage.services.subtitle}</p>
                 <div className="max-w-4xl mx-auto">
                     <div className="flex border-b border-gray-300 mb-8 justify-center animate-fade-in-up delay-200" style={{animationDelay: '200ms'}}>
                         <ServiceTab tabId="screen-repair" activeTab={activeTab} onClick={setActiveTab}>Screen Repair</ServiceTab>
@@ -204,29 +204,29 @@ function HomePageContent() {
                         <ServiceContent
                             tabId="screen-repair"
                             activeTab={activeTab}
-                            title={siteConfig.homepage.services.tabs.screen.title}
-                            description={siteConfig.homepage.services.tabs.screen.description}
-                            features={siteConfig.homepage.services.tabs.screen.features}
-                            imageUrl={siteConfig.homepage.services.tabs.screen.imageUrl}
-                            imageAlt={siteConfig.homepage.services.tabs.screen.imageAlt}
+                            title={config.homepage.services.tabs.screen.title}
+                            description={config.homepage.services.tabs.screen.description}
+                            features={config.homepage.services.tabs.screen.features}
+                            imageUrl={config.homepage.services.tabs.screen.imageUrl}
+                            imageAlt={config.homepage.services.tabs.screen.imageAlt}
                         />
                         <ServiceContent
                             tabId="battery-replacement"
                             activeTab={activeTab}
-                            title={siteConfig.homepage.services.tabs.battery.title}
-                            description={siteConfig.homepage.services.tabs.battery.description}
-                            features={siteConfig.homepage.services.tabs.battery.features}
-                            imageUrl={siteConfig.homepage.services.tabs.battery.imageUrl}
-                            imageAlt={siteConfig.homepage.services.tabs.battery.imageAlt}
+                            title={config.homepage.services.tabs.battery.title}
+                            description={config.homepage.services.tabs.battery.description}
+                            features={config.homepage.services.tabs.battery.features}
+                            imageUrl={config.homepage.services.tabs.battery.imageUrl}
+                            imageAlt={config.homepage.services.tabs.battery.imageAlt}
                         />
                         <ServiceContent
                             tabId="water-damage"
                             activeTab={activeTab}
-                            title={siteConfig.homepage.services.tabs.water.title}
-                            description={siteConfig.homepage.services.tabs.water.description}
-                            features={siteConfig.homepage.services.tabs.water.features}
-                            imageUrl={siteConfig.homepage.services.tabs.water.imageUrl}
-                            imageAlt={siteConfig.homepage.services.tabs.water.imageAlt}
+                            title={config.homepage.services.tabs.water.title}
+                            description={config.homepage.services.tabs.water.description}
+                            features={config.homepage.services.tabs.water.features}
+                            imageUrl={config.homepage.services.tabs.water.imageUrl}
+                            imageAlt={config.homepage.services.tabs.water.imageAlt}
                         />
                     </div>
                 </div>
@@ -278,13 +278,13 @@ function HomePageContent() {
         <div className="container mx-auto px-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8 animate-fade-in-up">
                 <div className="col-span-1 lg:col-span-1">
-                    <h4 className="text-2xl font-serif font-bold text-white mb-4">{siteConfig.general.siteTitle.split(' ')[0]}</h4>
-                    <p className="max-w-md text-sm text-gray-400">{siteConfig.footer.description}</p>
+                    <h4 className="text-2xl font-serif font-bold text-white mb-4">{config.general.siteTitle.split(' ')[0]}</h4>
+                    <p className="max-w-md text-sm text-gray-400">{config.footer.description}</p>
                     <div className="flex space-x-4 mt-4">
-                        <a href={siteConfig.contact.socials.facebook} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Facebook /></a>
-                        <a href={siteConfig.contact.socials.instagram} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Instagram /></a>
-                        <a href={siteConfig.contact.socials.twitter} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Twitter /></a>
-                        <a href={siteConfig.contact.socials.linkedin} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Linkedin /></a>
+                        <a href={config.contact.socials.facebook} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Facebook /></a>
+                        <a href={config.contact.socials.instagram} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Instagram /></a>
+                        <a href={config.contact.socials.twitter} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Twitter /></a>
+                        <a href={config.contact.socials.linkedin} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Linkedin /></a>
                     </div>
                 </div>
                 <div>
@@ -300,7 +300,7 @@ function HomePageContent() {
                      <ul className="space-y-2 text-sm">
                         <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Support</a></li>
                         <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Locations</a></li>
-                        <li><a href={`mailto:${siteConfig.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{siteConfig.contact.email}</a></li>
+                        <li><a href={`mailto:${config.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{config.contact.email}</a></li>
                     </ul>
                 </div>
                 {user?.role === 'admin' && (
@@ -315,7 +315,7 @@ function HomePageContent() {
                 )}
             </div>
             <div className="border-t border-brand-steel-blue pt-6 text-center text-sm text-gray-500">
-                <p>&copy; {new Date().getFullYear()} {siteConfig.general.siteTitle.split(' ')[0]}. All Rights Reserved.</p>
+                <p>&copy; {new Date().getFullYear()} {config.general.siteTitle.split(' ')[0]}. All Rights Reserved.</p>
                 <p className="mt-1">Developed by a Gemini Prototype.</p>
             </div>
         </div>
@@ -324,10 +324,10 @@ function HomePageContent() {
   );
 }
 
-export default function HomePage() {
+export default function HomePage({ config }: { config: SiteConfig }) {
     return (
       <AuthProvider>
-        <HomePageContent />
+        <HomePageContent config={config} />
       </AuthProvider>
     );
   }

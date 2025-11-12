@@ -66,5 +66,10 @@ service cloud.firestore {
         allow get, list: if isStaff();
         allow create, update, delete: if isAdmin();
     }
+
+    // Site configuration is only readable and writable by admins.
+    match /config/{docId} {
+      allow get, list, create, update, delete: if isAdmin();
+    }
   }
 }

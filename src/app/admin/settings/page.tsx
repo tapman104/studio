@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,59 +16,67 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Separator } from "@/components/ui/separator";
-import { siteConfig } from "@/lib/site-config";
+import { getSiteConfig, saveSiteConfig } from "@/lib/firebase/firestore.client";
+import { SiteConfig, siteConfig as defaultConfig } from "@/lib/site-config";
+import { Loader2 } from "lucide-react";
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
+  const [config, setConfig] = useState<SiteConfig | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // General State
-  const [siteTitle, setSiteTitle] = useState(siteConfig.general.siteTitle);
-  const [faviconUrl, setFaviconUrl] = useState(siteConfig.general.faviconUrl);
-  
-  // Footer State
-  const [footerDescription, setFooterDescription] = useState(siteConfig.footer.description);
-  const [footerLinks, setFooterLinks] = useState(siteConfig.footer.links.join('\n'));
+  useEffect(() => {
+    const fetchConfig = async () => {
+      setIsLoading(true);
+      const fetchedConfig = await getSiteConfig();
+      setConfig(fetchedConfig);
+      setIsLoading(false);
+    };
+    fetchConfig();
+  }, []);
 
-  // Homepage State
-  const [heroTitle, setHeroTitle] = useState(siteConfig.homepage.hero.title);
-  const [heroSubtitle, setHeroSubtitle] = useState(siteConfig.homepage.hero.subtitle);
-  const [heroCta, setHeroCta] = useState(siteConfig.homepage.hero.cta);
-  
-  const [servicesTitle, setServicesTitle] = useState(siteConfig.homepage.services.title);
-  const [servicesSubtitle, setServicesSubtitle] = useState(siteConfig.homepage.services.subtitle);
-
-  const [screenRepairTitle, setScreenRepairTitle] = useState(siteConfig.homepage.services.tabs.screen.title);
-  const [screenRepairDesc, setScreenRepairDesc] = useState(siteConfig.homepage.services.tabs.screen.description);
-  const [screenRepairFeatures, setScreenRepairFeatures] = useState(siteConfig.homepage.services.tabs.screen.features.join('\n'));
-
-  const [batteryTitle, setBatteryTitle] = useState(siteConfig.homepage.services.tabs.battery.title);
-  const [batteryDesc, setBatteryDesc] = useState(siteConfig.homepage.services.tabs.battery.description);
-  const [batteryFeatures, setBatteryFeatures] = useState(siteConfig.homepage.services.tabs.battery.features.join('\n'));
-
-  const [waterTitle, setWaterTitle] = useState(siteConfig.homepage.services.tabs.water.title);
-  const [waterDesc, setWaterDesc] = useState(siteConfig.homepage.services.tabs.water.description);
-  const [waterFeatures, setWaterFeatures] = useState(siteConfig.homepage.services.tabs.water.features.join('\n'));
-
-  // Contact State
-  const [contactEmail, setContactEmail] = useState(siteConfig.contact.email);
-  const [contactPhone, setContactPhone] = useState(siteConfig.contact.phone);
-  const [contactAddress, setContactAddress] = useState(siteConfig.contact.address);
-  const [facebookUrl, setFacebookUrl] = useState(siteConfig.contact.socials.facebook);
-  const [instagramUrl, setInstagramUrl] = useState(siteConfig.contact.socials.instagram);
-  const [linkedinUrl, setLinkedinUrl] = useState(siteConfig.contact.socials.linkedin);
-  const [twitterUrl, setTwitterUrl] = useState(siteConfig.contact.socials.twitter);
-
-  // Legal State
-  const [privacyPolicy, setPrivacyPolicy] = useState(siteConfig.legal.privacyPolicy);
-  const [termsOfService, setTermsOfService] = useState(siteConfig.legal.termsOfService);
-
-  const handleSave = (section: string) => {
-    // In a real application, you would save this data to a database or a config file.
-    toast({
-      title: "Settings Saved",
-      description: `Your ${section} settings have been updated.`,
+  const handleInputChange = (path: string, value: any) => {
+    if (!config) return;
+    const keys = path.split('.');
+    setConfig(prevConfig => {
+      const newConfig = JSON.parse(JSON.stringify(prevConfig)); // Deep copy
+      let current = newConfig;
+      for (let i = 0; i < keys.length - 1; i++) {
+        current = current[keys[i]];
+      }
+      current[keys[keys.length - 1]] = value;
+      return newConfig;
     });
   };
+
+  const handleArrayChange = (path: string, value: string) => {
+    handleInputChange(path, value.split('\n'));
+  };
+
+  const handleSave = async (section: string) => {
+    if (!config) return;
+    try {
+      await saveSiteConfig(config);
+      toast({
+        title: "Settings Saved",
+        description: `Your ${section} settings have been updated.`,
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Error Saving",
+        description: "Could not save settings to the database.",
+      });
+    }
+  };
+
+  if (isLoading || !config) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -95,14 +103,14 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="site-title">Site Title</Label>
-                <Input id="site-title" value={siteTitle} onChange={(e) => setSiteTitle(e.target.value)} />
+                <Input id="site-title" value={config.general.siteTitle} onChange={(e) => handleInputChange('general.siteTitle', e.target.value)} />
                 <p className="text-sm text-muted-foreground">
                   The title that appears in the browser tab.
                 </p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="favicon-url">Favicon URL</Label>
-                <Input id="favicon-url" value={faviconUrl} onChange={(e) => setFaviconUrl(e.target.value)} />
+                <Input id="favicon-url" value={config.general.faviconUrl} onChange={(e) => handleInputChange('general.faviconUrl', e.target.value)} />
                 <p className="text-sm text-muted-foreground">
                   The URL of the small icon that appears in the browser tab.
                 </p>
@@ -121,21 +129,21 @@ export default function AdminSettingsPage() {
               <CardDescription>Edit the content displayed on your landing page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-                <Accordion type="single" collapsible className="w-full">
+                <Accordion type="single" collapsible className="w-full" defaultValue="hero">
                     <AccordionItem value="hero">
                         <AccordionTrigger>Hero Section</AccordionTrigger>
                         <AccordionContent className="space-y-4 px-1">
                             <div className="space-y-2">
                                 <Label htmlFor="hero-title">Title</Label>
-                                <Input id="hero-title" value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} />
+                                <Input id="hero-title" value={config.homepage.hero.title} onChange={(e) => handleInputChange('homepage.hero.title', e.target.value)} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="hero-subtitle">Subtitle</Label>
-                                <Textarea id="hero-subtitle" value={heroSubtitle} onChange={(e) => setHeroSubtitle(e.target.value)} />
+                                <Textarea id="hero-subtitle" value={config.homepage.hero.subtitle} onChange={(e) => handleInputChange('homepage.hero.subtitle', e.target.value)} />
                             </div>
                              <div className="space-y-2">
                                 <Label htmlFor="hero-cta">Call to Action Button Text</Label>
-                                <Input id="hero-cta" value={heroCta} onChange={(e) => setHeroCta(e.target.value)} />
+                                <Input id="hero-cta" value={config.homepage.hero.cta} onChange={(e) => handleInputChange('homepage.hero.cta', e.target.value)} />
                             </div>
                         </AccordionContent>
                     </AccordionItem>
@@ -144,11 +152,11 @@ export default function AdminSettingsPage() {
                         <AccordionContent className="space-y-6 px-1">
                             <div className="space-y-2">
                                 <Label htmlFor="services-title">Section Title</Label>
-                                <Input id="services-title" value={servicesTitle} onChange={(e) => setServicesTitle(e.target.value)} />
+                                <Input id="services-title" value={config.homepage.services.title} onChange={(e) => handleInputChange('homepage.services.title', e.target.value)} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="services-subtitle">Section Subtitle</Label>
-                                <Textarea id="services-subtitle" value={servicesSubtitle} onChange={(e) => setServicesSubtitle(e.target.value)} />
+                                <Textarea id="services-subtitle" value={config.homepage.services.subtitle} onChange={(e) => handleInputChange('homepage.services.subtitle', e.target.value)} />
                             </div>
 
                             <Accordion type="single" collapsible className="w-full">
@@ -157,15 +165,15 @@ export default function AdminSettingsPage() {
                                     <AccordionContent className="space-y-4 px-1 pt-4">
                                         <div className="space-y-2">
                                             <Label htmlFor="screen-title">Title</Label>
-                                            <Input id="screen-title" value={screenRepairTitle} onChange={(e) => setScreenRepairTitle(e.target.value)} />
+                                            <Input id="screen-title" value={config.homepage.services.tabs.screen.title} onChange={(e) => handleInputChange('homepage.services.tabs.screen.title', e.target.value)} />
                                         </div>
                                         <div className="space-y-2">
                                             <Label htmlFor="screen-desc">Description</Label>
-                                            <Textarea id="screen-desc" value={screenRepairDesc} onChange={(e) => setScreenRepairDesc(e.target.value)} />
+                                            <Textarea id="screen-desc" value={config.homepage.services.tabs.screen.description} onChange={(e) => handleInputChange('homepage.services.tabs.screen.description', e.target.value)} />
                                         </div>
                                          <div className="space-y-2">
                                             <Label htmlFor="screen-features">Features (one per line)</Label>
-                                            <Textarea id="screen-features" value={screenRepairFeatures} onChange={(e) => setScreenRepairFeatures(e.target.value)} rows={3} />
+                                            <Textarea id="screen-features" value={config.homepage.services.tabs.screen.features.join('\n')} onChange={(e) => handleArrayChange('homepage.services.tabs.screen.features', e.target.value)} rows={3} />
                                         </div>
                                     </AccordionContent>
                                 </AccordionItem>
@@ -174,15 +182,15 @@ export default function AdminSettingsPage() {
                                      <AccordionContent className="space-y-4 px-1 pt-4">
                                         <div className="space-y-2">
                                             <Label htmlFor="battery-title">Title</Label>
-                                            <Input id="battery-title" value={batteryTitle} onChange={(e) => setBatteryTitle(e.target.value)} />
+                                            <Input id="battery-title" value={config.homepage.services.tabs.battery.title} onChange={(e) => handleInputChange('homepage.services.tabs.battery.title', e.target.value)} />
                                         </div>
                                         <div className="space-y-2">
                                             <Label htmlFor="battery-desc">Description</Label>
-                                            <Textarea id="battery-desc" value={batteryDesc} onChange={(e) => setBatteryDesc(e.target.value)} />
+                                            <Textarea id="battery-desc" value={config.homepage.services.tabs.battery.description} onChange={(e) => handleInputChange('homepage.services.tabs.battery.description', e.target.value)} />
                                         </div>
                                          <div className="space-y-2">
                                             <Label htmlFor="battery-features">Features (one per line)</Label>
-                                            <Textarea id="battery-features" value={batteryFeatures} onChange={(e) => setBatteryFeatures(e.target.value)} rows={3} />
+                                            <Textarea id="battery-features" value={config.homepage.services.tabs.battery.features.join('\n')} onChange={(e) => handleArrayChange('homepage.services.tabs.battery.features', e.target.value)} rows={3} />
                                         </div>
                                     </AccordionContent>
                                 </AccordionItem>
@@ -191,15 +199,15 @@ export default function AdminSettingsPage() {
                                      <AccordionContent className="space-y-4 px-1 pt-4">
                                         <div className="space-y-2">
                                             <Label htmlFor="water-title">Title</Label>
-                                            <Input id="water-title" value={waterTitle} onChange={(e) => setWaterTitle(e.target.value)} />
+                                            <Input id="water-title" value={config.homepage.services.tabs.water.title} onChange={(e) => handleInputChange('homepage.services.tabs.water.title', e.target.value)} />
                                         </div>
                                         <div className="space-y-2">
                                             <Label htmlFor="water-desc">Description</Label>
-                                            <Textarea id="water-desc" value={waterDesc} onChange={(e) => setWaterDesc(e.target.value)} />
+                                            <Textarea id="water-desc" value={config.homepage.services.tabs.water.description} onChange={(e) => handleInputChange('homepage.services.tabs.water.description', e.target.value)} />
                                         </div>
                                          <div className="space-y-2">
                                             <Label htmlFor="water-features">Features (one per line)</Label>
-                                            <Textarea id="water-features" value={waterFeatures} onChange={(e) => setWaterFeatures(e.target.value)} rows={3} />
+                                            <Textarea id="water-features" value={config.homepage.services.tabs.water.features.join('\n')} onChange={(e) => handleArrayChange('homepage.services.tabs.water.features', e.target.value)} rows={3} />
                                         </div>
                                     </AccordionContent>
                                 </AccordionItem>
@@ -224,15 +232,15 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-6">
                <div className="space-y-2">
                   <Label htmlFor="contact-email">Contact Email</Label>
-                  <Input id="contact-email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
+                  <Input id="contact-email" value={config.contact.email} onChange={(e) => handleInputChange('contact.email', e.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="contact-phone">Contact Phone</Label>
-                  <Input id="contact-phone" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+                  <Input id="contact-phone" value={config.contact.phone} onChange={(e) => handleInputChange('contact.phone', e.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="contact-address">Business Address</Label>
-                  <Input id="contact-address" value={contactAddress} onChange={(e) => setContactAddress(e.target.value)} />
+                  <Input id="contact-address" value={config.contact.address} onChange={(e) => handleInputChange('contact.address', e.target.value)} />
                 </div>
 
                 <Separator />
@@ -240,35 +248,19 @@ export default function AdminSettingsPage() {
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <Label htmlFor="facebook-url">Facebook URL</Label>
-                      <Input 
-                        id="facebook-url" 
-                        value={facebookUrl}
-                        onChange={(e) => setFacebookUrl(e.target.value)}
-                      />
+                      <Input id="facebook-url" value={config.contact.socials.facebook} onChange={(e) => handleInputChange('contact.socials.facebook', e.target.value)} />
                     </div>
                      <div className="space-y-2">
                       <Label htmlFor="instagram-url">Instagram URL</Label>
-                      <Input 
-                        id="instagram-url" 
-                        value={instagramUrl}
-                        onChange={(e) => setInstagramUrl(e.target.value)}
-                      />
+                      <Input id="instagram-url" value={config.contact.socials.instagram} onChange={(e) => handleInputChange('contact.socials.instagram', e.target.value)} />
                     </div>
                      <div className="space-y-2">
                       <Label htmlFor="linkedin-url">LinkedIn URL</Label>
-                      <Input 
-                        id="linkedin-url" 
-                        value={linkedinUrl}
-                        onChange={(e) => setLinkedinUrl(e.target.value)}
-                      />
+                      <Input id="linkedin-url" value={config.contact.socials.linkedin} onChange={(e) => handleInputChange('contact.socials.linkedin', e.target.value)} />
                     </div>
                      <div className="space-y-2">
                       <Label htmlFor="twitter-url">Twitter URL</Label>
-                      <Input 
-                        id="twitter-url" 
-                        value={twitterUrl}
-                        onChange={(e) => setTwitterUrl(e.target.value)}
-                      />
+                      <Input id="twitter-url" value={config.contact.socials.twitter} onChange={(e) => handleInputChange('contact.socials.twitter', e.target.value)} />
                     </div>
                 </div>
 
@@ -288,21 +280,11 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-6">
                <div className="space-y-2">
                   <Label htmlFor="privacy-policy">Privacy Policy</Label>
-                  <Textarea 
-                    id="privacy-policy" 
-                    value={privacyPolicy}
-                    onChange={(e) => setPrivacyPolicy(e.target.value)}
-                    rows={10}
-                  />
+                  <Textarea id="privacy-policy" value={config.legal.privacyPolicy} onChange={(e) => handleInputChange('legal.privacyPolicy', e.target.value)} rows={10} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="terms-of-service">Terms of Service</Label>
-                  <Textarea 
-                    id="terms-of-service" 
-                    value={termsOfService}
-                    onChange={(e) => setTermsOfService(e.target.value)}
-                    rows={10}
-                  />
+                  <Textarea id="terms-of-service" value={config.legal.termsOfService} onChange={(e) => handleInputChange('legal.termsOfService', e.target.value)} rows={10} />
                 </div>
                  <div>
                     <Button onClick={() => handleSave('Legal Pages')}>Save Legal Content</Button>
@@ -320,23 +302,14 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="footer-description">Footer Description</Label>
-                <Textarea 
-                  id="footer-description" 
-                  value={footerDescription}
-                  onChange={(e) => setFooterDescription(e.target.value)}
-                />
+                <Textarea id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
                 <p className="text-sm text-muted-foreground">
                   Copyright information or any custom text for the footer.
                 </p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="footer-links">Footer Links (not yet implemented)</Label>
-                <Textarea 
-                  id="footer-links" 
-                  value={footerLinks}
-                  onChange={(e) => setFooterLinks(e.target.value)}
-                  disabled
-                />
+                <Textarea id="footer-links" value={config.footer.links.join('\n')} onChange={(e) => handleArrayChange('footer.links', e.target.value)} disabled />
                  <p className="text-sm text-muted-foreground">
                   Enter one link label per line. The URL will be configured elsewhere.
                 </p>
@@ -347,10 +320,7 @@ export default function AdminSettingsPage() {
             </CardContent>
           </Card>
         </TabsContent>
-
       </Tabs>
     </div>
   );
 }
-
-    

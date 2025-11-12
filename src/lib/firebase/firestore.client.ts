@@ -7,6 +7,7 @@ import type { Service, Order, User, LedgerEntry } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 import { httpsCallable } from 'firebase/functions';
+import { SiteConfig, siteConfig as defaultConfig } from '@/lib/site-config';
 
 // Helper function to call the logActivity Cloud Function
 const logActivity = httpsCallable(functions, 'logActivity');
@@ -337,4 +338,42 @@ export const addLedgerEntry = async (entry: Omit<LedgerEntry, 'id' | 'date'>) =>
         throw serverError;
     });
     await logActivity({ action: 'Ledger Entry Added', status: 'success', description: `New ledger entry: ${entry.description}` });
+};
+
+// Site Config Functions
+export const getSiteConfig = async (): Promise<SiteConfig> => {
+    const configDocRef = doc(db, 'config', 'site');
+    try {
+        const docSnap = await getDoc(configDocRef);
+        if (docSnap.exists()) {
+            return docSnap.data() as SiteConfig;
+        }
+        // If it doesn't exist, return the default and maybe create it in Firestore
+        await setDoc(configDocRef, defaultConfig);
+        return defaultConfig;
+    } catch (error: any) {
+        if (error.code === 'permission-denied') {
+            const permissionError = new FirestorePermissionError({
+                path: configDocRef.path,
+                operation: 'get',
+            });
+            errorEmitter.emit('permission-error', permissionError);
+        }
+        console.error("Error getting site config, returning default.", error);
+        return defaultConfig;
+    }
+};
+
+export const saveSiteConfig = async (config: SiteConfig) => {
+    const configDocRef = doc(db, 'config', 'site');
+    await updateDoc(configDocRef, config).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: configDocRef.path,
+            operation: 'update',
+            requestResourceData: config,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+    });
+    await logActivity({ action: 'Site Config Updated', status: 'success', description: 'Admin updated the site configuration.' });
 };
