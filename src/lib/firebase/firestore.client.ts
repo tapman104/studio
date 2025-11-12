@@ -1,7 +1,7 @@
 
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
-import { db, functions } from './config';
+import { db, functions, auth } from './config';
 import { updateProfile } from 'firebase/auth';
 import type { Service, Order, User, LedgerEntry } from '@/types';
 import { errorEmitter } from './error-emitter';
