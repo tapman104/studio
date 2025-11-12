@@ -304,14 +304,7 @@ export default function AdminSettingsPage() {
                 <Label htmlFor="footer-description">Footer Description</Label>
                 <Textarea id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
                 <p className="text-sm text-muted-foreground">
-                  Copyright information or any custom text for the footer.
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="footer-links">Footer Links (not yet implemented)</Label>
-                <Textarea id="footer-links" value={config.footer.links.join('\n')} onChange={(e) => handleArrayChange('footer.links', e.target.value)} disabled />
-                 <p className="text-sm text-muted-foreground">
-                  Enter one link label per line. The URL will be configured elsewhere.
+                  This text appears in the footer. Use it for a brief company summary.
                 </p>
               </div>
               <div>
@@ -324,3 +317,5 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    
