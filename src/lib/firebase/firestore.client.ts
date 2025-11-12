@@ -366,10 +366,11 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
 
 export const saveSiteConfig = async (config: SiteConfig) => {
     const configDocRef = doc(db, 'config', 'site');
-    await updateDoc(configDocRef, config).catch(serverError => {
+    // Use setDoc with merge: true to handle both creation and updates
+    await setDoc(configDocRef, config, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: configDocRef.path,
-            operation: 'update',
+            operation: 'update', // or 'create', 'write' is also fine
             requestResourceData: config,
         });
         errorEmitter.emit('permission-error', permissionError);
