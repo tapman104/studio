@@ -1,4 +1,5 @@
 
+
 export const siteConfig = {
     general: {
       siteTitle: "4uCare - Professional Device Repair",
@@ -62,8 +63,8 @@ export const siteConfig = {
       }
     },
     footer: {
-      description: "© 2024 4u care. All rights reserved.",
-      links: [
+        description: "Your trusted partner in electronic device repair. We are committed to providing high-quality service with a quick turnaround, ensuring your technology works as hard as you do.",
+        links: [
         "Privacy Policy",
         "Terms of Service"
       ],
@@ -76,4 +77,6 @@ export const siteConfig = {
   
   export type SiteConfig = typeof siteConfig;
   
+    
+
     
