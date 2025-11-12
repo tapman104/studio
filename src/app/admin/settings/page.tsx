@@ -16,52 +16,54 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Separator } from "@/components/ui/separator";
+import { siteConfig } from "@/lib/site-config";
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
 
   // General State
-  const [siteTitle, setSiteTitle] = useState("4uCare - Professional Device Repair");
-  const [faviconUrl, setFaviconUrl] = useState("/favicon.ico");
+  const [siteTitle, setSiteTitle] = useState(siteConfig.general.siteTitle);
+  const [faviconUrl, setFaviconUrl] = useState(siteConfig.general.faviconUrl);
   
   // Footer State
-  const [footerDescription, setFooterDescription] = useState("© 2024 4u care. All rights reserved.");
-  const [footerLinks, setFooterLinks] = useState("Privacy Policy\nTerms of Service");
+  const [footerDescription, setFooterDescription] = useState(siteConfig.footer.description);
+  const [footerLinks, setFooterLinks] = useState(siteConfig.footer.links.join('\n'));
 
   // Homepage State
-  const [heroTitle, setHeroTitle] = useState("Expert Care for Your Devices");
-  const [heroSubtitle, setHeroSubtitle] = useState("Fast, reliable, and professional repairs for all your electronics. We bring your devices back to life.");
-  const [heroCta, setHeroCta] = useState("Get a Free Quote");
+  const [heroTitle, setHeroTitle] = useState(siteConfig.homepage.hero.title);
+  const [heroSubtitle, setHeroSubtitle] = useState(siteConfig.homepage.hero.subtitle);
+  const [heroCta, setHeroCta] = useState(siteConfig.homepage.hero.cta);
   
-  const [servicesTitle, setServicesTitle] = useState("Our Core Services");
-  const [servicesSubtitle, setServicesSubtitle] = useState("We specialize in a wide range of electronic repairs. Here are some of our most requested services.");
+  const [servicesTitle, setServicesTitle] = useState(siteConfig.homepage.services.title);
+  const [servicesSubtitle, setServicesSubtitle] = useState(siteConfig.homepage.services.subtitle);
 
-  const [screenRepairTitle, setScreenRepairTitle] = useState("Cracked Screen Replacement");
-  const [screenRepairDesc, setScreenRepairDesc] = useState("Don't let a shattered screen ruin your day. We provide quick and affordable screen replacements for all major phone and tablet brands, using only high-quality parts.");
-  const [screenRepairFeatures, setScreenRepairFeatures] = useState("OEM-quality replacement screens\nSame-day service available\nIncludes a 90-day warranty");
+  const [screenRepairTitle, setScreenRepairTitle] = useState(siteConfig.homepage.services.tabs.screen.title);
+  const [screenRepairDesc, setScreenRepairDesc] = useState(siteConfig.homepage.services.tabs.screen.description);
+  const [screenRepairFeatures, setScreenRepairFeatures] = useState(siteConfig.homepage.services.tabs.screen.features.join('\n'));
 
-  const [batteryTitle, setBatteryTitle] = useState("Expert Battery Replacement");
-  const [batteryDesc, setBatteryDesc] = useState("Is your device dying too quickly? A new battery can restore its life. We offer fast battery replacement services to get you back to full power in no time.");
-  const [batteryFeatures, setBatteryFeatures] = useState("High-capacity, certified batteries\nProfessional installation\nImproves performance and longevity");
+  const [batteryTitle, setBatteryTitle] = useState(siteConfig.homepage.services.tabs.battery.title);
+  const [batteryDesc, setBatteryDesc] = useState(siteConfig.homepage.services.tabs.battery.description);
+  const [batteryFeatures, setBatteryFeatures] = useState(siteConfig.homepage.services.tabs.battery.features.join('\n'));
 
-  const [waterTitle, setWaterTitle] = useState("Water Damage Restoration");
-  const [waterDesc, setWaterDesc] = useState("Accidents happen. If your device took a dive, turn it off immediately and bring it to us. Our diagnostic and cleaning process can often save water-damaged electronics.");
-  const [waterFeatures, setWaterFeatures] = useState("Advanced ultrasonic cleaning\nComponent-level diagnostics\nHigh success rate for recovery");
+  const [waterTitle, setWaterTitle] = useState(siteConfig.homepage.services.tabs.water.title);
+  const [waterDesc, setWaterDesc] = useState(siteConfig.homepage.services.tabs.water.description);
+  const [waterFeatures, setWaterFeatures] = useState(siteConfig.homepage.services.tabs.water.features.join('\n'));
 
   // Contact State
-  const [contactEmail, setContactEmail] = useState("contact@4ucare.com");
-  const [contactPhone, setContactPhone] = useState("1-800-555-4CARE");
-  const [contactAddress, setContactAddress] = useState("123 Repair Rd, Tech City, 12345");
-  const [facebookUrl, setFacebookUrl] = useState("https://facebook.com/your-page");
-  const [instagramUrl, setInstagramUrl] = useState("https://instagram.com/your-profile");
-  const [linkedinUrl, setLinkedinUrl] = useState("https://linkedin.com/company/your-company");
-  const [twitterUrl, setTwitterUrl] = useState("https://twitter.com/your-handle");
+  const [contactEmail, setContactEmail] = useState(siteConfig.contact.email);
+  const [contactPhone, setContactPhone] = useState(siteConfig.contact.phone);
+  const [contactAddress, setContactAddress] = useState(siteConfig.contact.address);
+  const [facebookUrl, setFacebookUrl] = useState(siteConfig.contact.socials.facebook);
+  const [instagramUrl, setInstagramUrl] = useState(siteConfig.contact.socials.instagram);
+  const [linkedinUrl, setLinkedinUrl] = useState(siteConfig.contact.socials.linkedin);
+  const [twitterUrl, setTwitterUrl] = useState(siteConfig.contact.socials.twitter);
 
   // Legal State
-  const [privacyPolicy, setPrivacyPolicy] = useState("Your privacy is important to us. It is 4uCare's policy to respect your privacy regarding any information we may collect from you across our website...");
-  const [termsOfService, setTermsOfService] = useState("By accessing the website at https://4ucare.com, you are agreeing to be bound by these terms of service, all applicable laws and regulations...");
+  const [privacyPolicy, setPrivacyPolicy] = useState(siteConfig.legal.privacyPolicy);
+  const [termsOfService, setTermsOfService] = useState(siteConfig.legal.termsOfService);
 
   const handleSave = (section: string) => {
+    // In a real application, you would save this data to a database or a config file.
     toast({
       title: "Settings Saved",
       description: `Your ${section} settings have been updated.`,
@@ -328,49 +330,16 @@ export default function AdminSettingsPage() {
                 </p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="footer-links">Footer Links</Label>
+                <Label htmlFor="footer-links">Footer Links (not yet implemented)</Label>
                 <Textarea 
                   id="footer-links" 
                   value={footerLinks}
                   onChange={(e) => setFooterLinks(e.target.value)}
+                  disabled
                 />
                  <p className="text-sm text-muted-foreground">
                   Enter one link label per line. The URL will be configured elsewhere.
                 </p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label htmlFor="facebook-url">Facebook URL</Label>
-                  <Input 
-                    id="facebook-url" 
-                    value={facebookUrl}
-                    onChange={(e) => setFacebookUrl(e.target.value)}
-                  />
-                </div>
-                 <div className="space-y-2">
-                  <Label htmlFor="instagram-url">Instagram URL</Label>
-                  <Input 
-                    id="instagram-url" 
-                    value={instagramUrl}
-                    onChange={(e) => setInstagramUrl(e.target.value)}
-                  />
-                </div>
-                 <div className="space-y-2">
-                  <Label htmlFor="linkedin-url">LinkedIn URL</Label>
-                  <Input 
-                    id="linkedin-url" 
-                    value={linkedinUrl}
-                    onChange={(e) => setLinkedinUrl(e.target.value)}
-                  />
-                </div>
-                 <div className="space-y-2">
-                  <Label htmlFor="twitter-url">Twitter URL</Label>
-                  <Input 
-                    id="twitter-url" 
-                    value={twitterUrl}
-                    onChange={(e) => setTwitterUrl(e.target.value)}
-                  />
-                </div>
               </div>
               <div>
                 <Button onClick={() => handleSave('Footer')}>Save Footer Settings</Button>

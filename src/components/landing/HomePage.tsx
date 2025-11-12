@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogoutButton } from '../dashboard/LogoutButton';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { siteConfig } from '@/lib/site-config';
 
 function HeaderAuthButton() {
     const { user, loading } = useAuth();
@@ -141,8 +142,8 @@ function HomePageContent() {
         };
         window.addEventListener('scroll', handleScroll);
         
-        // Basic three.js implementation removed for Next.js compatibility.
-        // A more advanced implementation would use a library like react-three-fiber.
+        // The three.js implementation was removed as it's not compatible
+        // with this Next.js/React environment without a library like react-three-fiber.
 
         return () => {
             window.removeEventListener('scroll', handleScroll);
@@ -181,16 +182,16 @@ function HomePageContent() {
         <section id="hero" className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-brand-dark-blue">
             <div ref={heroCanvasRef} className="hero-canvas"></div>
             <div className="hero-content text-center text-brand-white p-4 relative z-10">
-                <h1 className="text-5xl md:text-7xl font-bold mb-4 animate-fade-in-down font-serif">Expert Care for Your Devices</h1>
-                <p className="text-lg md:text-xl max-w-2xl mx-auto text-brand-light-gray animate-fade-in-up">Fast, reliable, and professional repairs for all your electronics. We bring your devices back to life.</p>
-                <a href="/login" className="mt-8 inline-block bg-brand-slate-blue hover:bg-brand-steel-blue text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 shadow-lg transform hover:scale-105 animate-fade-in-up animate-pulse-slow delay-200" style={{animationDelay: '200ms'}}>Get a Free Quote</a>
+                <h1 className="text-5xl md:text-7xl font-bold mb-4 animate-fade-in-down font-serif">{siteConfig.homepage.hero.title}</h1>
+                <p className="text-lg md:text-xl max-w-2xl mx-auto text-brand-light-gray animate-fade-in-up">{siteConfig.homepage.hero.subtitle}</p>
+                <a href="/login" className="mt-8 inline-block bg-brand-slate-blue hover:bg-brand-steel-blue text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 shadow-lg transform hover:scale-105 animate-fade-in-up animate-pulse-slow delay-200" style={{animationDelay: '200ms'}}>{siteConfig.homepage.hero.cta}</a>
             </div>
         </section>
 
         <section id="services" className="py-20 bg-brand-white">
             <div className="container mx-auto px-6">
-                <h2 className="text-4xl font-bold text-center mb-2 text-brand-dark-blue animate-fade-in-up font-serif">Our Core Services</h2>
-                <p className="text-center text-brand-steel-blue mb-12 max-w-2xl mx-auto animate-fade-in-up delay-100" style={{animationDelay: '100ms'}}>We specialize in a wide range of electronic repairs. Here are some of our most requested services.</p>
+                <h2 className="text-4xl font-bold text-center mb-2 text-brand-dark-blue animate-fade-in-up font-serif">{siteConfig.homepage.services.title}</h2>
+                <p className="text-center text-brand-steel-blue mb-12 max-w-2xl mx-auto animate-fade-in-up delay-100" style={{animationDelay: '100ms'}}>{siteConfig.homepage.services.subtitle}</p>
                 <div className="max-w-4xl mx-auto">
                     <div className="flex border-b border-gray-300 mb-8 justify-center animate-fade-in-up delay-200" style={{animationDelay: '200ms'}}>
                         <ServiceTab tabId="screen-repair" activeTab={activeTab} onClick={setActiveTab}>Screen Repair</ServiceTab>
@@ -202,29 +203,29 @@ function HomePageContent() {
                         <ServiceContent
                             tabId="screen-repair"
                             activeTab={activeTab}
-                            title="Cracked Screen Replacement"
-                            description="Don't let a shattered screen ruin your day. We provide quick and affordable screen replacements for all major phone and tablet brands, using only high-quality parts."
-                            features={['OEM-quality replacement screens', 'Same-day service available', 'Includes a 90-day warranty']}
-                            imageUrl="https://picsum.photos/seed/screen/600/400"
-                            imageAlt="Screen Repair"
+                            title={siteConfig.homepage.services.tabs.screen.title}
+                            description={siteConfig.homepage.services.tabs.screen.description}
+                            features={siteConfig.homepage.services.tabs.screen.features}
+                            imageUrl={siteConfig.homepage.services.tabs.screen.imageUrl}
+                            imageAlt={siteConfig.homepage.services.tabs.screen.imageAlt}
                         />
                         <ServiceContent
                             tabId="battery-replacement"
                             activeTab={activeTab}
-                            title="Expert Battery Replacement"
-                            description="Is your device dying too quickly? A new battery can restore its life. We offer fast battery replacement services to get you back to full power in no time."
-                            features={['High-capacity, certified batteries', 'Professional installation', 'Improves performance and longevity']}
-                            imageUrl="https://picsum.photos/seed/battery/600/400"
-                            imageAlt="Battery Replacement"
+                            title={siteConfig.homepage.services.tabs.battery.title}
+                            description={siteConfig.homepage.services.tabs.battery.description}
+                            features={siteConfig.homepage.services.tabs.battery.features}
+                            imageUrl={siteConfig.homepage.services.tabs.battery.imageUrl}
+                            imageAlt={siteConfig.homepage.services.tabs.battery.imageAlt}
                         />
                         <ServiceContent
                             tabId="water-damage"
                             activeTab={activeTab}
-                            title="Water Damage Restoration"
-                            description="Accidents happen. If your device took a dive, turn it off immediately and bring it to us. Our diagnostic and cleaning process can often save water-damaged electronics."
-                            features={['Advanced ultrasonic cleaning', 'Component-level diagnostics', 'High success rate for recovery']}
-                            imageUrl="https://picsum.photos/seed/water/600/400"
-                            imageAlt="Water Damage"
+                            title={siteConfig.homepage.services.tabs.water.title}
+                            description={siteConfig.homepage.services.tabs.water.description}
+                            features={siteConfig.homepage.services.tabs.water.features}
+                            imageUrl={siteConfig.homepage.services.tabs.water.imageUrl}
+                            imageAlt={siteConfig.homepage.services.tabs.water.imageAlt}
                         />
                     </div>
                 </div>
@@ -276,8 +277,8 @@ function HomePageContent() {
         <div className="container mx-auto px-6">
             <div className="grid md:grid-cols-4 gap-8 mb-8 animate-fade-in-up">
                 <div className="col-span-1 md:col-span-2">
-                    <h4 className="text-2xl font-serif font-bold text-white mb-4">4uCare</h4>
-                    <p className="max-w-md">Your trusted partner in electronic device repair. We are committed to providing high-quality service with a quick turnaround, ensuring your technology works as hard as you do.</p>
+                    <h4 className="text-2xl font-serif font-bold text-white mb-4">{siteConfig.general.siteTitle.split(' ')[0]}</h4>
+                    <p className="max-w-md">{siteConfig.footer.description}</p>
                 </div>
                 <div>
                     <h5 className="text-lg font-bold text-white mb-4 font-serif">About</h5>
@@ -292,12 +293,12 @@ function HomePageContent() {
                      <ul className="space-y-2">
                         <li><a href="#" className="hover:text-white transition-colors">Support</a></li>
                         <li><a href="#" className="hover:text-white transition-colors">Locations</a></li>
-                        <li><a href="mailto:contact@4ucare.com" className="hover:text-white transition-colors">contact@4ucare.com</a></li>
+                        <li><a href={`mailto:${siteConfig.contact.email}`} className="hover:text-white transition-colors">{siteConfig.contact.email}</a></li>
                     </ul>
                 </div>
             </div>
             <div className="border-t border-brand-steel-blue pt-6 text-center text-sm">
-                <p>&copy; {new Date().getFullYear()} 4uCare. All Rights Reserved.</p>
+                <p>&copy; {new Date().getFullYear()} {siteConfig.general.siteTitle}. All Rights Reserved.</p>
                 <p className="mt-1">Developed by a Gemini Prototype.</p>
             </div>
         </div>
@@ -313,3 +314,5 @@ export default function HomePage() {
       </AuthProvider>
     );
   }
+
+    
