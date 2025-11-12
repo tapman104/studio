@@ -4,7 +4,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Smartphone, BatteryCharging, ScreenShare, Component, User, LayoutDashboard, LogOut, Shield, Menu, CheckCircle } from 'lucide-react';
+import { ArrowRight, Smartphone, BatteryCharging, ScreenShare, Component, User, LayoutDashboard, LogOut, Shield, Menu, CheckCircle, Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { AuthProvider } from '@/hooks/use-auth';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -131,6 +131,7 @@ const ServiceContent = ({
 
 
 function HomePageContent() {
+    const { user } = useAuth();
     const [isMenuOpen, setMenuOpen] = useState(false);
     const [isHeaderScrolled, setHeaderScrolled] = useState(false);
     const [activeTab, setActiveTab] = useState('screen-repair');
@@ -275,29 +276,45 @@ function HomePageContent() {
 
     <footer id="about" className="bg-brand-dark-blue text-brand-light-gray pt-16 pb-8">
         <div className="container mx-auto px-6">
-            <div className="grid md:grid-cols-4 gap-8 mb-8 animate-fade-in-up">
-                <div className="col-span-1 md:col-span-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8 animate-fade-in-up">
+                <div className="col-span-1 lg:col-span-1">
                     <h4 className="text-2xl font-serif font-bold text-white mb-4">{siteConfig.general.siteTitle.split(' ')[0]}</h4>
-                    <p className="max-w-md">{siteConfig.footer.description}</p>
+                    <p className="max-w-md text-sm text-gray-400">{siteConfig.footer.description}</p>
+                    <div className="flex space-x-4 mt-4">
+                        <a href={siteConfig.contact.socials.facebook} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Facebook /></a>
+                        <a href={siteConfig.contact.socials.instagram} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Instagram /></a>
+                        <a href={siteConfig.contact.socials.twitter} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Twitter /></a>
+                        <a href={siteConfig.contact.socials.linkedin} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Linkedin /></a>
+                    </div>
                 </div>
                 <div>
                     <h5 className="text-lg font-bold text-white mb-4 font-serif">About</h5>
-                    <ul className="space-y-2">
-                        <li><a href="#" className="hover:text-white transition-colors">Our Story</a></li>
-                        <li><a href="#" className="hover:text-white transition-colors">Careers</a></li>
-                        <li><a href="#" className="hover:text-white transition-colors">Press</a></li>
+                    <ul className="space-y-2 text-sm">
+                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Our Story</a></li>
+                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Careers</a></li>
+                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Press</a></li>
                     </ul>
                 </div>
                 <div>
                     <h5 className="text-lg font-bold text-white mb-4 font-serif">Contact</h5>
-                     <ul className="space-y-2">
-                        <li><a href="#" className="hover:text-white transition-colors">Support</a></li>
-                        <li><a href="#" className="hover:text-white transition-colors">Locations</a></li>
-                        <li><a href={`mailto:${siteConfig.contact.email}`} className="hover:text-white transition-colors">{siteConfig.contact.email}</a></li>
+                     <ul className="space-y-2 text-sm">
+                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Support</a></li>
+                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Locations</a></li>
+                        <li><a href={`mailto:${siteConfig.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{siteConfig.contact.email}</a></li>
                     </ul>
                 </div>
+                {user?.role === 'admin' && (
+                    <div>
+                        <h5 className="text-lg font-bold text-white mb-4 font-serif">Admin</h5>
+                        <ul className="space-y-2 text-sm">
+                            <li><Link href="/admin/activity" className="text-gray-400 hover:text-white transition-colors">Activity Log</Link></li>
+                            <li><Link href="/admin/users" className="text-gray-400 hover:text-white transition-colors">Manage Users</Link></li>
+                            <li><Link href="/admin/settings" className="text-gray-400 hover:text-white transition-colors">Site Settings</Link></li>
+                        </ul>
+                    </div>
+                )}
             </div>
-            <div className="border-t border-brand-steel-blue pt-6 text-center text-sm">
+            <div className="border-t border-brand-steel-blue pt-6 text-center text-sm text-gray-500">
                 <p>&copy; {new Date().getFullYear()} {siteConfig.general.siteTitle.split(' ')[0]}. All Rights Reserved.</p>
                 <p className="mt-1">Developed by a Gemini Prototype.</p>
             </div>
@@ -314,7 +331,3 @@ export default function HomePage() {
       </AuthProvider>
     );
   }
-
-    
-
-    
