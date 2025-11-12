@@ -1,24 +1,24 @@
 
 import type { Metadata } from 'next';
-import { Inter, Roboto } from 'next/font/google';
+import { Montserrat, PT_Sans } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import FirebaseErrorListener from '@/components/FirebaseErrorListener';
 
-const fontHeadline = Inter({
+const fontHeadline = Montserrat({
   subsets: ['latin'],
   variable: '--font-headline',
+  weight: '700',
 });
 
-const fontBody = Roboto({
+const fontBody = PT_Sans({
   subsets: ['latin'],
   variable: '--font-body',
   weight: ['400', '700'],
 });
 
-
 export const metadata: Metadata = {
-  title: '4u care - Fast Phone Repair',
+  title: '4uCare - Professional Device Repair',
   description: 'Your reliable mobile phone repair service.',
 };
 
@@ -29,7 +29,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${fontBody.variable} ${fontHeadline.variable} font-body antialiased`}>
+      <body className={`${fontBody.variable} ${fontHeadline.variable} font-sans antialiased overflow-x-hidden`}>
         {children}
         <Toaster />
         <FirebaseErrorListener />
