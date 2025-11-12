@@ -1,8 +1,9 @@
 
 import HomePage from '@/components/landing/HomePage';
 import { getSiteConfig } from '@/lib/firebase/firestore.server';
+import { SiteConfig } from '@/lib/site-config';
 
 export default async function Home() {
-  const config = await getSiteConfig();
+  const config: SiteConfig = await getSiteConfig();
   return <HomePage config={config} />;
 }

@@ -155,7 +155,7 @@ function HomePageContent({ config }: { config: SiteConfig }) {
     <div className="bg-brand-light-gray text-brand-dark-blue">
       <header id="header" className={cn("p-4 fixed top-0 left-0 right-0 z-50 transition-all duration-300", isHeaderScrolled ? 'bg-brand-dark-blue/80 backdrop-blur-sm shadow-lg' : 'bg-transparent')}>
         <div className="container mx-auto flex justify-between items-center text-brand-white">
-            <Link href="/" className="text-2xl font-serif font-bold">4uCare</Link>
+            <Link href="/" className="text-2xl font-serif font-bold">{config.general.siteTitle.split(' ')[0]}</Link>
             
             <nav className="hidden md:flex space-x-6 items-center">
                 <a href="#services" className="hover:text-brand-steel-blue transition-colors">Services</a>
@@ -303,6 +303,16 @@ function HomePageContent({ config }: { config: SiteConfig }) {
                         <li><a href={`mailto:${config.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{config.contact.email}</a></li>
                     </ul>
                 </div>
+                 {user?.role === 'admin' && (
+                  <div>
+                    <h5 className="text-lg font-bold text-white mb-4 font-serif">Admin</h5>
+                    <ul className="space-y-2 text-sm">
+                        <li><Link href="/admin/activity" className="text-gray-400 hover:text-white transition-colors">Activity Log</Link></li>
+                        <li><Link href="/admin/users" className="text-gray-400 hover:text-white transition-colors">Manage Users</Link></li>
+                        <li><Link href="/admin/settings" className="text-gray-400 hover:text-white transition-colors">Site Settings</Link></li>
+                    </ul>
+                  </div>
+                )}
             </div>
             <div className="border-t border-brand-steel-blue pt-6 text-center text-sm text-gray-500">
                 <p>&copy; {new Date().getFullYear()} {config.general.siteTitle.split(' ')[0]}. All Rights Reserved.</p>
