@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from "react";
@@ -9,9 +8,17 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
+  
+  // Footer State
   const [footerDescription, setFooterDescription] = useState("© 2024 4u care. All rights reserved.");
   const [footerLinks, setFooterLinks] = useState("Privacy Policy\nTerms of Service");
   const [facebookUrl, setFacebookUrl] = useState("https://facebook.com/your-page");
@@ -19,10 +26,30 @@ export default function AdminSettingsPage() {
   const [linkedinUrl, setLinkedinUrl] = useState("https://linkedin.com/company/your-company");
   const [twitterUrl, setTwitterUrl] = useState("https://twitter.com/your-handle");
 
-  const handleSave = () => {
+  // Homepage State
+  const [heroTitle, setHeroTitle] = useState("Expert Care for Your Devices");
+  const [heroSubtitle, setHeroSubtitle] = useState("Fast, reliable, and professional repairs for all your electronics. We bring your devices back to life.");
+  const [heroCta, setHeroCta] = useState("Get a Free Quote");
+  
+  const [servicesTitle, setServicesTitle] = useState("Our Core Services");
+  const [servicesSubtitle, setServicesSubtitle] = useState("We specialize in a wide range of electronic repairs. Here are some of our most requested services.");
+
+  const [screenRepairTitle, setScreenRepairTitle] = useState("Cracked Screen Replacement");
+  const [screenRepairDesc, setScreenRepairDesc] = useState("Don't let a shattered screen ruin your day. We provide quick and affordable screen replacements for all major phone and tablet brands, using only high-quality parts.");
+  const [screenRepairFeatures, setScreenRepairFeatures] = useState("OEM-quality replacement screens\nSame-day service available\nIncludes a 90-day warranty");
+
+  const [batteryTitle, setBatteryTitle] = useState("Expert Battery Replacement");
+  const [batteryDesc, setBatteryDesc] = useState("Is your device dying too quickly? A new battery can restore its life. We offer fast battery replacement services to get you back to full power in no time.");
+  const [batteryFeatures, setBatteryFeatures] = useState("High-capacity, certified batteries\nProfessional installation\nImproves performance and longevity");
+
+  const [waterTitle, setWaterTitle] = useState("Water Damage Restoration");
+  const [waterDesc, setWaterDesc] = useState("Accidents happen. If your device took a dive, turn it off immediately and bring it to us. Our diagnostic and cleaning process can often save water-damaged electronics.");
+  const [waterFeatures, setWaterFeatures] = useState("Advanced ultrasonic cleaning\nComponent-level diagnostics\nHigh success rate for recovery");
+
+  const handleSave = (section: string) => {
     toast({
       title: "Settings Saved",
-      description: "Your footer settings have been updated.",
+      description: `Your ${section} settings have been updated.`,
     });
   };
 
@@ -30,12 +57,13 @@ export default function AdminSettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight font-headline">Site Configuration</h1>
-        <p className="text-muted-foreground">Manage your website's general settings, contact information, and footer content.</p>
+        <p className="text-muted-foreground">Manage your website's general settings, content, and contact information.</p>
       </div>
 
-      <Tabs defaultValue="footer" className="w-full">
-        <TabsList>
+      <Tabs defaultValue="homepage" className="w-full">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="general">General</TabsTrigger>
+          <TabsTrigger value="homepage">Homepage</TabsTrigger>
           <TabsTrigger value="contact">Contact &amp; Social</TabsTrigger>
           <TabsTrigger value="legal">Legal Pages</TabsTrigger>
           <TabsTrigger value="footer">Footer</TabsTrigger>
@@ -49,6 +77,107 @@ export default function AdminSettingsPage() {
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground">Coming soon...</p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        
+        <TabsContent value="homepage">
+          <Card>
+            <CardHeader>
+              <CardTitle>Homepage Content</CardTitle>
+              <CardDescription>Edit the content displayed on your landing page.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <Accordion type="single" collapsible className="w-full">
+                    <AccordionItem value="hero">
+                        <AccordionTrigger>Hero Section</AccordionTrigger>
+                        <AccordionContent className="space-y-4 px-1">
+                            <div className="space-y-2">
+                                <Label htmlFor="hero-title">Title</Label>
+                                <Input id="hero-title" value={heroTitle} onChange={(e) => setHeroTitle(e.target.value)} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="hero-subtitle">Subtitle</Label>
+                                <Textarea id="hero-subtitle" value={heroSubtitle} onChange={(e) => setHeroSubtitle(e.target.value)} />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="hero-cta">Call to Action Button Text</Label>
+                                <Input id="hero-cta" value={heroCta} onChange={(e) => setHeroCta(e.target.value)} />
+                            </div>
+                        </AccordionContent>
+                    </AccordionItem>
+                    <AccordionItem value="services">
+                        <AccordionTrigger>Services Section</AccordionTrigger>
+                        <AccordionContent className="space-y-6 px-1">
+                            <div className="space-y-2">
+                                <Label htmlFor="services-title">Section Title</Label>
+                                <Input id="services-title" value={servicesTitle} onChange={(e) => setServicesTitle(e.target.value)} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="services-subtitle">Section Subtitle</Label>
+                                <Textarea id="services-subtitle" value={servicesSubtitle} onChange={(e) => setServicesSubtitle(e.target.value)} />
+                            </div>
+
+                            <Accordion type="single" collapsible className="w-full">
+                                <AccordionItem value="screen">
+                                    <AccordionTrigger className="text-sm">Screen Repair Tab</AccordionTrigger>
+                                    <AccordionContent className="space-y-4 px-1 pt-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="screen-title">Title</Label>
+                                            <Input id="screen-title" value={screenRepairTitle} onChange={(e) => setScreenRepairTitle(e.target.value)} />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="screen-desc">Description</Label>
+                                            <Textarea id="screen-desc" value={screenRepairDesc} onChange={(e) => setScreenRepairDesc(e.target.value)} />
+                                        </div>
+                                         <div className="space-y-2">
+                                            <Label htmlFor="screen-features">Features (one per line)</Label>
+                                            <Textarea id="screen-features" value={screenRepairFeatures} onChange={(e) => setScreenRepairFeatures(e.target.value)} rows={3} />
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                <AccordionItem value="battery">
+                                    <AccordionTrigger className="text-sm">Battery Replacement Tab</AccordionTrigger>
+                                     <AccordionContent className="space-y-4 px-1 pt-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="battery-title">Title</Label>
+                                            <Input id="battery-title" value={batteryTitle} onChange={(e) => setBatteryTitle(e.target.value)} />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="battery-desc">Description</Label>
+                                            <Textarea id="battery-desc" value={batteryDesc} onChange={(e) => setBatteryDesc(e.target.value)} />
+                                        </div>
+                                         <div className="space-y-2">
+                                            <Label htmlFor="battery-features">Features (one per line)</Label>
+                                            <Textarea id="battery-features" value={batteryFeatures} onChange={(e) => setBatteryFeatures(e.target.value)} rows={3} />
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                                 <AccordionItem value="water">
+                                    <AccordionTrigger className="text-sm">Water Damage Tab</AccordionTrigger>
+                                     <AccordionContent className="space-y-4 px-1 pt-4">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="water-title">Title</Label>
+                                            <Input id="water-title" value={waterTitle} onChange={(e) => setWaterTitle(e.target.value)} />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="water-desc">Description</Label>
+                                            <Textarea id="water-desc" value={waterDesc} onChange={(e) => setWaterDesc(e.target.value)} />
+                                        </div>
+                                         <div className="space-y-2">
+                                            <Label htmlFor="water-features">Features (one per line)</Label>
+                                            <Textarea id="water-features" value={waterFeatures} onChange={(e) => setWaterFeatures(e.target.value)} rows={3} />
+                                        </div>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            </Accordion>
+
+                        </AccordionContent>
+                    </AccordionItem>
+                </Accordion>
+                <div>
+                    <Button onClick={() => handleSave('Homepage')}>Save Homepage Settings</Button>
+                </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -141,7 +270,7 @@ export default function AdminSettingsPage() {
                 </div>
               </div>
               <div>
-                <Button onClick={handleSave}>Save Settings</Button>
+                <Button onClick={() => handleSave('Footer')}>Save Footer Settings</Button>
               </div>
             </CardContent>
           </Card>
