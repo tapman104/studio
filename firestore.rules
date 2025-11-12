@@ -70,7 +70,7 @@ service cloud.firestore {
     // Site configuration is publicly readable but only writable by admins.
     // The settings page is route-protected, so we can trust writes are from an admin.
     match /config/{docId} {
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow write: if isSignedIn();
     }
   }
