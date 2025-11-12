@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, PlusCircle } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -42,7 +42,6 @@ const navLinks: NavLink[] = [
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
-  { href: '/customer/new-order', label: 'New Order', icon: PlusCircle, roles: ['customer'], section: 'customer' },
   { href: '/customer/orders', label: 'Order History', icon: Package, roles: ['customer'], section: 'customer' },
   { href: '/customer/transactions', label: 'Transactions', icon: History, roles: ['customer'], section: 'customer' },
   { href: '/customer/credits', label: 'Credits', icon: CreditCard, roles: ['customer'], section: 'customer' },
