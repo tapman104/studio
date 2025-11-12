@@ -40,13 +40,13 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
   const [orders, setOrders] = useState(initialOrders);
   const { toast } = useToast();
 
-  const handleStatusChange = async (orderId: string, newStatus: Order['status']) => {
+  const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
     const originalOrders = [...orders];
     const updatedOrders = orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
     setOrders(updatedOrders);
 
     try {
-        await updateOrderStatus(orderId, newStatus);
+        updateOrderStatus(orderId, newStatus);
         toast({ title: "Status Updated", description: `Order status changed to ${newStatus}.` });
     } catch (error) {
         setOrders(originalOrders);
@@ -114,3 +114,5 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
     </Card>
   );
 }
+
+    

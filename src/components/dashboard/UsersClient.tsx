@@ -34,20 +34,20 @@ export default function UsersClient() {
   
   const isViewingAdmin = currentUser?.role === 'admin';
   
-  const handleRoleChange = async (uid: string, newRole: User['role']) => {
+  const handleRoleChange = (uid: string, newRole: User['role']) => {
     if (!newRole) return;
     
     try {
-        await updateUserRole(uid, newRole);
+        updateUserRole(uid, newRole);
         toast({ title: "Role Updated", description: `User role change initiated. The list will update shortly.` });
     } catch (error) {
         toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user role." });
     }
   };
 
-  const handleStatusChange = async (uid: string, disabled: boolean) => {
+  const handleStatusChange = (uid: string, disabled: boolean) => {
     try {
-        await setUserDisabledStatus(uid, disabled);
+        setUserDisabledStatus(uid, disabled);
         toast({ title: "Status Updated", description: `User status change initiated. The list will update shortly.` });
     } catch (error) {
         toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user status." });
@@ -170,3 +170,5 @@ export default function UsersClient() {
     </Card>
   );
 }
+
+    

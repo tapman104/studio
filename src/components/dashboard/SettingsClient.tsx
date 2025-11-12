@@ -42,11 +42,11 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
     handleInputChange(path, value.split('\n'));
   };
 
-  const handleSave = async (section: string) => {
+  const handleSave = (section: string) => {
     if (!config) return;
     setIsLoading(true);
     try {
-      await saveSiteConfig(config);
+      saveSiteConfig(config);
       toast({
         title: "Settings Saved",
         description: `Your ${section} settings have been updated.`,
@@ -317,3 +317,5 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       </Tabs>
   );
 }
+
+    

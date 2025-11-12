@@ -57,14 +57,14 @@ function ServiceDialog({ service, onSuccess }: ServiceDialogProps) {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof serviceSchema>) => {
+  const onSubmit = (values: z.infer<typeof serviceSchema>) => {
     setIsLoading(true);
     try {
       if (service) {
-        await updateService(service.id, values);
+        updateService(service.id, values);
         toast({ title: 'Service Updated', description: 'The service has been successfully updated.' });
       } else {
-        await addService(values);
+        addService(values);
         toast({ title: 'Service Added', description: 'The new service has been added.' });
       }
       onSuccess();
@@ -158,10 +158,10 @@ export default function ServicesClient({ initialServices }: { initialServices: S
     window.location.reload();
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = (id: string) => {
     if (!confirm('Are you sure you want to delete this service?')) return;
     try {
-      await deleteService(id);
+      deleteService(id);
       toast({ title: 'Service Deleted' });
       setServices(services.filter(s => s.id !== id));
     } catch (error) {
@@ -222,3 +222,5 @@ export default function ServicesClient({ initialServices }: { initialServices: S
     </>
   );
 }
+
+    

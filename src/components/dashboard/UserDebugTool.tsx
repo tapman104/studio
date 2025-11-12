@@ -68,10 +68,10 @@ export default function UserDebugTool() {
     }
     setIsLoading(true);
     try {
-        await createMissingUserDoc(uid, authData.email, authData.displayName);
-        toast({ title: 'Success', description: 'Firestore document created successfully. Please check again.' });
-        // Re-check after creation
-        await handleCheckUser();
+        createMissingUserDoc(uid, authData.email, authData.displayName);
+        toast({ title: 'Success', description: 'Firestore document creation initiated. Please check again in a moment.' });
+        // Re-check after a short delay
+        setTimeout(handleCheckUser, 2000);
     } catch (error: any) {
         toast({ variant: 'destructive', title: 'Creation Failed', description: error.message || 'Could not create Firestore document.' });
     } finally {
@@ -125,3 +125,5 @@ export default function UserDebugTool() {
     </div>
   );
 }
+
+    

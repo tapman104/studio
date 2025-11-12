@@ -57,7 +57,7 @@ function EditProfileDialog({ onSuccess }: { onSuccess: () => void }) {
     if (!user) return;
     setIsLoading(true);
     try {
-      await updateUserProfile(user.uid, values);
+      updateUserProfile(user.uid, values);
       toast({ title: 'Profile Updated', description: 'Your profile has been successfully updated.' });
       onSuccess();
       setOpen(false);
@@ -278,3 +278,5 @@ export default function UserProfilePage() {
     </div>
   );
 }
+
+    

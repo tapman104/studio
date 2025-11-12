@@ -66,10 +66,10 @@ function AddEntryDialog({ onSuccess }: { onSuccess: () => void }) {
       },
     });
   
-    const onSubmit = async (values: z.infer<typeof ledgerSchema>) => {
+    const onSubmit = (values: z.infer<typeof ledgerSchema>) => {
       setIsLoading(true);
       try {
-        await addLedgerEntry(values);
+        addLedgerEntry(values);
         toast({ title: 'Ledger Entry Added', description: 'The new entry has been recorded.' });
         onSuccess();
         setOpen(false);
@@ -259,3 +259,5 @@ export default function LedgerClient({ initialEntries }: { initialEntries: Ledge
         </div>
     )
 }
+
+    

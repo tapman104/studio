@@ -49,11 +49,12 @@ export default function NewOrderForm({ services }: NewOrderFormProps) {
     }
     setIsLoading(true);
     try {
-      await createOrder({ ...values, customerId: user.uid });
+      createOrder({ ...values, customerId: user.uid });
       toast({ title: 'Repair Order Created', description: 'Your repair request has been submitted.' });
       router.push('/customer');
     } catch (error) {
       toast({ variant: 'destructive', title: 'Error', description: 'Failed to create repair order.' });
+    } finally {
       setIsLoading(false);
     }
   }
@@ -101,3 +102,5 @@ export default function NewOrderForm({ services }: NewOrderFormProps) {
     </Card>
   );
 }
+
+    

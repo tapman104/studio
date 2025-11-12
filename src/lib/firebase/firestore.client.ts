@@ -29,7 +29,7 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
             };
         
         // Use setDoc without merge to create the new document
-        await setDoc(userDocRef, userData).catch(serverError => {
+        setDoc(userDocRef, userData).catch(serverError => {
             const permissionError = new FirestorePermissionError({
                 path: userDocRef.path,
                 operation: 'create',
@@ -53,7 +53,7 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
         }
 
         if (Object.keys(updateData).length > 0) {
-                await updateDoc(userDocRef, updateData).catch(serverError => {
+                updateDoc(userDocRef, updateData).catch(serverError => {
                 const permissionError = new FirestorePermissionError({
                     path: userDocRef.path,
                     operation: 'update',
@@ -103,7 +103,7 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
   
     // Update Firestore document
     const userDocRef = doc(db, 'users', uid);
-    await updateDoc(userDocRef, profileData).catch(serverError => {
+    updateDoc(userDocRef, profileData).catch(serverError => {
       const permissionError = new FirestorePermissionError({
         path: userDocRef.path,
         operation: 'update',
@@ -117,9 +117,9 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
 };
 
 // This function is called from the client
-export const addService = async (service: Omit<Service, 'id'>) => {
+export const addService = (service: Omit<Service, 'id'>) => {
     const servicesCollection = collection(db, 'services');
-    await addDoc(servicesCollection, service).catch(serverError => {
+    addDoc(servicesCollection, service).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: servicesCollection.path,
             operation: 'create',
@@ -128,13 +128,13 @@ export const addService = async (service: Omit<Service, 'id'>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    await logActivity({ action: 'Service Added', status: 'success', description: `New service created: ${service.name}` });
+    logActivity({ action: 'Service Added', status: 'success', description: `New service created: ${service.name}` });
 };
 
 // This function is called from the client
-export const updateService = async (id: string, service: Partial<Service>) => {
+export const updateService = (id: string, service: Partial<Service>) => {
     const serviceDoc = doc(db, 'services', id);
-    await updateDoc(serviceDoc, service).catch(serverError => {
+    updateDoc(serviceDoc, service).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: serviceDoc.path,
             operation: 'update',
@@ -143,13 +143,13 @@ export const updateService = async (id: string, service: Partial<Service>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    await logActivity({ action: 'Service Updated', status: 'success', description: `Service updated: ${service.name || id}` });
+    logActivity({ action: 'Service Updated', status: 'success', description: `Service updated: ${service.name || id}` });
 };
 
 // This function is called from the client
-export const deleteService = async (id: string) => {
+export const deleteService = (id: string) => {
     const serviceDoc = doc(db, 'services', id);
-    await deleteDoc(serviceDoc).catch(serverError => {
+    deleteDoc(serviceDoc).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: serviceDoc.path,
             operation: 'delete',
@@ -157,18 +157,18 @@ export const deleteService = async (id: string) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    await logActivity({ action: 'Service Deleted', status: 'success', description: `Service deleted: ${id}` });
+    logActivity({ action: 'Service Deleted', status: 'success', description: `Service deleted: ${id}` });
 };
 
 // This function is called from the client
-export const createOrder = async (order: Omit<Order, 'id' | 'createdAt'>) => {
+export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
     const ordersCollection = collection(db, 'orders');
     const orderData = {
         ...order,
         createdAt: Timestamp.now(),
         status: 'Pending',
     };
-    await addDoc(ordersCollection, orderData).catch(serverError => {
+    addDoc(ordersCollection, orderData).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: ordersCollection.path,
             operation: 'create',
@@ -177,13 +177,13 @@ export const createOrder = async (order: Omit<Order, 'id' | 'createdAt'>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    await logActivity({ action: 'Order Created', status: 'success', description: `New order created by customer ${order.customerId}` });
+    logActivity({ action: 'Order Created', status: 'success', description: `New order created by customer ${order.customerId}` });
 };
 
 // This function is called from the client
-export const updateOrderStatus = async (id: string, status: Order['status']) => {
+export const updateOrderStatus = (id: string, status: Order['status']) => {
     const orderDoc = doc(db, 'orders', id);
-    await updateDoc(orderDoc, { status }).catch(serverError => {
+    updateDoc(orderDoc, { status }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: orderDoc.path,
             operation: 'update',
@@ -192,13 +192,13 @@ export const updateOrderStatus = async (id: string, status: Order['status']) => 
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    await logActivity({ action: 'Order Status Updated', status: 'success', description: `Order ${id} status changed to ${status}` });
+    logActivity({ action: 'Order Status Updated', status: 'success', description: `Order ${id} status changed to ${status}` });
 };
 
 // This function is called from the client
-export const updateUserRole = async (uid: string, role: User['role']) => {
+export const updateUserRole = (uid: string, role: User['role']) => {
     const userDoc = doc(db, 'users', uid);
-    await updateDoc(userDoc, { role }).catch(serverError => {
+    updateDoc(userDoc, { role }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: userDoc.path,
             operation: 'update',
@@ -207,13 +207,13 @@ export const updateUserRole = async (uid: string, role: User['role']) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    await logActivity({ action: 'User Role Updated', status: 'success', description: `User ${uid} role changed to ${role}` });
+    logActivity({ action: 'User Role Updated', status: 'success', description: `User ${uid} role changed to ${role}` });
 };
 
 // This function is called from the client to trigger server-side user status change
-export const setUserDisabledStatus = async (uid: string, disabled: boolean) => {
+export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
     const userDoc = doc(db, 'users', uid);
-    await updateDoc(userDoc, { disabled }).catch(serverError => {
+    updateDoc(userDoc, { disabled }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: userDoc.path,
             operation: 'update',
@@ -223,7 +223,7 @@ export const setUserDisabledStatus = async (uid: string, disabled: boolean) => {
         throw serverError;
     });
     const action = disabled ? 'User Disabled' : 'User Enabled';
-    await logActivity({ action, status: 'success', description: `User ${uid} was ${disabled ? 'disabled' : 'enabled'}` });
+    logActivity({ action, status: 'success', description: `User ${uid} was ${disabled ? 'disabled' : 'enabled'}` });
 };
 
 export const getCustomerOrders = async (customerId: string): Promise<Order[]> => {
@@ -299,7 +299,7 @@ export const checkUserInFirestore = async (uid: string): Promise<User | null> =>
     }
 };
 
-export const createMissingUserDoc = async (uid: string, email: string | null, name: string | null) => {
+export const createMissingUserDoc = (uid: string, email: string | null, name: string | null) => {
     const userDocRef = doc(db, 'users', uid);
     const userData = {
         uid,
@@ -309,7 +309,7 @@ export const createMissingUserDoc = async (uid: string, email: string | null, na
         disabled: false,
     };
     
-    await setDoc(userDocRef, userData).catch(serverError => {
+    setDoc(userDocRef, userData).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: userDocRef.path,
             operation: 'create',
@@ -319,16 +319,16 @@ export const createMissingUserDoc = async (uid: string, email: string | null, na
         throw serverError;
     });
 
-    await logActivity({ action: 'User Doc Created', status: 'success', description: `Missing Firestore doc created for user ${uid}` });
+    logActivity({ action: 'User Doc Created', status: 'success', description: `Missing Firestore doc created for user ${uid}` });
 }
 
-export const addLedgerEntry = async (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
+export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
     const ledgerCollection = collection(db, 'ledger');
     const ledgerData = {
         ...entry,
         date: Timestamp.now(),
     };
-    await addDoc(ledgerCollection, ledgerData).catch(serverError => {
+    addDoc(ledgerCollection, ledgerData).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: ledgerCollection.path,
             operation: 'create',
@@ -337,7 +337,7 @@ export const addLedgerEntry = async (entry: Omit<LedgerEntry, 'id' | 'date'>) =>
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    await logActivity({ action: 'Ledger Entry Added', status: 'success', description: `New ledger entry: ${entry.description}` });
+    logActivity({ action: 'Ledger Entry Added', status: 'success', description: `New ledger entry: ${entry.description}` });
 };
 
 // Site Config Functions
@@ -364,10 +364,10 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
     }
 };
 
-export const saveSiteConfig = async (config: SiteConfig) => {
+export const saveSiteConfig = (config: SiteConfig) => {
     const configDocRef = doc(db, 'config', 'site');
     // Use setDoc with merge: true to handle both creation and updates
-    await setDoc(configDocRef, config, { merge: true }).catch(serverError => {
+    setDoc(configDocRef, config, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: configDocRef.path,
             operation: 'update', // or 'create', 'write' is also fine
@@ -376,5 +376,7 @@ export const saveSiteConfig = async (config: SiteConfig) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    await logActivity({ action: 'Site Config Updated', status: 'success', description: 'Admin updated the site configuration.' });
+    logActivity({ action: 'Site Config Updated', status: 'success', description: 'Admin updated the site configuration.' });
 };
+
+    
