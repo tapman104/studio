@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from "react";
@@ -14,17 +15,18 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Separator } from "@/components/ui/separator";
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
+
+  // General State
+  const [siteTitle, setSiteTitle] = useState("4uCare - Professional Device Repair");
+  const [faviconUrl, setFaviconUrl] = useState("/favicon.ico");
   
   // Footer State
   const [footerDescription, setFooterDescription] = useState("© 2024 4u care. All rights reserved.");
   const [footerLinks, setFooterLinks] = useState("Privacy Policy\nTerms of Service");
-  const [facebookUrl, setFacebookUrl] = useState("https://facebook.com/your-page");
-  const [instagramUrl, setInstagramUrl] = useState("https://instagram.com/your-profile");
-  const [linkedinUrl, setLinkedinUrl] = useState("https://linkedin.com/company/your-company");
-  const [twitterUrl, setTwitterUrl] = useState("https://twitter.com/your-handle");
 
   // Homepage State
   const [heroTitle, setHeroTitle] = useState("Expert Care for Your Devices");
@@ -45,6 +47,19 @@ export default function AdminSettingsPage() {
   const [waterTitle, setWaterTitle] = useState("Water Damage Restoration");
   const [waterDesc, setWaterDesc] = useState("Accidents happen. If your device took a dive, turn it off immediately and bring it to us. Our diagnostic and cleaning process can often save water-damaged electronics.");
   const [waterFeatures, setWaterFeatures] = useState("Advanced ultrasonic cleaning\nComponent-level diagnostics\nHigh success rate for recovery");
+
+  // Contact State
+  const [contactEmail, setContactEmail] = useState("contact@4ucare.com");
+  const [contactPhone, setContactPhone] = useState("1-800-555-4CARE");
+  const [contactAddress, setContactAddress] = useState("123 Repair Rd, Tech City, 12345");
+  const [facebookUrl, setFacebookUrl] = useState("https://facebook.com/your-page");
+  const [instagramUrl, setInstagramUrl] = useState("https://instagram.com/your-profile");
+  const [linkedinUrl, setLinkedinUrl] = useState("https://linkedin.com/company/your-company");
+  const [twitterUrl, setTwitterUrl] = useState("https://twitter.com/your-handle");
+
+  // Legal State
+  const [privacyPolicy, setPrivacyPolicy] = useState("Your privacy is important to us. It is 4uCare's policy to respect your privacy regarding any information we may collect from you across our website...");
+  const [termsOfService, setTermsOfService] = useState("By accessing the website at https://4ucare.com, you are agreeing to be bound by these terms of service, all applicable laws and regulations...");
 
   const handleSave = (section: string) => {
     toast({
@@ -73,10 +88,26 @@ export default function AdminSettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>General Settings</CardTitle>
-              <CardDescription>General site settings will be managed here.</CardDescription>
+              <CardDescription>Manage your site's title and branding.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Coming soon...</p>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="site-title">Site Title</Label>
+                <Input id="site-title" value={siteTitle} onChange={(e) => setSiteTitle(e.target.value)} />
+                <p className="text-sm text-muted-foreground">
+                  The title that appears in the browser tab.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="favicon-url">Favicon URL</Label>
+                <Input id="favicon-url" value={faviconUrl} onChange={(e) => setFaviconUrl(e.target.value)} />
+                <p className="text-sm text-muted-foreground">
+                  The URL of the small icon that appears in the browser tab.
+                </p>
+              </div>
+              <div>
+                <Button onClick={() => handleSave('General')}>Save General Settings</Button>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -186,10 +217,62 @@ export default function AdminSettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Contact &amp; Social</CardTitle>
-              <CardDescription>Contact and social media settings will be managed here.</CardDescription>
+              <CardDescription>Update your public contact information and social media links.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Coming soon...</p>
+            <CardContent className="space-y-6">
+               <div className="space-y-2">
+                  <Label htmlFor="contact-email">Contact Email</Label>
+                  <Input id="contact-email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="contact-phone">Contact Phone</Label>
+                  <Input id="contact-phone" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="contact-address">Business Address</Label>
+                  <Input id="contact-address" value={contactAddress} onChange={(e) => setContactAddress(e.target.value)} />
+                </div>
+
+                <Separator />
+
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="facebook-url">Facebook URL</Label>
+                      <Input 
+                        id="facebook-url" 
+                        value={facebookUrl}
+                        onChange={(e) => setFacebookUrl(e.target.value)}
+                      />
+                    </div>
+                     <div className="space-y-2">
+                      <Label htmlFor="instagram-url">Instagram URL</Label>
+                      <Input 
+                        id="instagram-url" 
+                        value={instagramUrl}
+                        onChange={(e) => setInstagramUrl(e.target.value)}
+                      />
+                    </div>
+                     <div className="space-y-2">
+                      <Label htmlFor="linkedin-url">LinkedIn URL</Label>
+                      <Input 
+                        id="linkedin-url" 
+                        value={linkedinUrl}
+                        onChange={(e) => setLinkedinUrl(e.target.value)}
+                      />
+                    </div>
+                     <div className="space-y-2">
+                      <Label htmlFor="twitter-url">Twitter URL</Label>
+                      <Input 
+                        id="twitter-url" 
+                        value={twitterUrl}
+                        onChange={(e) => setTwitterUrl(e.target.value)}
+                      />
+                    </div>
+                </div>
+
+                <div>
+                    <Button onClick={() => handleSave('Contact & Social')}>Save Contact Settings</Button>
+                </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -198,10 +281,30 @@ export default function AdminSettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Legal Pages</CardTitle>
-              <CardDescription>Legal page settings will be managed here.</CardDescription>
+              <CardDescription>Edit the content for your privacy policy and terms of service.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <p className="text-muted-foreground">Coming soon...</p>
+            <CardContent className="space-y-6">
+               <div className="space-y-2">
+                  <Label htmlFor="privacy-policy">Privacy Policy</Label>
+                  <Textarea 
+                    id="privacy-policy" 
+                    value={privacyPolicy}
+                    onChange={(e) => setPrivacyPolicy(e.target.value)}
+                    rows={10}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="terms-of-service">Terms of Service</Label>
+                  <Textarea 
+                    id="terms-of-service" 
+                    value={termsOfService}
+                    onChange={(e) => setTermsOfService(e.target.value)}
+                    rows={10}
+                  />
+                </div>
+                 <div>
+                    <Button onClick={() => handleSave('Legal Pages')}>Save Legal Content</Button>
+                </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -280,3 +383,5 @@ export default function AdminSettingsPage() {
     </div>
   );
 }
+
+    
