@@ -1,34 +1,60 @@
+'use client';
 
+import { useEffect, useState } from 'react';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
 import OrdersClient from '@/components/dashboard/OrdersClient';
-import { getCustomerOrders } from '@/lib/firebase/firestore.server';
-import { auth } from '@/lib/firebase/server-config';
-import { redirect } from 'next/navigation';
+import { getCustomerOrders } from '@/lib/firebase/firestore.client';
+import type { Order } from '@/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default async function CustomerOrdersPage() {
-  // This is a server component, but we need the user's ID.
-  // In a real app, you might get this from a server-side auth helper.
-  // For now, we'll assume a hardcoded ID for demonstration if auth isn't available.
-  // A more robust solution involves a proper server-side session management.
-  // Note: Accessing auth directly like this is NOT standard practice and is a workaround
-  // for this specific project setup.
-  
-  // This is a placeholder for getting the current user on the server.
-  // In a real app, you would have a more robust way to get the session.
-  const userId = auth?.currentUser?.uid || 'NO_USER_ID';
+function OrdersPageSkeleton() {
+  return (
+    <div className="space-y-6">
+       <div>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">My Orders</h1>
+        <p className="text-muted-foreground mb-6">View the status of all your repair orders.</p>
+      </div>
+      <Skeleton className="h-[200px] w-full rounded-lg" />
+    </div>
+  )
+}
 
-  if (userId === 'NO_USER_ID') {
-    // Redirect to login if no user is found.
-    // This is a simplified check.
-    redirect('/login');
+
+export default function CustomerOrdersPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (authLoading) {
+      return; // Wait for auth to finish loading
+    }
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+
+    const fetchOrders = async () => {
+      const userOrders = await getCustomerOrders(user.uid);
+      setOrders(userOrders);
+      setLoading(false);
+    };
+
+    fetchOrders();
+  }, [user, authLoading, router]);
+
+
+  if (loading || authLoading) {
+    return <OrdersPageSkeleton />;
   }
-
-  const initialOrders = await getCustomerOrders(userId);
 
   return (
     <div>
       <h1 className="text-3xl font-bold tracking-tight font-headline">My Orders</h1>
       <p className="text-muted-foreground mb-6">View the status of all your repair orders.</p>
-      <OrdersClient initialOrders={initialOrders} userRole="customer" />
+      <OrdersClient initialOrders={orders} userRole="customer" />
     </div>
   );
 }

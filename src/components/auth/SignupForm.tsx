@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { auth } from '@/lib/firebase/config';
+import { auth, functions } from '@/lib/firebase/config';
 import { createUserInFirestore } from '@/lib/firebase/firestore.client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { Separator } from '../ui/separator';
+import { httpsCallable } from 'firebase/functions';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -45,6 +46,8 @@ const GoogleIcon = () => (
     </svg>
   );
 
+const logActivity = httpsCallable(functions, 'logActivity');
+
 export default function SignupForm() {
   const router = useRouter();
   const { toast } = useToast();
@@ -72,6 +75,7 @@ export default function SignupForm() {
       });
       router.push('/account');
     } catch (error: any) {
+      await logActivity({ action: 'User Registration', status: 'failed', description: `Signup failed for ${values.email}: ${error.message}` });
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
@@ -96,6 +100,7 @@ export default function SignupForm() {
     } catch (error: any) {
         // Don't show an error toast if the user simply closed the popup
       if (error.code !== 'auth/popup-closed-by-user') {
+        await logActivity({ action: 'User Registration (Google)', status: 'failed', description: `Google Signup failed: ${error.message}` });
         toast({
             variant: 'destructive',
             title: 'Google Sign-In Failed',
@@ -178,5 +183,3 @@ export default function SignupForm() {
     </Card>
   );
 }
-
-    

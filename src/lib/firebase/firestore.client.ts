@@ -103,7 +103,7 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
   
     // Update Firestore document
     const userDocRef = doc(db, 'users', uid);
-    updateDoc(userDocRef, profileData).catch(serverError => {
+    setDoc(userDocRef, profileData, { merge: true }).catch(serverError => {
       const permissionError = new FirestorePermissionError({
         path: userDocRef.path,
         operation: 'update',
