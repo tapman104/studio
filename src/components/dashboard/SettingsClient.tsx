@@ -8,12 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion"
 import { Separator } from "@/components/ui/separator";
 import { saveSiteConfig } from "@/lib/firebase/firestore.client";
 import { SiteConfig } from "@/lib/site-config";
@@ -109,52 +103,67 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
         </TabsContent>
         
         <TabsContent value="homepage">
-          <Card>
-            <CardHeader>
-              <CardTitle>Homepage Content</CardTitle>
-              <CardDescription>Edit the content displayed on your landing page.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-                <Accordion type="single" collapsible className="w-full" defaultValue="hero">
-                    <AccordionItem value="hero">
-                        <AccordionTrigger>Hero Section</AccordionTrigger>
-                        <AccordionContent className="space-y-4 px-1">
+            <div className="space-y-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Hero Section</CardTitle>
+                        <CardDescription>The main headline and call to action on your homepage.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="hero-title">Title</Label>
+                            <Input id="hero-title" value={config.homepage.hero.title} onChange={(e) => handleInputChange('homepage.hero.title', e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="hero-subtitle">Subtitle</Label>
+                            <Textarea id="hero-subtitle" value={config.homepage.hero.subtitle} onChange={(e) => handleInputChange('homepage.hero.subtitle', e.target.value)} />
+                        </div>
                             <div className="space-y-2">
-                                <Label htmlFor="hero-title">Title</Label>
-                                <Input id="hero-title" value={config.homepage.hero.title} onChange={(e) => handleInputChange('homepage.hero.title', e.target.value)} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="hero-subtitle">Subtitle</Label>
-                                <Textarea id="hero-subtitle" value={config.homepage.hero.subtitle} onChange={(e) => handleInputChange('homepage.hero.subtitle', e.target.value)} />
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="hero-cta">Call to Action Button Text</Label>
-                                <Input id="hero-cta" value={config.homepage.hero.cta} onChange={(e) => handleInputChange('homepage.hero.cta', e.target.value)} />
-                            </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                    <AccordionItem value="services">
-                        <AccordionTrigger>Services Section</AccordionTrigger>
-                        <AccordionContent className="space-y-6 px-1">
-                            <div className="space-y-2">
-                                <Label htmlFor="services-title">Section Title</Label>
-                                <Input id="services-title" value={config.homepage.services.title} onChange={(e) => handleInputChange('homepage.services.title', e.target.value)} />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="services-subtitle">Section Subtitle</Label>
-                                <Textarea id="services-subtitle" value={config.homepage.services.subtitle} onChange={(e) => handleInputChange('homepage.services.subtitle', e.target.value)} />
-                            </div>
-                        </AccordionContent>
-                    </AccordionItem>
-                </Accordion>
-                <div>
-                    <Button onClick={() => handleSave('Homepage')} disabled={isLoading}>
-                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Homepage Settings
-                    </Button>
-                </div>
-            </CardContent>
-          </Card>
+                            <Label htmlFor="hero-cta">Call to Action Button Text</Label>
+                            <Input id="hero-cta" value={config.homepage.hero.cta} onChange={(e) => handleInputChange('homepage.hero.cta', e.target.value)} />
+                        </div>
+                    </CardContent>
+                </Card>
+                
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Services Section</CardTitle>
+                        <CardDescription>The introductory text for your services.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="services-title">Section Title</Label>
+                            <Input id="services-title" value={config.homepage.services.title} onChange={(e) => handleInputChange('homepage.services.title', e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="services-subtitle">Section Subtitle</Label>
+                            <Textarea id="services-subtitle" value={config.homepage.services.subtitle} onChange={(e) => handleInputChange('homepage.services.subtitle', e.target.value)} />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Request a Repair Section</CardTitle>
+                        <CardDescription>The introductory text for the repair request form.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="request-title">Section Title</Label>
+                            <Input id="request-title" value={config.homepage.requestRepair.title} onChange={(e) => handleInputChange('homepage.requestRepair.title', e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="request-subtitle">Section Subtitle</Label>
+                            <Textarea id="request-subtitle" value={config.homepage.requestRepair.subtitle} onChange={(e) => handleInputChange('homepage.requestRepair.subtitle', e.target.value)} />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Button onClick={() => handleSave('Homepage')} disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Save All Homepage Settings
+                </Button>
+            </div>
         </TabsContent>
 
         <TabsContent value="contact">

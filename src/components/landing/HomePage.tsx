@@ -134,8 +134,8 @@ function HomePageContent({ config }: { config: SiteConfig }) {
 
         <section id="request-repair" className="py-20 bg-brand-light-gray">
             <div className="container mx-auto px-6">
-                <h2 className="text-4xl font-bold text-center mb-2 text-brand-dark-blue animate-fade-in-up font-serif">Request a Repair</h2>
-                <p className="text-center text-brand-steel-blue mb-12 max-w-2xl mx-auto animate-fade-in-up delay-100" style={{animationDelay: '100ms'}}>Fill out the form below, and one of our technicians will get back to you with a quote and next steps.</p>
+                <h2 className="text-4xl font-bold text-center mb-2 text-brand-dark-blue animate-fade-in-up font-serif">{config.homepage.requestRepair.title}</h2>
+                <p className="text-center text-brand-steel-blue mb-12 max-w-2xl mx-auto animate-fade-in-up delay-100" style={{animationDelay: '100ms'}}>{config.homepage.requestRepair.subtitle}</p>
                 <form className="max-w-2xl mx-auto bg-brand-white p-8 rounded-lg shadow-lg animate-fade-in-up delay-200" style={{animationDelay: '200ms'}}>
                     <div className="grid md:grid-cols-2 gap-6">
                         <div className="mb-4">
@@ -234,5 +234,6 @@ export default function HomePage({ config }: { config: SiteConfig }) {
     
 
     
+
 
 

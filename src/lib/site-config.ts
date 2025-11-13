@@ -15,6 +15,10 @@ export const siteConfig = {
         title: "Our Core Services",
         subtitle: "We specialize in a wide range of electronic repairs, from cracked screens to battery replacements and water damage.",
       },
+      requestRepair: {
+        title: "Request a Repair",
+        subtitle: "Fill out the form below, and one of our technicians will get back to you with a quote and next steps.",
+      }
     },
     contact: {
       email: "contact@4ucare.com",
@@ -45,5 +49,6 @@ export const siteConfig = {
     
 
     
+
 
 
