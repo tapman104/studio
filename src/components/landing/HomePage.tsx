@@ -75,7 +75,6 @@ function HomePageContent({ config }: { config: SiteConfig }) {
     const { user } = useAuth();
     const [isMenuOpen, setMenuOpen] = useState(false);
     const [isHeaderScrolled, setHeaderScrolled] = useState(false);
-    const heroCanvasRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -121,7 +120,6 @@ function HomePageContent({ config }: { config: SiteConfig }) {
 
     <main>
         <section id="hero" className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-brand-dark-blue">
-            <div ref={heroCanvasRef} className="hero-canvas"></div>
             <div className="hero-content text-center text-brand-white p-4 relative z-10">
                 <h1 className="text-5xl md:text-7xl font-bold mb-4 animate-fade-in-down font-serif">{config.homepage.hero.title}</h1>
                 <p className="text-lg md:text-xl max-w-2xl mx-auto text-brand-light-gray animate-fade-in-up">{config.homepage.hero.subtitle}</p>
@@ -246,7 +244,3 @@ export default function HomePage({ config }: { config: SiteConfig }) {
       </AuthProvider>
     );
   }
-
-    
-
-    
