@@ -1,10 +1,11 @@
 
+
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, createElement } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Smartphone, User, LayoutDashboard, Shield, Menu, Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { AuthProvider } from '@/hooks/use-auth';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -12,6 +13,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogoutButton } from '../dashboard/LogoutButton';
 import { cn } from '@/lib/utils';
 import { SiteConfig } from '@/lib/site-config';
+
+const { Smartphone, User, LayoutDashboard, Shield, Menu, Facebook, Instagram, Linkedin, Twitter, ArrowRight, ...icons } = LucideIcons;
+
 
 function HeaderAuthButton() {
     const { user, loading } = useAuth();
@@ -125,6 +129,27 @@ function HomePageContent({ config }: { config: SiteConfig }) {
             </div>
         </section>
 
+        <section id="features" className="py-20 bg-brand-light-gray">
+          <div className="container mx-auto px-6">
+            <h2 className="text-4xl font-bold text-center mb-2 text-brand-dark-blue font-serif">{config.homepage.features.title}</h2>
+            <p className="text-center text-brand-steel-blue mb-12 max-w-2xl mx-auto">{config.homepage.features.subtitle}</p>
+            <div className="grid md:grid-cols-3 gap-8">
+              {config.homepage.features.items.map((feature, index) => {
+                const IconComponent = (LucideIcons as any)[feature.icon] || LucideIcons.Smartphone;
+                return (
+                  <div key={index} className="text-center p-6 bg-white rounded-lg shadow-md hover:shadow-xl transition-shadow">
+                    <div className="flex justify-center items-center h-16 w-16 rounded-full bg-brand-slate-blue text-white mx-auto mb-4">
+                      {createElement(IconComponent, { className: "h-8 w-8" })}
+                    </div>
+                    <h3 className="text-xl font-bold font-serif mb-2 text-brand-dark-blue">{feature.title}</h3>
+                    <p className="text-brand-steel-blue">{feature.description}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         <section id="services" className="py-20 bg-brand-white">
             <div className="container mx-auto px-6">
                 <h2 className="text-4xl font-bold text-center mb-2 text-brand-dark-blue animate-fade-in-up font-serif">{config.homepage.services.title}</h2>
@@ -175,30 +200,31 @@ function HomePageContent({ config }: { config: SiteConfig }) {
 
     <footer id="about" className="bg-brand-dark-blue text-brand-light-gray pt-16 pb-8">
         <div className="container mx-auto px-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8 animate-fade-in-up">
-                <div className="col-span-1 lg:col-span-1">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div className="col-span-1 md:col-span-2">
                     <h4 className="text-2xl font-serif font-bold text-white mb-4">{config.general.siteTitle.split(' ')[0]}</h4>
                     <p className="max-w-md text-sm text-gray-400">{config.footer.description}</p>
                     <div className="flex space-x-4 mt-4">
-                        <a href={config.contact.socials.facebook} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Facebook /></a>
-                        <a href={config.contact.socials.instagram} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Instagram /></a>
-                        <a href={config.contact.socials.twitter} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Twitter /></a>
-                        <a href={config.contact.socials.linkedin} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Linkedin /></a>
+                        {config.contact.socials.facebook && <a href={config.contact.socials.facebook} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Facebook /></a>}
+                        {config.contact.socials.instagram && <a href={config.contact.socials.instagram} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Instagram /></a>}
+                        {config.contact.socials.twitter && <a href={config.contact.socials.twitter} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Twitter /></a>}
+                        {config.contact.socials.linkedin && <a href={config.contact.socials.linkedin} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Linkedin /></a>}
                     </div>
                 </div>
                 <div>
                     <h5 className="text-lg font-bold text-white mb-4 font-serif">About</h5>
                     <ul className="space-y-2 text-sm">
-                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Our Story</a></li>
-                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Careers</a></li>
-                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Press</a></li>
+                        {config.footer.links.map(link => (
+                            <li key={link.label}><a href={link.href} className="text-gray-400 hover:text-white transition-colors">{link.label}</a></li>
+                        ))}
                     </ul>
                 </div>
                 <div>
                     <h5 className="text-lg font-bold text-white mb-4 font-serif">Contact</h5>
                      <ul className="space-y-2 text-sm">
-                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Support</a></li>
-                        <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Locations</a></li>
+                        {config.footer.contact.map(link => (
+                            <li key={link.label}><a href={link.href} className="text-gray-400 hover:text-white transition-colors">{link.label}</a></li>
+                        ))}
                         <li><a href={`mailto:${config.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{config.contact.email}</a></li>
                     </ul>
                 </div>
@@ -224,6 +250,7 @@ export default function HomePage({ config }: { config: SiteConfig }) {
     
 
     
+
 
 
 

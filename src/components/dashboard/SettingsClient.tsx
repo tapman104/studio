@@ -124,6 +124,44 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                         </div>
                     </CardContent>
                 </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Features Section</CardTitle>
+                        <CardDescription>Highlight the key features of your service.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <div className="space-y-2">
+                            <Label htmlFor="features-title">Section Title</Label>
+                            <Input id="features-title" value={config.homepage.features.title} onChange={(e) => handleInputChange('homepage.features.title', e.target.value)} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="features-subtitle">Section Subtitle</Label>
+                            <Textarea id="features-subtitle" value={config.homepage.features.subtitle} onChange={(e) => handleInputChange('homepage.features.subtitle', e.target.value)} />
+                        </div>
+                        <Separator />
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            {config.homepage.features.items.map((item, index) => (
+                                <div key={index} className="space-y-4 p-4 border rounded-lg">
+                                    <h4 className="font-semibold text-center">Feature {index + 1}</h4>
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`feature-icon-${index}`}>Icon Name</Label>
+                                        <Input id={`feature-icon-${index}`} value={item.icon} onChange={(e) => handleInputChange(`homepage.features.items.${index}.icon`, e.target.value)} />
+                                        <p className="text-xs text-muted-foreground">Use any name from lucide-react icons.</p>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`feature-title-${index}`}>Title</Label>
+                                        <Input id={`feature-title-${index}`} value={item.title} onChange={(e) => handleInputChange(`homepage.features.items.${index}.title`, e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor={`feature-desc-${index}`}>Description</Label>
+                                        <Textarea id={`feature-desc-${index}`} value={item.description} onChange={(e) => handleInputChange(`homepage.features.items.${index}.description`, e.target.value)} />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
                 
                 <Card>
                     <CardHeader>
