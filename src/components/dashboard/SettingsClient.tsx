@@ -72,12 +72,11 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
 
   return (
       <Tabs defaultValue="homepage" className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="homepage">Homepage</TabsTrigger>
           <TabsTrigger value="contact">Contact &amp; Social</TabsTrigger>
           <TabsTrigger value="legal">Legal Pages</TabsTrigger>
-          <TabsTrigger value="footer">Footer</TabsTrigger>
         </TabsList>
 
         <TabsContent value="general">
@@ -290,32 +289,6 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
             </CardContent>
           </Card>
         </TabsContent>
-
-        <TabsContent value="footer">
-          <Card>
-            <CardHeader>
-              <CardTitle>Footer Details</CardTitle>
-              <CardDescription>Edit the content of your website's footer.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="footer-description">Footer Description</Label>
-                <Textarea id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
-                <p className="text-sm text-muted-foreground">
-                  This text appears in the footer. Use it for a brief company summary.
-                </p>
-              </div>
-              <div>
-                <Button onClick={() => handleSave('Footer')} disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save Footer Settings
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
       </Tabs>
   );
 }
-
-    
