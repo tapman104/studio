@@ -21,7 +21,8 @@ import { FirestorePermissionError } from "@/lib/firebase/errors";
 const saveFooterConfig = async (html: string) => {
     const footerDocRef = doc(db, 'siteConfig', 'footer');
     try {
-        await setDoc(footerDocRef, { html });
+        // Using setDoc with merge:true to be safe, though it's a single field.
+        await setDoc(footerDocRef, { html }, { merge: true });
     } catch (serverError) {
         const permissionError = new FirestorePermissionError({
             path: footerDocRef.path,
@@ -47,6 +48,12 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
         if (doc.exists()) {
             setFooterHtml(doc.data().html || '');
         }
+    }, (error) => {
+        const permissionError = new FirestorePermissionError({
+            path: footerDocRef.path,
+            operation: 'get',
+        });
+        errorEmitter.emit('permission-error', permissionError);
     });
     return () => unsubscribe();
   }, []);
