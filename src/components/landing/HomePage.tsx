@@ -202,16 +202,6 @@ function HomePageContent({ config }: { config: SiteConfig }) {
                         <li><a href={`mailto:${config.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{config.contact.email}</a></li>
                     </ul>
                 </div>
-                 {user?.role === 'admin' && (
-                  <div>
-                    <h5 className="text-lg font-bold text-white mb-4 font-serif">Admin</h5>
-                    <ul className="space-y-2 text-sm">
-                        <li><Link href="/admin/activity" className="text-gray-400 hover:text-white transition-colors">Activity Log</Link></li>
-                        <li><Link href="/admin/users" className="text-gray-400 hover:text-white transition-colors">Manage Users</Link></li>
-                        <li><Link href="/admin/settings" className="text-gray-400 hover:text-white transition-colors">Site Settings</Link></li>
-                    </ul>
-                  </div>
-                )}
             </div>
             <div className="border-t border-brand-steel-blue pt-6 text-center text-sm text-gray-500">
                 <p>&copy; {new Date().getFullYear()} {config.general.siteTitle}. All Rights Reserved.</p>
@@ -234,6 +224,7 @@ export default function HomePage({ config }: { config: SiteConfig }) {
     
 
     
+
 
 
 
