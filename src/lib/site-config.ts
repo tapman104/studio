@@ -13,42 +13,7 @@ export const siteConfig = {
       },
       services: {
         title: "Our Core Services",
-        subtitle: "We specialize in a wide range of electronic repairs. Here are some of our most requested services.",
-        tabs: {
-          screen: {
-            title: "Cracked Screen Replacement",
-            description: "Don't let a shattered screen ruin your day. We provide quick and affordable screen replacements for all major phone and tablet brands, using only high-quality parts.",
-            features: [
-              "OEM-quality replacement screens",
-              "Same-day service available",
-              "Includes a 90-day warranty",
-            ],
-            imageUrl: "https://picsum.photos/seed/screen/600/400",
-            imageAlt: "Screen Repair"
-          },
-          battery: {
-            title: "Expert Battery Replacement",
-            description: "Is your device dying too quickly? A new battery can restore its life. We offer fast battery replacement services to get you back to full power in no time.",
-            features: [
-              "High-capacity, certified batteries",
-              "Professional installation",
-              "Improves performance and longevity",
-            ],
-            imageUrl: "https://picsum.photos/seed/battery/600/400",
-            imageAlt: "Battery Replacement"
-          },
-          water: {
-            title: "Water Damage Restoration",
-            description: "Accidents happen. If your device took a dive, turn it off immediately and bring it to us. Our diagnostic and cleaning process can often save water-damaged electronics.",
-            features: [
-              "Advanced ultrasonic cleaning",
-              "Component-level diagnostics",
-              "High success rate for recovery",
-            ],
-            imageUrl: "https://picsum.photos/seed/water/600/400",
-            imageAlt: "Water Damage"
-          },
-        },
+        subtitle: "We specialize in a wide range of electronic repairs, from cracked screens to battery replacements and water damage.",
       },
     },
     contact: {
@@ -80,4 +45,5 @@ export const siteConfig = {
     
 
     
+
 

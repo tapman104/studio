@@ -4,14 +4,13 @@
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Smartphone, BatteryCharging, ScreenShare, Component, User, LayoutDashboard, LogOut, Shield, Menu, CheckCircle, Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
+import { ArrowRight, Smartphone, User, LayoutDashboard, Shield, Menu, Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { AuthProvider } from '@/hooks/use-auth';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LogoutButton } from '../dashboard/LogoutButton';
 import { cn } from '@/lib/utils';
-import Image from 'next/image';
 import { SiteConfig } from '@/lib/site-config';
 
 function HeaderAuthButton() {
@@ -68,73 +67,10 @@ function HeaderAuthButton() {
     );
   }
 
-const ServiceTab = ({
-    tabId,
-    activeTab,
-    onClick,
-    children
-}: {
-    tabId: string;
-    activeTab: string;
-    onClick: (tab: string) => void;
-    children: React.ReactNode;
-}) => (
-    <button 
-        className={cn(
-            'py-3 px-6 text-lg font-semibold border-b-2 transition-colors duration-300',
-            activeTab === tabId ? 'text-brand-slate-blue border-brand-slate-blue' : 'text-brand-steel-blue border-transparent'
-        )}
-        onClick={() => onClick(tabId)}
-    >
-        {children}
-    </button>
-);
-
-const ServiceContent = ({
-    tabId,
-    activeTab,
-    title,
-    description,
-    features,
-    imageUrl,
-    imageAlt,
-}: {
-    tabId: string;
-    activeTab: string;
-    title: string;
-    description: string;
-    features: string[];
-    imageUrl: string;
-    imageAlt: string;
-}) => (
-    <div className={cn(activeTab === tabId ? '' : 'hidden')}>
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-            <Image 
-                src={imageUrl} 
-                alt={imageAlt} 
-                width={600}
-                height={400}
-                className="rounded-lg shadow-xl w-full h-auto object-cover animate-slide-in-right"
-            />
-            <div className="animate-slide-in-left">
-                <h3 className="text-3xl font-bold mb-4 text-brand-dark-blue font-serif">{title}</h3>
-                <p className="text-brand-slate-blue mb-6">{description}</p>
-                <ul className="space-y-3">
-                    {features.map((feature, i) => (
-                        <li key={i} className="flex items-center"><CheckCircle className="w-5 h-5 text-brand-slate-blue mr-3" />{feature}</li>
-                    ))}
-                </ul>
-            </div>
-        </div>
-    </div>
-);
-
-
 function HomePageContent({ config }: { config: SiteConfig }) {
     const { user } = useAuth();
     const [isMenuOpen, setMenuOpen] = useState(false);
     const [isHeaderScrolled, setHeaderScrolled] = useState(false);
-    const [activeTab, setActiveTab] = useState('screen-repair');
     const heroCanvasRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -143,9 +79,6 @@ function HomePageContent({ config }: { config: SiteConfig }) {
         };
         window.addEventListener('scroll', handleScroll);
         
-        // The three.js implementation was removed as it's not compatible
-        // with this Next.js/React environment without a library like react-three-fiber.
-
         return () => {
             window.removeEventListener('scroll', handleScroll);
         };
@@ -155,7 +88,10 @@ function HomePageContent({ config }: { config: SiteConfig }) {
     <div className="bg-brand-light-gray text-brand-dark-blue">
       <header id="header" className={cn("p-4 fixed top-0 left-0 right-0 z-50 transition-all duration-300", isHeaderScrolled ? 'bg-brand-dark-blue/80 backdrop-blur-sm shadow-lg' : 'bg-transparent')}>
         <div className="container mx-auto flex justify-between items-center text-brand-white">
-            <Link href="/" className="text-2xl font-serif font-bold">{config.general.siteTitle.split(' ')[0]}</Link>
+            <Link href="/" className="text-2xl font-serif font-bold flex items-center gap-2">
+                <Smartphone />
+                {config.general.siteTitle.split(' ')[0]}
+            </Link>
             
             <nav className="hidden md:flex space-x-6 items-center">
                 <a href="#services" className="hover:text-brand-steel-blue transition-colors">Services</a>
@@ -193,43 +129,6 @@ function HomePageContent({ config }: { config: SiteConfig }) {
             <div className="container mx-auto px-6">
                 <h2 className="text-4xl font-bold text-center mb-2 text-brand-dark-blue animate-fade-in-up font-serif">{config.homepage.services.title}</h2>
                 <p className="text-center text-brand-steel-blue mb-12 max-w-2xl mx-auto animate-fade-in-up delay-100" style={{animationDelay: '100ms'}}>{config.homepage.services.subtitle}</p>
-                <div className="max-w-4xl mx-auto">
-                    <div className="flex border-b border-gray-300 mb-8 justify-center animate-fade-in-up delay-200" style={{animationDelay: '200ms'}}>
-                        <ServiceTab tabId="screen-repair" activeTab={activeTab} onClick={setActiveTab}>Screen Repair</ServiceTab>
-                        <ServiceTab tabId="battery-replacement" activeTab={activeTab} onClick={setActiveTab}>Battery Replacement</ServiceTab>
-                        <ServiceTab tabId="water-damage" activeTab={activeTab} onClick={setActiveTab}>Water Damage</ServiceTab>
-                    </div>
-
-                    <div id="tab-content">
-                        <ServiceContent
-                            tabId="screen-repair"
-                            activeTab={activeTab}
-                            title={config.homepage.services.tabs.screen.title}
-                            description={config.homepage.services.tabs.screen.description}
-                            features={config.homepage.services.tabs.screen.features}
-                            imageUrl={config.homepage.services.tabs.screen.imageUrl}
-                            imageAlt={config.homepage.services.tabs.screen.imageAlt}
-                        />
-                        <ServiceContent
-                            tabId="battery-replacement"
-                            activeTab={activeTab}
-                            title={config.homepage.services.tabs.battery.title}
-                            description={config.homepage.services.tabs.battery.description}
-                            features={config.homepage.services.tabs.battery.features}
-                            imageUrl={config.homepage.services.tabs.battery.imageUrl}
-                            imageAlt={config.homepage.services.tabs.battery.imageAlt}
-                        />
-                        <ServiceContent
-                            tabId="water-damage"
-                            activeTab={activeTab}
-                            title={config.homepage.services.tabs.water.title}
-                            description={config.homepage.services.tabs.water.description}
-                            features={config.homepage.services.tabs.water.features}
-                            imageUrl={config.homepage.services.tabs.water.imageUrl}
-                            imageAlt={config.homepage.services.tabs.water.imageAlt}
-                        />
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -335,4 +234,5 @@ export default function HomePage({ config }: { config: SiteConfig }) {
     
 
     
+
 

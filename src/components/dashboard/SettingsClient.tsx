@@ -38,28 +38,26 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
     });
   };
 
-  const handleArrayChange = (path: string, value: string) => {
-    handleInputChange(path, value.split('\n'));
-  };
-
   const handleSave = (section: string) => {
     if (!config) return;
     setIsLoading(true);
-    try {
-      saveSiteConfig(config);
-      toast({
-        title: "Settings Saved",
-        description: `Your ${section} settings have been updated.`,
+    saveSiteConfig(config)
+      .then(() => {
+        toast({
+          title: "Settings Saved",
+          description: `Your ${section} settings have been updated.`,
+        });
+      })
+      .catch(error => {
+        toast({
+          variant: "destructive",
+          title: "Error Saving",
+          description: "Could not save settings to the database.",
+        });
+      })
+      .finally(() => {
+          setIsLoading(false);
       });
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error Saving",
-        description: "Could not save settings to the database.",
-      });
-    } finally {
-        setIsLoading(false);
-    }
   };
 
   if (!config) {
@@ -146,61 +144,6 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                                 <Label htmlFor="services-subtitle">Section Subtitle</Label>
                                 <Textarea id="services-subtitle" value={config.homepage.services.subtitle} onChange={(e) => handleInputChange('homepage.services.subtitle', e.target.value)} />
                             </div>
-
-                            <Accordion type="single" collapsible className="w-full">
-                                <AccordionItem value="screen">
-                                    <AccordionTrigger className="text-sm">Screen Repair Tab</AccordionTrigger>
-                                    <AccordionContent className="space-y-4 px-1 pt-4">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="screen-title">Title</Label>
-                                            <Input id="screen-title" value={config.homepage.services.tabs.screen.title} onChange={(e) => handleInputChange('homepage.services.tabs.screen.title', e.target.value)} />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="screen-desc">Description</Label>
-                                            <Textarea id="screen-desc" value={config.homepage.services.tabs.screen.description} onChange={(e) => handleInputChange('homepage.services.tabs.screen.description', e.target.value)} />
-                                        </div>
-                                         <div className="space-y-2">
-                                            <Label htmlFor="screen-features">Features (one per line)</Label>
-                                            <Textarea id="screen-features" value={config.homepage.services.tabs.screen.features.join('\n')} onChange={(e) => handleArrayChange('homepage.services.tabs.screen.features', e.target.value)} rows={3} />
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                                <AccordionItem value="battery">
-                                    <AccordionTrigger className="text-sm">Battery Replacement Tab</AccordionTrigger>
-                                     <AccordionContent className="space-y-4 px-1 pt-4">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="battery-title">Title</Label>
-                                            <Input id="battery-title" value={config.homepage.services.tabs.battery.title} onChange={(e) => handleInputChange('homepage.services.tabs.battery.title', e.target.value)} />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="battery-desc">Description</Label>
-                                            <Textarea id="battery-desc" value={config.homepage.services.tabs.battery.description} onChange={(e) => handleInputChange('homepage.services.tabs.battery.description', e.target.value)} />
-                                        </div>
-                                         <div className="space-y-2">
-                                            <Label htmlFor="battery-features">Features (one per line)</Label>
-                                            <Textarea id="battery-features" value={config.homepage.services.tabs.battery.features.join('\n')} onChange={(e) => handleArrayChange('homepage.services.tabs.battery.features', e.target.value)} rows={3} />
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                                 <AccordionItem value="water">
-                                    <AccordionTrigger className="text-sm">Water Damage Tab</AccordionTrigger>
-                                     <AccordionContent className="space-y-4 px-1 pt-4">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="water-title">Title</Label>
-                                            <Input id="water-title" value={config.homepage.services.tabs.water.title} onChange={(e) => handleInputChange('homepage.services.tabs.water.title', e.target.value)} />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="water-desc">Description</Label>
-                                            <Textarea id="water-desc" value={config.homepage.services.tabs.water.description} onChange={(e) => handleInputChange('homepage.services.tabs.water.description', e.target.value)} />
-                                        </div>
-                                         <div className="space-y-2">
-                                            <Label htmlFor="water-features">Features (one per line)</Label>
-                                            <Textarea id="water-features" value={config.homepage.services.tabs.water.features.join('\n')} onChange={(e) => handleArrayChange('homepage.services.tabs.water.features', e.target.value)} rows={3} />
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            </Accordion>
-
                         </AccordionContent>
                     </AccordionItem>
                 </Accordion>
