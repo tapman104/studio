@@ -198,9 +198,43 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                     </CardContent>
                 </Card>
 
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Footer</CardTitle>
+                        <CardDescription>Edit the content displayed in your site's footer.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        <div className="space-y-2">
+                            <Label htmlFor="footer-description">Footer Description</Label>
+                            <Textarea id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
+                        </div>
+                        <Separator />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 className="font-semibold mb-2">"About" Links</h4>
+                                {config.footer.links.map((link, index) => (
+                                    <div key={index} className="flex items-center gap-2 mb-2">
+                                        <Input value={link.label} onChange={(e) => handleInputChange(`footer.links.${index}.label`, e.target.value)} placeholder="Link Label" />
+                                        <Input value={link.href} onChange={(e) => handleInputChange(`footer.links.${index}.href`, e.target.value)} placeholder="URL (e.g. /about)" />
+                                    </div>
+                                ))}
+                            </div>
+                            <div>
+                                <h4 className="font-semibold mb-2">"Contact" Links</h4>
+                                {config.footer.contact.map((link, index) => (
+                                    <div key={index} className="flex items-center gap-2 mb-2">
+                                        <Input value={link.label} onChange={(e) => handleInputChange(`footer.contact.${index}.label`, e.target.value)} placeholder="Link Label" />
+                                        <Input value={link.href} onChange={(e) => handleInputChange(`footer.contact.${index}.href`, e.target.value)} placeholder="URL (e.g. /contact)" />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
                 <Button onClick={() => handleSave('Homepage')} disabled={isLoading}>
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save All Homepage Settings
+                    Save All Homepage &amp; Footer Settings
                 </Button>
             </div>
         </TabsContent>
