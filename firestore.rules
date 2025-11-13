@@ -23,7 +23,8 @@ service cloud.firestore {
     }
 
     function isStaff() {
-      return isSignedIn() && (getUserRole(request.auth.uid) == 'staff' || isAdmin());
+      // An admin is also considered staff
+      return isSignedIn() && getUserRole(request.auth.uid) in ['staff', 'admin'];
     }
 
     match /users/{userId} {
@@ -67,11 +68,10 @@ service cloud.firestore {
         allow create, update, delete: if isAdmin();
     }
 
-    // Site configuration is publicly readable but only writable by admins.
-    // The settings page is route-protected, so we can trust writes are from an admin.
+    // Site configuration is publicly readable but only writable by staff or admins.
     match /config/{docId} {
       allow get, list: if isSignedIn();
-      allow write: if isSignedIn();
+      allow write: if isStaff();
     }
   }
 }

@@ -374,6 +374,8 @@ export const saveSiteConfig = (config: SiteConfig) => {
             requestResourceData: config,
         });
         errorEmitter.emit('permission-error', permissionError);
+        // Also log the raw server error to the console for immediate debugging
+        console.error("Firestore 'saveSiteConfig' operation failed:", serverError);
         throw serverError;
     });
     logActivity({ action: 'Site Config Updated', status: 'success', description: 'Admin updated the site configuration.' });
