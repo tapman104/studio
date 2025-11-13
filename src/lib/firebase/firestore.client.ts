@@ -1,4 +1,3 @@
-
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db, functions, auth } from './config';
@@ -367,7 +366,7 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
 export const saveSiteConfig = (config: SiteConfig) => {
     const configDocRef = doc(db, 'config', 'site');
     // Use setDoc with merge: true to handle both creation and updates
-    setDoc(configDocRef, config, { merge: true }).catch(serverError => {
+    return setDoc(configDocRef, config, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: configDocRef.path,
             operation: 'update', // or 'create', 'write' is also fine
@@ -378,7 +377,6 @@ export const saveSiteConfig = (config: SiteConfig) => {
         console.error("Firestore 'saveSiteConfig' operation failed:", serverError);
         throw serverError;
     });
-    logActivity({ action: 'Site Config Updated', status: 'success', description: 'Admin updated the site configuration.' });
 };
 
     
