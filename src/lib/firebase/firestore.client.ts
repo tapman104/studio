@@ -181,18 +181,18 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
 };
 
 // This function is called from the client
-export const updateOrderStatus = (id: string, status: Order['status']) => {
+export const updateOrderStatus = (id: string, newStatus: Order['status'], oldStatus: Order['status']) => {
     const orderDoc = doc(db, 'orders', id);
-    updateDoc(orderDoc, { status }).catch(serverError => {
+    updateDoc(orderDoc, { status: newStatus }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: orderDoc.path,
             operation: 'update',
-            requestResourceData: { status },
+            requestResourceData: { status: newStatus },
         });
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ action: 'Order Status Updated', status: 'success', description: `Order ${id} status changed to ${status}` });
+    logActivity({ action: 'Order Status Updated', status: 'success', description: `Order #${id} status changed from '${oldStatus}' to '${newStatus}'.` });
 };
 
 // This function is called from the client
@@ -346,9 +346,24 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
-            return docSnap.data() as SiteConfig;
+            // This is a deep merge to ensure new properties from default config are added
+            const dbConfig = docSnap.data();
+            return {
+                ...defaultConfig,
+                ...dbConfig,
+                general: { ...defaultConfig.general, ...dbConfig.general },
+                homepage: { ...defaultConfig.homepage, ...dbConfig.homepage, 
+                    hero: { ...defaultConfig.homepage.hero, ...dbConfig.homepage.hero },
+                    features: { ...defaultConfig.homepage.features, ...dbConfig.homepage.features },
+                    services: { ...defaultConfig.homepage.services, ...dbConfig.homepage.services },
+                    requestRepair: { ...defaultConfig.homepage.requestRepair, ...dbConfig.homepage.requestRepair },
+                },
+                contact: { ...defaultConfig.contact, ...dbConfig.contact },
+                footer: { ...defaultConfig.footer, ...dbConfig.footer },
+                legal: { ...defaultConfig.legal, ...dbConfig.legal },
+            };
         }
-        // If it doesn't exist, return the default and maybe create it in Firestore
+        // If it doesn't exist, create it in Firestore with default values
         await setDoc(configDocRef, defaultConfig);
         return defaultConfig;
     } catch (error: any) {
@@ -366,7 +381,6 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
 
 export const saveSiteConfig = (config: SiteConfig): Promise<void> => {
     const configDocRef = doc(db, 'config', 'site');
-    // Use setDoc with merge: true to handle both creation and updates
     return setDoc(configDocRef, config, { merge: true })
         .catch(serverError => {
             const permissionError = new FirestorePermissionError({
