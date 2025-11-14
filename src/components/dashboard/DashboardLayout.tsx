@@ -33,6 +33,7 @@ const navLinks: NavLink[] = [
   { href: '/admin/orders', label: 'All Orders', icon: FolderKanban, roles: ['admin'], section: 'admin' },
   { href: '/admin/users', label: 'Manage Users', icon: Users, roles: ['admin'], section: 'admin' },
   { href: '/admin/activity', label: 'Activity Log', icon: History, roles: ['admin'], section: 'admin' },
+  { href: '/admin/settings', label: 'Settings', icon: Settings, roles: ['admin'], section: 'admin' },
   { href: '/admin/debug-user', label: 'User Debug', icon: Bug, roles: ['admin'], section: 'admin' },
   
   // Staff
