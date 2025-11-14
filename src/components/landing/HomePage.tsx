@@ -123,7 +123,7 @@ function HomePageContent({ config }: { config: SiteConfig }) {
             <div className="hero-content text-center text-brand-white p-4 relative z-10">
                 <h1 className="text-5xl md:text-7xl font-bold mb-4 animate-fade-in-down font-serif">{config.homepage.hero.title}</h1>
                 <p className="text-lg md:text-xl max-w-2xl mx-auto text-brand-light-gray animate-fade-in-up">{config.homepage.hero.subtitle}</p>
-                <a href="/login" className="mt-8 inline-block bg-brand-slate-blue hover:bg-brand-steel-blue text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 shadow-lg transform hover:scale-105 animate-fade-in-up animate-pulse-slow delay-200" style={{animationDelay: '200ms'}}>{config.homepage.hero.cta}</a>
+                <a href="/login" className="mt-8 inline-block bg-brand-slate-blue hover:bg-brand-steel-blue text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 shadow-lg transform hover:scale-105 animate-fade-in-up delay-200" style={{animationDelay: '200ms'}}>{config.homepage.hero.cta}</a>
             </div>
         </section>
 
