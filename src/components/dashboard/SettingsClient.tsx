@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from "react";
@@ -21,13 +20,11 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
   const [isLoading, setIsLoading] = useState(false);
 
   const handleInputChange = (path: string, value: any) => {
-    if (!config) return;
-    const keys = path.split('.');
     setConfig(prevConfig => {
       const newConfig = JSON.parse(JSON.stringify(prevConfig)); // Deep copy
+      const keys = path.split('.');
       let current = newConfig;
       for (let i = 0; i < keys.length - 1; i++) {
-        // Create nested object if it doesn't exist
         current[keys[i]] = current[keys[i]] || {};
         current = current[keys[i]];
       }
@@ -49,12 +46,12 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       .catch(error => {
         toast({
           variant: "destructive",
-          title: "Error Saving",
-          description: "Could not save settings to the database.",
+          title: "Error Saving Settings",
+          description: error.message || "Could not save settings. Check your permissions or the console for more details.",
         });
       })
       .finally(() => {
-          setIsLoading(false);
+        setIsLoading(false);
       });
   };
 
@@ -292,5 +289,3 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       </Tabs>
   );
 }
-
-    

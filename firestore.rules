@@ -70,7 +70,7 @@ service cloud.firestore {
 
     // Site configuration is publicly readable but only writable by staff or admins.
     match /config/{docId} {
-      allow get, list: if isSignedIn();
+      allow get: if true;
       allow write: if isStaff();
     }
   }

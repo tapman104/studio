@@ -1,3 +1,4 @@
+
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db, functions, auth } from './config';
@@ -363,20 +364,17 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
     }
 };
 
-export const saveSiteConfig = (config: SiteConfig) => {
+export const saveSiteConfig = (config: SiteConfig): Promise<void> => {
     const configDocRef = doc(db, 'config', 'site');
     // Use setDoc with merge: true to handle both creation and updates
-    return setDoc(configDocRef, config, { merge: true }).catch(serverError => {
-        const permissionError = new FirestorePermissionError({
-            path: configDocRef.path,
-            operation: 'update', // or 'create', 'write' is also fine
-            requestResourceData: config,
+    return setDoc(configDocRef, config, { merge: true })
+        .catch(serverError => {
+            const permissionError = new FirestorePermissionError({
+                path: configDocRef.path,
+                operation: 'update',
+                requestResourceData: config,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            throw serverError; // Re-throw the error to be caught by the calling function
         });
-        errorEmitter.emit('permission-error', permissionError);
-        // Also log the raw server error to the console for immediate debugging
-        console.error("Firestore 'saveSiteConfig' operation failed:", serverError);
-        throw serverError;
-    });
 };
-
-    
