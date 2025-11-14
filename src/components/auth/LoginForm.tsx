@@ -64,15 +64,15 @@ export default function LoginForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
-      await logActivity({ action: 'User Login', status: 'success', description: `User logged in: ${values.email}` });
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      await logActivity({ action: 'User Login', status: 'success', description: `User ${userCredential.user.email} logged in with email.` });
       toast({
         title: 'Login Successful',
         description: "You're being redirected to your account.",
       });
       router.push('/account');
     } catch (error: any) {
-      await logActivity({ action: 'User Login', status: 'failed', description: `Login failed for ${values.email}: ${error.message}` });
+      await logActivity({ action: 'User Login', status: 'failed', description: `Login attempt failed for ${values.email}: ${error.message}` });
       toast({
         variant: 'destructive',
         title: 'Login Failed',
@@ -90,7 +90,7 @@ export default function LoginForm() {
       const result = await signInWithPopup(auth, provider);
       // Ensure user document exists before redirecting
       await createUserInFirestore(result.user.uid, result.user.email || '', result.user.displayName || '');
-      await logActivity({ action: 'User Login (Google)', status: 'success', description: `User logged in: ${result.user.email}` });
+      await logActivity({ action: 'User Login (Google)', status: 'success', description: `User ${result.user.email} logged in with Google.` });
       toast({
         title: 'Login Successful',
         description: "You're being redirected to your account.",

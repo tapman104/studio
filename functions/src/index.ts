@@ -19,10 +19,23 @@ export const logActivity = functions.https.onCall(async (data, context) => {
   const userId = context.auth.uid;
   const ipAddress = context.rawRequest.ip;
 
-  if (!action || !status || !description) {
+  // Validate required fields
+  if (!action || typeof action !== "string" || action.length > 100) {
     throw new functions.https.HttpsError(
       "invalid-argument",
-      "The function must be called with 'action', 'status', and 'description' arguments.",
+      "The 'action' argument must be a string up to 100 characters.",
+    );
+  }
+  if (!status || (status !== "success" && status !== "failed")) {
+    throw new functions.https.HttpsError(
+      "invalid-argument",
+      "The 'status' argument must be either 'success' or 'failed'.",
+    );
+  }
+  if (!description || typeof description !== "string" || description.length > 500) {
+    throw new functions.https.HttpsError(
+      "invalid-argument",
+      "The 'description' argument must be a string up to 500 characters.",
     );
   }
 
@@ -33,14 +46,15 @@ export const logActivity = functions.https.onCall(async (data, context) => {
       status,
       description,
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
-      ipAddress,
+      ipAddress: ipAddress || "N/A",
     });
     return {result: "Activity logged successfully."};
   } catch (error) {
     console.error("Error logging activity:", error);
+    // This helps in debugging but doesn't expose internal details to the client.
     throw new functions.https.HttpsError(
       "internal",
-      "Failed to log activity.",
+      "An internal error occurred while trying to log the activity.",
     );
   }
 });

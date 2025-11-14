@@ -59,7 +59,8 @@ service cloud.firestore {
     // Activity log is read-only for admins and staff. No one can write directly.
     match /activity/{activityId} {
         allow get, list: if isStaff();
-        allow create, update, delete: if false; // Logs should be created by trusted server-side code.
+        // Writes are only allowed from a trusted backend (e.g. Cloud Function).
+        allow write: if false;
     }
 
     // Ledger is read-only for admins and staff. Writable only by admins.
