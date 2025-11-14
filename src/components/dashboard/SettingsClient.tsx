@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from "react";
@@ -209,7 +210,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                             <Textarea id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
                         </div>
                         <Separator />
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                             <div>
                                 <Label htmlFor="footer-about">"About" Column HTML</Label>
                                 <Textarea id="footer-about" value={config.footer.aboutColumn} onChange={(e) => handleInputChange('footer.aboutColumn', e.target.value)} rows={8} />
@@ -217,10 +218,6 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                             <div>
                                 <Label htmlFor="footer-contact">"Contact" Column HTML</Label>
                                 <Textarea id="footer-contact" value={config.footer.contactColumn} onChange={(e) => handleInputChange('footer.contactColumn', e.target.value)} rows={8} />
-                            </div>
-                            <div>
-                                <Label htmlFor="footer-legal">"Legal" Column HTML</Label>
-                                <Textarea id="footer-legal" value={config.footer.legalColumn} onChange={(e) => handleInputChange('footer.legalColumn', e.target.value)} rows={8} />
                             </div>
                             <div>
                                 <Label htmlFor="footer-socials">"Socials" Column HTML</Label>

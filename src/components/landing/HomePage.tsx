@@ -198,7 +198,7 @@ function HomePageContent({ config }: { config: SiteConfig }) {
 
     <footer id="about" className="bg-brand-dark-blue text-brand-light-gray pt-16 pb-8">
         <div className="container mx-auto px-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
                 <div className="lg:col-span-1">
                     <h4 className="text-2xl font-serif font-bold text-white mb-4">{config.general.siteTitle.split(' ')[0]}</h4>
                     <p className="max-w-md text-sm text-gray-400">{config.footer.description}</p>
@@ -213,7 +213,6 @@ function HomePageContent({ config }: { config: SiteConfig }) {
                     <li><span className="text-gray-400">{config.contact.address}</span></li>
                   </ul>
                 </div>
-                <div dangerouslySetInnerHTML={{ __html: config.footer.legalColumn }} />
             </div>
             <div className="border-t border-brand-steel-blue pt-6 text-center text-sm text-gray-500">
                 <p>&copy; {new Date().getFullYear()} {config.general.siteTitle}. All Rights Reserved.</p>
@@ -234,3 +233,4 @@ export default function HomePage({ config }: { config: SiteConfig }) {
   }
 
     
+
