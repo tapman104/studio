@@ -68,43 +68,11 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
 
   return (
       <Tabs defaultValue="homepage" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="general">General</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="homepage">Homepage</TabsTrigger>
           <TabsTrigger value="contact">Contact & Social</TabsTrigger>
           <TabsTrigger value="legal">Legal Pages</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="general">
-          <Card>
-            <CardHeader>
-              <CardTitle>General Settings</CardTitle>
-              <CardDescription>Manage your site's title and branding.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="site-title">Site Title</Label>
-                <Input id="site-title" value={config.general.siteTitle} onChange={(e) => handleInputChange('general.siteTitle', e.target.value)} />
-                <p className="text-sm text-muted-foreground">
-                  The title that appears in the browser tab.
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="favicon-url">Favicon URL</Label>
-                <Input id="favicon-url" value={config.general.faviconUrl} onChange={(e) => handleInputChange('general.faviconUrl', e.target.value)} />
-                <p className="text-sm text-muted-foreground">
-                  The URL of the small icon that appears in the browser tab.
-                </p>
-              </div>
-              <div>
-                <Button onClick={() => handleSave('General')} disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save General Settings
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
         
         <TabsContent value="homepage">
             <div className="space-y-6">
