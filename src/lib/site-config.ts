@@ -63,6 +63,14 @@ export const siteConfig = {
     <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Locations</a></li>
 </ul>
         `,
+        legalColumn: `
+<h5 class="text-lg font-bold text-white mb-4 font-serif">Legal</h5>
+<ul class="space-y-2 text-sm">
+    <li><a href="/legal#privacy" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+    <li><a href="/legal#terms" class="text-gray-400 hover:text-white transition-colors">Terms & Conditions</a></li>
+    <li><a href="/legal#refund" class="text-gray-400 hover:text-white transition-colors">Refund Policy</a></li>
+</ul>
+        `,
         socialsColumn: `
 <div class="flex space-x-4 mt-4">
     <a href="https://facebook.com" target="_blank" rel="noreferrer" class="text-gray-400 hover:text-white">
@@ -82,7 +90,8 @@ export const siteConfig = {
     },
     legal: {
       privacyPolicy: "Your privacy is important to us. It is 4uCare's policy to respect your privacy regarding any information we may collect from you across our website...",
-      termsOfService: "By accessing the website at https://4ucare.com, you are agreeing to be bound by these terms of service, all applicable laws and regulations...",
+      termsAndConditions: "By accessing the website at https://4ucare.com, you are agreeing to be bound by these terms of service, all applicable laws and regulations...",
+      refundPolicy: "Details about our refund policy will be updated here. Please check back later for more information."
     }
   };
   
