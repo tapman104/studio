@@ -54,15 +54,21 @@ export const siteConfig = {
     },
     footer: {
         description: "Your trusted partner in electronic device repair. We are committed to providing high-quality service with a quick turnaround.",
-        links: [
-            { label: "Our Story", href: "#" },
-            { label: "Careers", href: "#" },
-            { label: "Press", href: "#" },
-        ],
-        contact: [
-            { label: "Support", href: "#" },
-            { label: "Locations", href: "#" },
-        ]
+        aboutColumn: `
+<h5 class="text-lg font-bold text-white mb-4 font-serif">About</h5>
+<ul class="space-y-2 text-sm">
+    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Our Story</a></li>
+    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Careers</a></li>
+    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Press</a></li>
+</ul>
+        `,
+        contactColumn: `
+<h5 class="text-lg font-bold text-white mb-4 font-serif">Contact</h5>
+<ul class="space-y-2 text-sm">
+    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Support</a></li>
+    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Locations</a></li>
+</ul>
+        `,
     },
     legal: {
       privacyPolicy: "Your privacy is important to us. It is 4uCare's policy to respect your privacy regarding any information we may collect from you across our website...",

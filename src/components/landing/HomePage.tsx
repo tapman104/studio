@@ -209,22 +209,12 @@ function HomePageContent({ config }: { config: SiteConfig }) {
                         {config.contact.socials.linkedin && <a href={config.contact.socials.linkedin} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Linkedin /></a>}
                     </div>
                 </div>
+                <div dangerouslySetInnerHTML={{ __html: config.footer.aboutColumn }} />
                 <div>
-                    <h5 className="text-lg font-bold text-white mb-4 font-serif">About</h5>
-                    <ul className="space-y-2 text-sm">
-                        {config.footer.links.map(link => (
-                            <li key={link.label}><a href={link.href} className="text-gray-400 hover:text-white transition-colors">{link.label}</a></li>
-                        ))}
-                    </ul>
-                </div>
-                <div>
-                    <h5 className="text-lg font-bold text-white mb-4 font-serif">Contact</h5>
-                     <ul className="space-y-2 text-sm">
-                        {config.footer.contact.map(link => (
-                            <li key={link.label}><a href={link.href} className="text-gray-400 hover:text-white transition-colors">{link.label}</a></li>
-                        ))}
-                        <li><a href={`mailto:${config.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{config.contact.email}</a></li>
-                    </ul>
+                  <div dangerouslySetInnerHTML={{ __html: config.footer.contactColumn }} />
+                  <ul className="space-y-2 text-sm">
+                    <li><a href={`mailto:${config.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{config.contact.email}</a></li>
+                  </ul>
                 </div>
             </div>
             <div className="border-t border-brand-steel-blue pt-6 text-center text-sm text-gray-500">
