@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from "react";
@@ -209,7 +210,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                             <Textarea id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
                         </div>
                         <Separator />
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                             <div>
                                 <Label htmlFor="footer-about">"About" Column HTML</Label>
                                 <Textarea id="footer-about" value={config.footer.aboutColumn} onChange={(e) => handleInputChange('footer.aboutColumn', e.target.value)} rows={8} />
@@ -217,6 +218,10 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                             <div>
                                 <Label htmlFor="footer-contact">"Contact" Column HTML</Label>
                                 <Textarea id="footer-contact" value={config.footer.contactColumn} onChange={(e) => handleInputChange('footer.contactColumn', e.target.value)} rows={8} />
+                            </div>
+                            <div>
+                                <Label htmlFor="footer-socials">"Socials" Column HTML</Label>
+                                <Textarea id="footer-socials" value={config.footer.socialsColumn} onChange={(e) => handleInputChange('footer.socialsColumn', e.target.value)} rows={8} />
                             </div>
                         </div>
                     </CardContent>
@@ -232,8 +237,8 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
         <TabsContent value="contact">
           <Card>
             <CardHeader>
-              <CardTitle>Contact &amp; Social</CardTitle>
-              <CardDescription>Update your public contact information and social media links.</CardDescription>
+              <CardTitle>Contact Information</CardTitle>
+              <CardDescription>Update your public contact information. This is separate from footer content.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                <div className="space-y-2">
@@ -248,32 +253,10 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                   <Label htmlFor="contact-address">Business Address</Label>
                   <Input id="contact-address" value={config.contact.address} onChange={(e) => handleInputChange('contact.address', e.target.value)} />
                 </div>
-
-                <Separator />
-
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="facebook-url">Facebook URL</Label>
-                      <Input id="facebook-url" value={config.contact.socials.facebook} onChange={(e) => handleInputChange('contact.socials.facebook', e.target.value)} />
-                    </div>
-                     <div className="space-y-2">
-                      <Label htmlFor="instagram-url">Instagram URL</Label>
-                      <Input id="instagram-url" value={config.contact.socials.instagram} onChange={(e) => handleInputChange('contact.socials.instagram', e.target.value)} />
-                    </div>
-                     <div className="space-y-2">
-                      <Label htmlFor="linkedin-url">LinkedIn URL</Label>
-                      <Input id="linkedin-url" value={config.contact.socials.linkedin} onChange={(e) => handleInputChange('contact.socials.linkedin', e.target.value)} />
-                    </div>
-                     <div className="space-y-2">
-                      <Label htmlFor="twitter-url">Twitter URL</Label>
-                      <Input id="twitter-url" value={config.contact.socials.twitter} onChange={(e) => handleInputChange('contact.socials.twitter', e.target.value)} />
-                    </div>
-                </div>
-
                 <div>
-                    <Button onClick={() => handleSave('Contact & Social')} disabled={isLoading}>
+                    <Button onClick={() => handleSave('Contact Info')} disabled={isLoading}>
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Contact Settings
+                        Save Contact Information
                     </Button>
                 </div>
             </CardContent>

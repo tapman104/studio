@@ -14,7 +14,7 @@ import { LogoutButton } from '../dashboard/LogoutButton';
 import { cn } from '@/lib/utils';
 import { SiteConfig } from '@/lib/site-config';
 
-const { Smartphone, User, LayoutDashboard, Shield, Menu, Facebook, Instagram, Linkedin, Twitter, ArrowRight, ...icons } = LucideIcons;
+const { Smartphone, User, LayoutDashboard, Shield, Menu, ArrowRight, ...icons } = LucideIcons;
 
 
 function HeaderAuthButton() {
@@ -202,12 +202,7 @@ function HomePageContent({ config }: { config: SiteConfig }) {
                 <div className="col-span-1 md:col-span-2">
                     <h4 className="text-2xl font-serif font-bold text-white mb-4">{config.general.siteTitle.split(' ')[0]}</h4>
                     <p className="max-w-md text-sm text-gray-400">{config.footer.description}</p>
-                    <div className="flex space-x-4 mt-4">
-                        {config.contact.socials.facebook && <a href={config.contact.socials.facebook} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Facebook /></a>}
-                        {config.contact.socials.instagram && <a href={config.contact.socials.instagram} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Instagram /></a>}
-                        {config.contact.socials.twitter && <a href={config.contact.socials.twitter} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Twitter /></a>}
-                        {config.contact.socials.linkedin && <a href={config.contact.socials.linkedin} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white"><Linkedin /></a>}
-                    </div>
+                    <div dangerouslySetInnerHTML={{ __html: config.footer.socialsColumn }} />
                 </div>
                 <div dangerouslySetInnerHTML={{ __html: config.footer.aboutColumn }} />
                 <div>
