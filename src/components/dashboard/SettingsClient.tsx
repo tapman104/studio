@@ -26,7 +26,9 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       const keys = path.split('.');
       let current = newConfig;
       for (let i = 0; i < keys.length - 1; i++) {
-        current[keys[i]] = current[keys[i]] || {};
+        if (!current[keys[i]]) {
+          current[keys[i]] = {};
+        }
         current = current[keys[i]];
       }
       current[keys[keys.length - 1]] = value;
