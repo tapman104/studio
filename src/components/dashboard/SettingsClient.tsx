@@ -27,6 +27,8 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       const newConfig = JSON.parse(JSON.stringify(prevConfig)); // Deep copy
       let current = newConfig;
       for (let i = 0; i < keys.length - 1; i++) {
+        // Create nested object if it doesn't exist
+        current[keys[i]] = current[keys[i]] || {};
         current = current[keys[i]];
       }
       current[keys[keys.length - 1]] = value;
