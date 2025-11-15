@@ -68,5 +68,11 @@ service cloud.firestore {
         allow get, list: if isStaff();
         allow create, update, delete: if isAdmin();
     }
+
+    // Site component configuration (e.g., footer) is publicly readable but only writable by admins.
+    match /siteConfig/{docId} {
+      allow get: if true;
+      allow create, update, delete: if isAdmin();
+    }
   }
 }

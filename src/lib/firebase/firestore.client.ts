@@ -336,3 +336,18 @@ export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
     });
     logActivity({ action: 'Ledger Entry Added', status: 'success', description: `New ledger entry: ${entry.description}` });
 };
+
+export const updateSiteFooterConfig = async (html: string) => {
+    const footerDocRef = doc(db, 'siteConfig', 'footer');
+    const data = { html };
+    
+    return setDoc(footerDocRef, data, { merge: true }).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: footerDocRef.path,
+            operation: 'update',
+            requestResourceData: data,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+    });
+};

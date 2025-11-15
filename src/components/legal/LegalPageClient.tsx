@@ -23,6 +23,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeSwitcher } from '../ThemeSwitcher';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase/config';
+import { Skeleton } from '../ui/skeleton';
 
 const legalContent = {
     termsAndConditions: `<h4>Diagnosis Charges:</h4>
@@ -85,59 +88,41 @@ const legalContent = {
 
 
 function Footer() {
+    const [footerHtml, setFooterHtml] = React.useState('');
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+      const footerDocRef = doc(db, 'siteConfig', 'footer');
+      const unsubscribe = onSnapshot(footerDocRef, (doc) => {
+        if (doc.exists()) {
+          setFooterHtml(doc.data().html);
+        } else {
+          setFooterHtml('<p>Footer content not found.</p>');
+        }
+        setLoading(false);
+      }, (error) => {
+        console.error("Error fetching footer:", error);
+        setLoading(false);
+        setFooterHtml('<p>Error loading footer. Please try again later.</p>');
+      });
+  
+      return () => unsubscribe();
+    }, []);
+
+    if (loading) {
+        return (
+          <footer id="footer-section" className="footer">
+              <div className="container mx-auto px-6">
+                  <Skeleton className="h-[150px] w-full" />
+              </div>
+          </footer>
+        )
+      }
+
     return (
-      <footer id="footer-section" className="footer">
-        <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-          <div className="lg:col-span-1">
-              <h4 className="text-2xl font-serif font-bold text-white mb-4">
-                GalaxyUnlock
-              </h4>
-              <p className="max-w-md text-sm text-gray-400">Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.</p>
-            </div>
-            <div>
-              <h4 className="font-semibold text-white mb-4">Socials</h4>
-              <ul className="space-y-2 text-sm">
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Facebook</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Instagram</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Twitter</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-white mb-4">Contact</h4>
-              <ul className="space-y-2 text-sm">
-                  <li>
-                    <a
-                      href="mailto:4ucare@outlook.com"
-                      className="text-gray-400 hover:text-white transition-colors"
-                    >
-                      4ucare@outlook.com
-                    </a>
-                  </li>
-                  <li>
-                    <span className="text-gray-400">+91 89999 03240</span>
-                  </li>
-                  <li>
-                    <span className="text-gray-400">4u mobile kanjikode palakkad</span>
-                  </li>
-                </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-white mb-4">Legal</h4>
-                <ul className="space-y-2 text-sm">
-                  <li><a href="/legal#terms" className="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
-                  <li><a href="/legal#privacy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
-                  <li><a href="/legal#legal" className="text-gray-400 hover:text-white transition-colors">Legal Notice</a></li>
-                </ul>
-            </div>
-        </div>
-        <div className="border-t border-gray-700 pt-6 text-center text-sm text-gray-500">
-            <p>
-              &copy; 2024 GalaxyUnlock. All Rights Reserved.
-            </p>
-          </div>
-      </div>
-      </footer>
+        <footer id="footer-section" className="footer">
+            <div className="container mx-auto px-6" dangerouslySetInnerHTML={{ __html: footerHtml }} />
+        </footer>
     );
   }
   
