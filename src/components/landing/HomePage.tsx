@@ -23,8 +23,8 @@ function Footer() {
     // In a real app, you might fetch this from a CMS or a remote config
     React.useEffect(() => {
         const staticFooterHtml = `
-          <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8 mb-8">
-            <div class="lg:col-span-1">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div class="md:col-span-1">
                 <h4 class="text-2xl font-serif font-bold text-white mb-4">
                   GalaxyUnlock
                 </h4>
@@ -39,16 +39,6 @@ function Footer() {
                     <li><span>Follow Us: @aravindachu2355</span></li>
                     <li><span>Hours: Mon-Sat: 9am - 7pm</span></li>
                 </ul>
-              </div>
-               <div>
-                <h4 class="font-semibold text-white mb-4">Why Choose Us?</h4>
-                  <ul class="space-y-2 text-sm text-gray-400">
-                    <li>Certified technicians</li>
-                    <li>Genuine parts with warranty</li>
-                    <li>Quick turnaround time</li>
-                    <li>Competitive pricing</li>
-                    <li>100% satisfaction guarantee</li>
-                  </ul>
               </div>
               <div>
                 <h4 class="font-semibold text-white mb-4">Legal</h4>
@@ -93,7 +83,7 @@ function HomePageContent() {
           <nav className="ml-auto hidden md:flex items-center gap-6 text-sm font-medium">
             <Link className="transition-colors hover:text-primary" href="#hero">Home</Link>
             <Link className="transition-colors hover:text-primary" href="#features">About Us</Link>
-            <Link className="transition-colors hover:text-primary" href="#contact">Contact</Link>
+            <Link className="transition-colors hover:text-primary" href="#footer-section">Contact</Link>
           </nav>
           <div className="ml-4 flex items-center">
               {!loading && (
@@ -137,7 +127,7 @@ function HomePageContent() {
       </header>
 
       <main>
-        <section id="hero" className="w-full py-16 md:py-20 lg:py-24 bg-background">
+      <section id="hero" className="w-full py-12 md:py-16 lg:py-20 bg-background">
           <div className="container px-4 md:px-6">
             <div className="text-center">
               <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">Welcome to GalaxyUnlock</h1>
@@ -151,7 +141,7 @@ function HomePageContent() {
           </div>
         </section>
         
-        <section id="features" className="w-full py-16 md:py-20 lg:py-24 bg-muted">
+        <section id="features" className="w-full py-12 md:py-16 lg:py-20 bg-muted">
           <div className="container px-4 md:px-6">
             <div>
               <div className="text-center mb-12">
@@ -175,7 +165,7 @@ function HomePageContent() {
           </div>
         </section>
 
-        <section id="about" className="relative w-full py-16 md:py-20 lg:py-24 bg-background bg-cover bg-center" style={{backgroundImage: "url('https://picsum.photos/seed/tech-team/1200/800')"}}>
+        <section id="about" className="relative w-full py-12 md:py-16 lg:py-20 bg-background bg-cover bg-center" style={{backgroundImage: "url('https://picsum.photos/seed/tech-team/1200/800')"}}>
           <div className="absolute inset-0 bg-black/70"></div>
             <div className="container relative px-4 md:px-6 text-center text-white">
                 <div className="max-w-3xl mx-auto">
