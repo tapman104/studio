@@ -1,8 +1,8 @@
 
 'use client';
 
-import React from 'react';
-import { SiteConfig } from "@/lib/site-config";
+import React, { useState, useEffect } from 'react';
+import { SiteConfig, defaultFooterHtml } from "@/lib/site-config";
 import {
   Accordion,
   AccordionContent,
@@ -24,13 +24,26 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeSwitcher } from '../ThemeSwitcher';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase/config';
 
-function Footer({ html }: { html: string }) {
+function Footer() {
+  const [footerHtml, setFooterHtml] = useState(defaultFooterHtml);
+
+  useEffect(() => {
+    const unsub = onSnapshot(doc(db, "siteConfig", "footer"), (doc) => {
+      if (doc.exists()) {
+        setFooterHtml(doc.data().html);
+      }
+    });
+    return () => unsub();
+  }, []);
+
   return (
     <footer
       id="footer-section"
       className="footer"
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: footerHtml }}
     />
   );
 }
@@ -129,7 +142,7 @@ export default function LegalPageClient({ config }: { config: SiteConfig }) {
             </Card>
           </div>
       </div>
-       <Footer html={config.footer.html} />
+       <Footer />
     </div>
   );
 }

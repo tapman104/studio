@@ -1,9 +1,9 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { AuthProvider } from '@/hooks/use-auth';
-import { SiteConfig } from '@/lib/site-config';
+import { SiteConfig, defaultFooterHtml } from '@/lib/site-config';
 import Link from 'next/link';
 import { Smartphone, LogIn, LayoutDashboard, User, Shield } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
@@ -18,23 +18,21 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeSwitcher } from '../ThemeSwitcher';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase/config';
 
 
-function Footer({ html }: { html: string }) {
-  // Use a client component for the footer to avoid hydration issues with onSnapshot
-  const [footerHtml, setFooterHtml] = React.useState(html);
-  
-  // In a real app, you would use onSnapshot here to listen for real-time updates.
-  // For this example, we'll just use the initial server-props.
-  // useEffect(() => {
-  //   const unsub = onSnapshot(doc(db, "siteConfig", "footer"), (doc) => {
-  //     if (doc.exists()) {
-  //       setFooterHtml(doc.data().html);
-  //     }
-  //   });
-  //   return () => unsub();
-  // }, []);
+function Footer() {
+  const [footerHtml, setFooterHtml] = useState(defaultFooterHtml);
 
+  useEffect(() => {
+    const unsub = onSnapshot(doc(db, "siteConfig", "footer"), (doc) => {
+      if (doc.exists()) {
+        setFooterHtml(doc.data().html);
+      }
+    });
+    return () => unsub();
+  }, []);
 
   return (
     <footer
@@ -136,7 +134,7 @@ function HomePageContent({ config }: { config: SiteConfig }) {
         </section>
       </main>
       
-      <Footer html={config.footer.html} />
+      <Footer />
     </div>
   );
 }

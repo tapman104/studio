@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,14 +10,31 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { saveSiteConfig } from "@/lib/firebase/firestore.client";
-import { SiteConfig } from "@/lib/site-config";
+import { SiteConfig, defaultFooterHtml } from "@/lib/site-config";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 export default function SettingsClient({ initialConfig }: { initialConfig: SiteConfig }) {
   const { toast } = useToast();
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
+  const [footerHtml, setFooterHtml] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isFooterLoading, setIsFooterLoading] = useState(true);
+
+  useEffect(() => {
+    const footerDocRef = doc(db, "siteConfig", "footer");
+    const unsubscribe = onSnapshot(footerDocRef, (doc) => {
+      if (doc.exists()) {
+        setFooterHtml(doc.data().html);
+      } else {
+        setFooterHtml(defaultFooterHtml);
+      }
+      setIsFooterLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
   
   const handleInputChange = (path: string, value: any) => {
     setConfig(prevConfig => {
@@ -52,6 +69,26 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
     }
   };
 
+  const handleSaveFooter = async () => {
+    setIsLoading(true);
+    try {
+      const footerDocRef = doc(db, "siteConfig", "footer");
+      await setDoc(footerDocRef, { html: footerHtml });
+      toast({
+        title: "Footer Saved",
+        description: "Your footer content has been updated successfully.",
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error Saving Footer",
+        description: error.message || "Could not save footer. Check permissions or console for details.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
         <Alert variant="destructive">
@@ -62,11 +99,10 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
             </AlertDescription>
         </Alert>
       <Tabs defaultValue="homepage" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="homepage">Homepage</TabsTrigger>
           <TabsTrigger value="footer">Footer</TabsTrigger>
-          <TabsTrigger value="legal">Legal Pages</TabsTrigger>
         </TabsList>
         
         <TabsContent value="general">
@@ -146,46 +182,24 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                 <CardContent className="space-y-6">
                     <div className="space-y-2">
                         <Label htmlFor="footer-html">Footer HTML</Label>
-                        <Textarea id="footer-html" value={config.footer.html} onChange={(e) => handleInputChange('footer.html', e.target.value)} rows={20} />
+                        <Textarea 
+                            id="footer-html" 
+                            value={footerHtml} 
+                            onChange={(e) => setFooterHtml(e.target.value)} 
+                            rows={20} 
+                            disabled={isFooterLoading}
+                        />
                     </div>
                 </CardContent>
             </Card>
             <div className="flex items-center gap-4 mt-6">
-                <Button onClick={() => handleSave('Footer')} disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                <Button onClick={handleSaveFooter} disabled={isLoading || isFooterLoading}>
+                    {(isLoading || isFooterLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Save Footer Content
                 </Button>
             </div>
         </TabsContent>
         
-        <TabsContent value="legal">
-          <Card>
-            <CardHeader>
-              <CardTitle>Legal Pages Content</CardTitle>
-              <CardDescription>Edit the HTML content for your privacy policy, terms, and legal notice. This content appears on the /legal page.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-               <div className="space-y-2">
-                  <Label htmlFor="privacy-policy">Privacy Policy HTML</Label>
-                  <Textarea id="privacy-policy" value={config.legal.privacyPolicy} onChange={(e) => handleInputChange('legal.privacyPolicy', e.target.value)} rows={10} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="terms-and-conditions">Terms &amp; Conditions HTML</Label>
-                  <Textarea id="terms-and-conditions" value={config.legal.termsAndConditions} onChange={(e) => handleInputChange('legal.termsAndConditions', e.target.value)} rows={10} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="refund-policy">Legal Notice HTML</Label>
-                  <Textarea id="refund-policy" value={config.legal.refundPolicy} onChange={(e) => handleInputChange('legal.refundPolicy', e.target.value)} rows={10} />
-                </div>
-                 <div className="flex items-center gap-4">
-                    <Button onClick={() => handleSave('Legal Pages')} disabled={isLoading}>
-                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Legal Content
-                    </Button>
-                </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
       </Tabs>
       </div>
   );

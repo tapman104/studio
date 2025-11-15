@@ -1,4 +1,55 @@
 
+export const defaultFooterHtml = `<div class="container mx-auto px-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+          <div class="lg:col-span-1">
+              <h4 class="text-2xl font-serif font-bold text-white mb-4">
+                GalaxyUnlock
+              </h4>
+              <p class="max-w-md text-sm text-gray-400">Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.</p>
+            </div>
+            <div>
+              <h4 class="font-semibold text-white mb-4">Socials</h4>
+              <ul class="space-y-2 text-sm">
+                <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Facebook</a></li>
+                <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Instagram</a></li>
+                <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Twitter</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-semibold text-white mb-4">Contact</h4>
+              <ul class="space-y-2 text-sm">
+                  <li>
+                    <a
+                      href="mailto:4ucare@outlook.com"
+                      className="text-gray-400 hover:text-white transition-colors"
+                    >
+                      4ucare@outlook.com
+                    </a>
+                  </li>
+                  <li>
+                    <span className="text-gray-400">+91 89999 03240</span>
+                  </li>
+                  <li>
+                    <span className="text-gray-400">4u mobile kanjikode palakkad</span>
+                  </li>
+                </ul>
+            </div>
+            <div>
+              <h4 class="font-semibold text-white mb-4">Legal</h4>
+                <ul class="space-y-2 text-sm">
+                  <li><a href="/legal#terms" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+                  <li><a href="/legal#privacy" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+                  <li><a href="/legal#legal" class="text-gray-400 hover:text-white transition-colors">Legal Notice</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-gray-700 pt-6 text-center text-sm text-gray-500">
+            <p>
+              &copy; 2024 GalaxyUnlock. All Rights Reserved.
+            </p>
+          </div>
+      </div>`;
+
 export const siteConfig = {
   general: {
     siteTitle: "GalaxyUnlock",
@@ -71,58 +122,6 @@ export const siteConfig = {
       </ul>
     </div>
   </div>`,
-  },
-  footer: {
-    html: `<div class="container mx-auto px-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-          <div class="lg:col-span-1">
-              <h4 class="text-2xl font-serif font-bold text-white mb-4">
-                GalaxyUnlock
-              </h4>
-              <p class="max-w-md text-sm text-gray-400">Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.</p>
-            </div>
-            <div>
-              <h4 class="font-semibold text-white mb-4">Socials</h4>
-              <ul class="space-y-2 text-sm">
-                <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Facebook</a></li>
-                <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Instagram</a></li>
-                <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Twitter</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 class="font-semibold text-white mb-4">Contact</h4>
-              <ul class="space-y-2 text-sm">
-                  <li>
-                    <a
-                      href="mailto:4ucare@outlook.com"
-                      className="text-gray-400 hover:text-white transition-colors"
-                    >
-                      4ucare@outlook.com
-                    </a>
-                  </li>
-                  <li>
-                    <span className="text-gray-400">+91 89999 03240</span>
-                  </li>
-                  <li>
-                    <span className="text-gray-400">4u mobile kanjikode palakkad</span>
-                  </li>
-                </ul>
-            </div>
-            <div>
-              <h4 class="font-semibold text-white mb-4">Legal</h4>
-                <ul class="space-y-2 text-sm">
-                  <li><a href="/legal#terms" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
-                  <li><a href="/legal#privacy" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
-                  <li><a href="/legal#legal" class="text-gray-400 hover:text-white transition-colors">Legal Notice</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="border-t border-gray-700 pt-6 text-center text-sm text-gray-500">
-            <p>
-              &copy; 2024 GalaxyUnlock. All Rights Reserved.
-            </p>
-          </div>
-      </div>`
   },
   legal: {
     termsAndConditions: `<h4>Diagnosis Charges:</h4>
