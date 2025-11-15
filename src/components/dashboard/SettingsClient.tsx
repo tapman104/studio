@@ -104,7 +104,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                     <CardHeader>
                         <CardTitle>Footer Content (HTML)</CardTitle>
                         <CardDescription>
-                            Edit the raw HTML for the site footer.
+                            Edit the raw HTML for the site footer. This appears on all public pages.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
@@ -129,7 +129,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
           <Card>
             <CardHeader>
               <CardTitle>Legal Pages Content (HTML)</CardTitle>
-              <CardDescription>Edit the content for your privacy policy, terms, and legal notice.</CardDescription>
+              <CardDescription>Edit the content for your privacy policy, terms, and legal notice. This content appears on the /legal page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                <div className="space-y-2">

@@ -376,6 +376,7 @@ export const saveSiteConfig = (config: SiteConfig): Promise<void> => {
                 requestResourceData: config,
             });
             errorEmitter.emit('permission-error', permissionError);
-            throw serverError; // Re-throw the error to be caught by the calling function
+            // It's crucial to re-throw the error so the calling function's catch block is triggered
+            throw serverError;
         });
 };
