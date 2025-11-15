@@ -297,5 +297,4 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       </div>
   );
 }
-
     
