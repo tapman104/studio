@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from "react";
@@ -13,7 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
 import { saveSiteConfig } from "@/lib/firebase/firestore.client";
 import { SiteConfig } from "@/lib/site-config";
-import { Loader2 } from "lucide-react";
+import { Loader2, ShieldAlert } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "./alert";
 
 export default function SettingsClient({ initialConfig }: { initialConfig: SiteConfig }) {
   const { toast } = useToast();
@@ -64,6 +64,14 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
   }
 
   return (
+    <div className="space-y-6">
+        <Alert variant="destructive">
+            <ShieldAlert className="h-4 w-4" />
+            <AlertTitle>Admin-Only Area</AlertTitle>
+            <AlertDescription>
+                Only admins may edit this content. Changes saved here will affect the live website.
+            </AlertDescription>
+        </Alert>
       <Tabs defaultValue="homepage" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="homepage">Homepage</TabsTrigger>
@@ -195,27 +203,34 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                             <div>
                                 <Label htmlFor="footer-about">"About" Column HTML</Label>
                                 <Textarea id="footer-about" value={config.footer.aboutColumn} onChange={(e) => handleInputChange('footer.aboutColumn', e.target.value)} rows={8} />
+                                <p className="text-xs text-muted-foreground mt-2">Leave blank to hide this section.</p>
                             </div>
                             <div>
                                 <Label htmlFor="footer-contact">"Contact" Column HTML</Label>
                                 <Textarea id="footer-contact" value={config.footer.contactColumn} onChange={(e) => handleInputChange('footer.contactColumn', e.target.value)} rows={8} />
+                                 <p className="text-xs text-muted-foreground mt-2">Leave blank to hide this section.</p>
                             </div>
                             <div>
                                 <Label htmlFor="footer-legal">"Legal" Column HTML</Label>
                                 <Textarea id="footer-legal" value={config.footer.legalColumn} onChange={(e) => handleInputChange('footer.legalColumn', e.target.value)} rows={8} />
+                                 <p className="text-xs text-muted-foreground mt-2">Leave blank to hide this section.</p>
                             </div>
                             <div>
                                 <Label htmlFor="footer-socials">"Socials" Column HTML</Label>
                                 <Textarea id="footer-socials" value={config.footer.socialsColumn} onChange={(e) => handleInputChange('footer.socialsColumn', e.target.value)} rows={8} />
+                                <p className="text-xs text-muted-foreground mt-2">Leave blank to hide this section.</p>
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Button onClick={() => handleSave('Homepage & Footer')} disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Save All Homepage &amp; Footer Settings
-                </Button>
+                <div className="flex items-center gap-4">
+                    <Button onClick={() => handleSave('Homepage & Footer')} disabled={isLoading}>
+                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Save All Homepage &amp; Footer Settings
+                    </Button>
+                    <p className="text-sm text-muted-foreground">Press 'Save' to update the site instantly.</p>
+                </div>
             </div>
         </TabsContent>
 
@@ -238,11 +253,12 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                   <Label htmlFor="contact-address">Business Address</Label>
                   <Input id="contact-address" value={config.contact.address} onChange={(e) => handleInputChange('contact.address', e.target.value)} />
                 </div>
-                <div>
+                <div className="flex items-center gap-4">
                     <Button onClick={() => handleSave('Contact Info')} disabled={isLoading}>
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Save Contact Information
                     </Button>
+                     <p className="text-sm text-muted-foreground">Press 'Save' to update the site instantly.</p>
                 </div>
             </CardContent>
           </Card>
@@ -267,17 +283,21 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                   <Label htmlFor="refund-policy">Refund Policy</Label>
                   <Textarea id="refund-policy" value={config.legal.refundPolicy} onChange={(e) => handleInputChange('legal.refundPolicy', e.target.value)} rows={10} />
                 </div>
-                 <div>
+                 <div className="flex items-center gap-4">
                     <Button onClick={() => handleSave('Legal Pages')} disabled={isLoading}>
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Save Legal Content
                     </Button>
+                    <p className="text-sm text-muted-foreground">Press 'Save' to update the site instantly.</p>
                 </div>
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
+      </div>
   );
 }
+
+    
 
     
