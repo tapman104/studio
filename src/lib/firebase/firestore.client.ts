@@ -340,37 +340,6 @@ export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
     logActivity({ action: 'Ledger Entry Added', status: 'success', description: `New ledger entry: ${entry.description}` });
 };
 
-// Site Config Functions
-export const getSiteConfig = async (): Promise<SiteConfig> => {
-    const configDocRef = doc(db, 'config', 'site');
-    try {
-        const docSnap = await getDoc(configDocRef);
-        if (docSnap.exists()) {
-            // Merge fetched config with defaults to ensure all keys are present
-            const fetchedConfig = docSnap.data();
-            return {
-                ...defaultConfig,
-                ...fetchedConfig,
-                homepage: { ...defaultConfig.homepage, ...fetchedConfig.homepage },
-                legal: { ...defaultConfig.legal, ...fetchedConfig.legal },
-            } as SiteConfig;
-        }
-        // If it doesn't exist, create it in Firestore with default values
-        await setDoc(configDocRef, defaultConfig);
-        return defaultConfig;
-    } catch (error: any) {
-        if (error.code === 'permission-denied') {
-            const permissionError = new FirestorePermissionError({
-                path: configDocRef.path,
-                operation: 'get',
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        }
-        console.error("Error getting site config, returning default.", error);
-        return defaultConfig;
-    }
-};
-
 
 export const saveSiteConfig = (config: SiteConfig): Promise<void> => {
     const configDocRef = doc(db, 'config', 'site');
