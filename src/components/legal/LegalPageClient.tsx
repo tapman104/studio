@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ThemeSwitcher } from '../ThemeSwitcher';
 
 function Footer({ html }: { html: string }) {
   return (
@@ -81,6 +82,8 @@ export default function LegalPageClient({ config }: { config: SiteConfig }) {
                               <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
                           </DropdownMenuItem>
                       )}
+                      <DropdownMenuSeparator />
+                      <ThemeSwitcher />
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (

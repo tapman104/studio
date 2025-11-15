@@ -4,6 +4,7 @@ import { Montserrat, PT_Sans } from 'next/font/google';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import FirebaseErrorListener from '@/components/FirebaseErrorListener';
+import { ThemeProvider } from '@/components/ThemeProvider';
 
 const fontHeadline = Montserrat({
   subsets: ['latin'],
@@ -29,10 +30,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${fontBody.variable} ${fontHeadline.variable} font-sans antialiased overflow-x-hidden`}>
-        {children}
-        <Toaster />
-        <FirebaseErrorListener />
+      <body className={`${fontBody.variable} ${fontHeadline.variable} font-sans antialiased`}>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster />
+          <FirebaseErrorListener />
+        </ThemeProvider>
       </body>
     </html>
   );

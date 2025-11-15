@@ -1,6 +1,7 @@
 
 'use client';
 
+import React from 'react';
 import { AuthProvider } from '@/hooks/use-auth';
 import { SiteConfig } from '@/lib/site-config';
 import Link from 'next/link';
@@ -16,15 +17,30 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import React from 'react';
+import { ThemeSwitcher } from '../ThemeSwitcher';
 
 
 function Footer({ html }: { html: string }) {
+  // Use a client component for the footer to avoid hydration issues with onSnapshot
+  const [footerHtml, setFooterHtml] = React.useState(html);
+  
+  // In a real app, you would use onSnapshot here to listen for real-time updates.
+  // For this example, we'll just use the initial server-props.
+  // useEffect(() => {
+  //   const unsub = onSnapshot(doc(db, "siteConfig", "footer"), (doc) => {
+  //     if (doc.exists()) {
+  //       setFooterHtml(doc.data().html);
+  //     }
+  //   });
+  //   return () => unsub();
+  // }, []);
+
+
   return (
     <footer
       id="footer-section"
       className="footer"
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: footerHtml }}
     />
   );
 }
@@ -76,6 +92,8 @@ function HomePageContent({ config }: { config: SiteConfig }) {
                               <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
                           </DropdownMenuItem>
                       )}
+                      <DropdownMenuSeparator />
+                      <ThemeSwitcher />
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (
@@ -89,33 +107,33 @@ function HomePageContent({ config }: { config: SiteConfig }) {
       </header>
 
       <main>
-        <div className="section">
+        <section id="hero" className="w-full py-20 md:py-32 lg:py-40">
            <div
-            className="container"
+            className="container px-4 md:px-6"
             dangerouslySetInnerHTML={{ __html: config.homepage.heroHtml }}
           />
-        </div>
+        </section>
         
-        <div className="section bg-muted">
+        <section id="features" className="w-full py-20 md:py-32 lg:py-40 bg-muted">
           <div
-            className="container"
+            className="container px-4 md:px-6"
             dangerouslySetInnerHTML={{ __html: config.homepage.featuresHtml }}
             />
-        </div>
+        </section>
 
-        <div className="section">
+        <section id="about" className="w-full py-20 md:py-32 lg:py-40">
           <div
-            className="container"
+            className="container px-4 md:px-6"
             dangerouslySetInnerHTML={{ __html: config.homepage.aboutHtml }}
           />
-        </div>
+        </section>
 
-        <div className="section bg-muted">
+        <section id="contact" className="w-full py-20 md:py-32 lg:py-40 bg-muted">
           <div
-            className="container"
+            className="container px-4 md:px-6"
             dangerouslySetInnerHTML={{ __html: config.homepage.contactHtml }}
           />
-        </div>
+        </section>
       </main>
       
       <Footer html={config.footer.html} />

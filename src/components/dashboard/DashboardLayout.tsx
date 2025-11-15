@@ -18,6 +18,7 @@ import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, 
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
+import { ThemeSwitcher } from '../ThemeSwitcher';
 
 type NavLink = {
   href: string;
@@ -182,6 +183,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
                     </DropdownMenuItem>
                 )}
+              <DropdownMenuSeparator />
+              <ThemeSwitcher />
               <DropdownMenuSeparator />
               <LogoutButton />
             </DropdownMenuContent>
