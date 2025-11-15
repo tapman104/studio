@@ -93,6 +93,16 @@
             "legalRefundUrl": { "type": "string", "format": "uri" },
             "copyrightText": { "type": "string" }
         }
+    },
+    "LegalContentConfig": {
+        "title": "Legal Content Configuration",
+        "description": "Stores the content for the legal pages.",
+        "type": "object",
+        "properties": {
+            "privacyPolicy": { "type": "string" },
+            "termsAndConditions": { "type": "string" },
+            "refundPolicy": { "type": "string" }
+        }
     }
   },
   "auth": {
@@ -119,9 +129,13 @@
         "schema": { "$ref": "#/entities/LedgerEntry" },
         "description": "Stores financial ledger entries."
     },
-    "/siteConfig/{docId}": {
+    "/siteConfig/footer": {
         "schema": { "$ref": "#/entities/SiteFooterConfig" },
         "description": "Stores site-wide component configurations. Expects a single document with ID 'footer'."
+    },
+    "/siteConfig/legal": {
+        "schema": { "$ref": "#/entities/LegalContentConfig" },
+        "description": "Stores the content for the legal pages."
     }
   }
 }

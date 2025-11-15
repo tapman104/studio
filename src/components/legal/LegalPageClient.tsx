@@ -26,67 +26,7 @@ import { ThemeSwitcher } from '../ThemeSwitcher';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import { Skeleton } from '../ui/skeleton';
-import type { SiteFooterConfig } from '@/types';
-
-const legalContent = {
-    termsAndConditions: `<h4>Diagnosis Charges:</h4>
-<p>A small fee may apply if you choose not to proceed with the repair after diagnosis.</p>
-<h4 class="mt-4">Data Safety:</h4>
-<p>Please back up your data before giving the device. We are not responsible for any data loss.</p>
-<h4 class="mt-4">Warranty:</h4>
-<ul class="list-disc list-inside space-y-1 mt-2">
-  <li>Hardware parts (like screen, battery) may come with limited warranty (15–90 days).</li>
-  <li>Software services (like OS install, unlock) have no warranty unless mentioned.</li>
-  <li>Physical or water damage after repair voids the warranty.</li>
-</ul>
-<h4 class="mt-4">Time & Delays:</h4>
-<p>Repair time depends on the issue and parts availability. We'll try our best to deliver fast, but no fixed guarantee.</p>
-<h4 class="mt-4">Payment:</h4>
-<p>Full payment must be made when the repaired device is returned.</p>
-<h4 class="mt-4">Unclaimed Devices:</h4>
-<p>Devices not collected within 30 days may be sold, recycled, or disposed of.</p>
-<h4 class="mt-4">Liability:</h4>
-<p>We are not liable for:</p>
-<ul class="list-disc list-inside space-y-1 mt-2">
-  <li>Further internal issues after repair (especially in water-damaged phones)</li>
-  <li>Data loss</li>
-  <li>Cosmetic damage during opening old/damaged devices</li>
-</ul>
-<h4 class="mt-4">Jurisdiction:</h4>
-<p>All disputes are subject to local court (e.g., Palakkad, Kerala) jurisdiction.</p>
-<p class="mt-6">Thank you for choosing GalaxyUnlock. We value your trust and strive to provide honest, quality service.</p>
-`,
-    privacyPolicy: `<h4>Information Collection</h4>
-<p>We collect only the essential personal details, such as: Name, Email address, Phone number. This information is used solely for: Customer support and service updates, Warranty and licensing purposes, Communication related to your service requests.</p>
-<h4 class="mt-4">Usage Data</h4>
-<p>We may collect anonymous usage data to: Improve service quality, Enhance user experience, Diagnose technical issues.</p>
-<h4 class="mt-4">Data Sharing</h4>
-<p>Your information is never sold or shared with third parties, except: When required by law, When necessary for technical support or repair tracking.</p>
-<h4 class="mt-4">Security</h4>
-<p>We use standard industry practices to secure your information. However, please note that no digital method of data storage or transmission is 100% secure.</p>
-<h4 class="mt-4">Cookies</h4>
-<p>Our website may use cookies to improve your experience. You can disable cookies at any time through your browser settings.</p>
-<h4 class="mt-4">Changes to This Policy</h4>
-<p>We may update this Privacy Policy without prior notice. Please check this page periodically for the latest version.</p>
-<p class="mt-6">📧 For any privacy-related questions or concerns, feel free to contact us at 4Ucare@outlook.com</p>
-`,
-    refundPolicy: `<h4>Legal Framework (India):</h4>
-<ul class="list-disc list-inside space-y-1 mt-2">
-    <li><strong>Right to Repair (Consumer Rights Act, 2019):</strong> We adhere to principles ensuring your right to repair your devices.</li>
-    <li><strong>Information Technology Act, 2000:</strong> All our digital service operations comply with this act.</li>
-    <li><strong>Telegraph Act, 1885 & TRAI Guidelines:</strong> Relevant for telecommunication device services.</li>
-</ul>
-<p class="mt-4">IMEI changing or tampering without proper authority is strictly illegal in India. Only authorized agencies (police, OEM) or with valid proof are allowed to request or perform such changes.</p>
-<h4 class="mt-4">📜 Legal Notice:</h4>
-<ul class="list-disc list-inside space-y-1 mt-2">
-    <li>We provide software and unlocking services only for legitimate purposes and with full customer consent under Indian laws.</li>
-    <li>We do not support illegal IMEI tampering or unauthorized access.</li>
-    <li>All services comply with the Right to Repair and IT Act 2000 regulations.</li>
-</ul>
-<p class="mt-4 font-bold text-destructive">⚠️ Misuse of tools for illegal activity is strictly prohibited.</p>
-`,
-  };
-
+import type { SiteFooterConfig, LegalContentConfig } from '@/types';
 
 function Footer() {
     const [footerConfig, setFooterConfig] = React.useState<SiteFooterConfig | null>(null);
@@ -172,11 +112,32 @@ function Footer() {
         </footer>
     );
 }
+
+type LegalPageClientProps = {
+    initialContent: LegalContentConfig;
+}
   
 
-export default function LegalPageClient() {
-    const { user, loading } = useAuth();
+export default function LegalPageClient({ initialContent }: LegalPageClientProps) {
+    const { user, loading: authLoading } = useAuth();
+    const [legalContent, setLegalContent] = React.useState<LegalContentConfig>(initialContent);
+    const [loading, setLoading] = React.useState(true);
     
+    React.useEffect(() => {
+        const legalDocRef = doc(db, 'siteConfig', 'legal');
+        const unsubscribe = onSnapshot(legalDocRef, (doc) => {
+          if (doc.exists()) {
+            setLegalContent(doc.data() as LegalContentConfig);
+          }
+          setLoading(false);
+        }, (error) => {
+          console.error("Error fetching legal content:", error);
+          setLoading(false);
+        });
+    
+        return () => unsubscribe();
+      }, []);
+
     const getInitials = (name: string) => {
       return name.split(' ').map(n => n[0]).join('').toUpperCase();
     };
@@ -195,7 +156,7 @@ export default function LegalPageClient() {
             <Link className="transition-colors hover:text-primary" href="/#footer-section">Contact</Link>
           </nav>
            <div className="ml-4 flex items-center">
-              {!loading && (
+              {!authLoading && (
                 user ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -244,26 +205,35 @@ export default function LegalPageClient() {
             </div>
             <Card>
                 <CardContent className="p-6">
+                    {loading ? (
+                         <div className="space-y-4">
+                            <Skeleton className="h-10 w-1/2" />
+                            <Skeleton className="h-20 w-full" />
+                            <Skeleton className="h-10 w-1/2" />
+                            <Skeleton className="h-20 w-full" />
+                         </div>
+                    ) : (
                     <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
                         <AccordionItem value="item-1" id="terms">
                             <AccordionTrigger className="text-xl font-semibold">Terms & Conditions</AccordionTrigger>
                             <AccordionContent className="prose max-w-none text-muted-foreground pt-4">
-                                <div className="space-y-4" dangerouslySetInnerHTML={{ __html: legalContent.termsAndConditions }} />
+                                <div className="space-y-4" dangerouslySetInnerHTML={{ __html: legalContent.termsAndConditions || '' }} />
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="item-2" id="privacy">
                             <AccordionTrigger className="text-xl font-semibold">Privacy Policy</AccordionTrigger>
                             <AccordionContent className="prose max-w-none text-muted-foreground pt-4">
-                                 <div className="space-y-4" dangerouslySetInnerHTML={{ __html: legalContent.privacyPolicy }} />
+                                 <div className="space-y-4" dangerouslySetInnerHTML={{ __html: legalContent.privacyPolicy || '' }} />
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="item-3" id="legal">
                             <AccordionTrigger className="text-xl font-semibold">Legal Notice</AccordionTrigger>
                             <AccordionContent className="prose max-w-none text-muted-foreground pt-4">
-                                <div className="space-y-4" dangerouslySetInnerHTML={{ __html: legalContent.refundPolicy }} />
+                                <div className="space-y-4" dangerouslySetInnerHTML={{ __html: legalContent.refundPolicy || '' }} />
                             </AccordionContent>
                         </AccordionItem>
                     </Accordion>
+                    )}
                 </CardContent>
             </Card>
           </div>

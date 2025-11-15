@@ -2,7 +2,7 @@
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db, functions, auth } from './config';
 import { updateProfile } from 'firebase/auth';
-import type { Service, Order, User, LedgerEntry, SiteFooterConfig } from '@/types';
+import type { Service, Order, User, LedgerEntry, SiteFooterConfig, LegalContentConfig } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 import { httpsCallable } from 'firebase/functions';
@@ -342,6 +342,20 @@ export const updateSiteFooterConfig = async (data: SiteFooterConfig) => {
     return setDoc(footerDocRef, data, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: footerDocRef.path,
+            operation: 'update',
+            requestResourceData: data,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+    });
+};
+
+export const updateSiteLegalConfig = async (data: LegalContentConfig) => {
+    const legalDocRef = doc(db, 'siteConfig', 'legal');
+    
+    return setDoc(legalDocRef, data, { merge: true }).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: legalDocRef.path,
             operation: 'update',
             requestResourceData: data,
         });

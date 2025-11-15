@@ -1,6 +1,6 @@
 
 import { db as adminDb } from './server-config';
-import type { Service, Order, User, Activity, LedgerEntry, SiteFooterConfig } from '@/types';
+import type { Service, Order, User, Activity, LedgerEntry, SiteFooterConfig, LegalContentConfig } from '@/types';
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
@@ -129,6 +129,34 @@ export const getSiteFooterConfig = async (): Promise<SiteFooterConfig> => {
         return defaultConfig;
     } catch (error) {
         console.error("Error fetching footer config:", error);
+        return defaultConfig;
+    }
+};
+
+export const getSiteLegalConfig = async (): Promise<LegalContentConfig> => {
+    const defaultConfig: LegalContentConfig = {
+        termsAndConditions: `<h4>Diagnosis Charges:</h4>
+<p>A small fee may apply if you choose not to proceed with the repair after diagnosis.</p>
+<h4 class="mt-4">Data Safety:</h4>
+<p>Please back up your data before giving the device. We are not responsible for any data loss.</p>`,
+        privacyPolicy: `<h4>Information Collection</h4>
+<p>We collect only the essential personal details, such as: Name, Email address, Phone number. This information is used solely for: Customer support and service updates, Warranty and licensing purposes, Communication related to your service requests.</p>`,
+        refundPolicy: `<h4>Legal Framework (India):</h4>
+<ul class="list-disc list-inside space-y-1 mt-2">
+    <li><strong>Right to Repair (Consumer Rights Act, 2019):</strong> We adhere to principles ensuring your right to repair your devices.</li>
+</ul>`
+    };
+
+    if (!adminDb) return defaultConfig;
+    
+    try {
+        const legalDoc = await adminDb.collection('siteConfig').doc('legal').get();
+        if (legalDoc.exists) {
+            return { ...defaultConfig, ...legalDoc.data() };
+        }
+        return defaultConfig;
+    } catch (error) {
+        console.error("Error fetching legal config:", error);
         return defaultConfig;
     }
 };

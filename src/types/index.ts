@@ -74,3 +74,9 @@ export type SiteFooterConfig = {
   legalRefundUrl?: string;
   copyrightText?: string;
 }
+
+export type LegalContentConfig = {
+    privacyPolicy?: string;
+    termsAndConditions?: string;
+    refundPolicy?: string;
+}

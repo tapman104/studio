@@ -8,26 +8,42 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { updateSiteFooterConfig } from '@/lib/firebase/firestore.client';
-import type { SiteFooterConfig } from '@/types';
+import { updateSiteFooterConfig, updateSiteLegalConfig } from '@/lib/firebase/firestore.client';
+import type { SiteFooterConfig, LegalContentConfig } from '@/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 
-export default function SettingsClient({ initialFooterConfig }: { initialFooterConfig: SiteFooterConfig }) {
+type SettingsClientProps = {
+  initialFooterConfig: SiteFooterConfig;
+  initialLegalConfig: LegalContentConfig;
+}
+
+export default function SettingsClient({ initialFooterConfig, initialLegalConfig }: SettingsClientProps) {
   const [footerConfig, setFooterConfig] = useState<SiteFooterConfig>(initialFooterConfig);
+  const [legalConfig, setLegalConfig] = useState<LegalContentConfig>(initialLegalConfig);
+
   const [isSaving, setIsSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState('footer');
   const { toast } = useToast();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFooterConfig(prev => ({ ...prev, [name]: value }));
+    if (activeTab === 'footer') {
+      setFooterConfig(prev => ({ ...prev, [name]: value }));
+    } else if (activeTab === 'legal') {
+        setLegalConfig(prev => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await updateSiteFooterConfig(footerConfig);
+      if (activeTab === 'footer') {
+        await updateSiteFooterConfig(footerConfig);
+      } else if (activeTab === 'legal') {
+        await updateSiteLegalConfig(legalConfig);
+      }
       toast({
         title: 'Settings Saved',
         description: 'Your website configuration has been updated.',
@@ -53,7 +69,7 @@ export default function SettingsClient({ initialFooterConfig }: { initialFooterC
             </AlertDescription>
         </Alert>
 
-        <Tabs defaultValue="footer">
+        <Tabs defaultValue="footer" onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="general" disabled>General</TabsTrigger>
                 <TabsTrigger value="contact" disabled>Contact &amp; Social</TabsTrigger>
@@ -69,8 +85,23 @@ export default function SettingsClient({ initialFooterConfig }: { initialFooterC
                         Manage the content of your legal pages (Terms, Privacy, etc.).
                         </CardDescription>
                     </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground">This section is under construction.</p>
+                    <CardContent className="space-y-8">
+                         <div className="space-y-2">
+                            <Label htmlFor="termsAndConditions">Terms & Conditions</Label>
+                            <Textarea id="termsAndConditions" name="termsAndConditions" value={legalConfig.termsAndConditions || ''} onChange={handleInputChange} rows={10} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="privacyPolicy">Privacy Policy</Label>
+                            <Textarea id="privacyPolicy" name="privacyPolicy" value={legalConfig.privacyPolicy || ''} onChange={handleInputChange} rows={10} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="refundPolicy">Legal Notice/Refund Policy</Label>
+                            <Textarea id="refundPolicy" name="refundPolicy" value={legalConfig.refundPolicy || ''} onChange={handleInputChange} rows={10} />
+                        </div>
+                         <Button onClick={handleSave} disabled={isSaving}>
+                            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Save Legal Content
+                        </Button>
                     </CardContent>
                 </Card>
             </TabsContent>
@@ -124,7 +155,7 @@ export default function SettingsClient({ initialFooterConfig }: { initialFooterC
 
                          {/* Section 3: Legal */}
                          <div className="space-y-4">
-                            <h3 className="font-semibold text-lg">Legal Section</h3>
+                            <h3 className="font-semibold text-lg">Legal Section Links</h3>
                             <div className="space-y-2">
                                 <Label htmlFor="legalTitle">Legal Title</Label>
                                 <Input id="legalTitle" name="legalTitle" value={footerConfig.legalTitle || ''} onChange={handleInputChange} />
@@ -155,7 +186,7 @@ export default function SettingsClient({ initialFooterConfig }: { initialFooterC
 
                         <Button onClick={handleSave} disabled={isSaving}>
                             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Save Settings
+                            Save Footer Settings
                         </Button>
                     </CardContent>
                 </Card>
