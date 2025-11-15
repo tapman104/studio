@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "User": {
@@ -78,15 +77,22 @@
     },
     "SiteFooterConfig": {
         "title": "Site Footer Configuration",
-        "description": "Stores the dynamic HTML for the website footer.",
+        "description": "Stores the dynamic fields for the website footer.",
         "type": "object",
         "properties": {
-            "html": {
-                "type": "string",
-                "description": "The raw HTML content for the site footer."
-            }
-        },
-        "required": ["html"]
+            "aboutTitle": { "type": "string" },
+            "aboutDescription": { "type": "string" },
+            "contactTitle": { "type": "string" },
+            "contactAddress": { "type": "string" },
+            "contactWhatsappUrl": { "type": "string", "format": "uri" },
+            "contactYoutubeUrl": { "type": "string", "format": "uri" },
+            "contactTelegramUrl": { "type": "string", "format": "uri" },
+            "legalTitle": { "type": "string" },
+            "legalPrivacyUrl": { "type": "string", "format": "uri" },
+            "legalTermsUrl": { "type": "string", "format": "uri" },
+            "legalRefundUrl": { "type": "string", "format": "uri" },
+            "copyrightText": { "type": "string" }
+        }
     }
   },
   "auth": {

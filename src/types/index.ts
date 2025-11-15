@@ -1,4 +1,3 @@
-
 import type { User as FirebaseUser } from 'firebase/auth';
 
 export interface User extends Omit<FirebaseUser, 'role'> {
@@ -61,4 +60,17 @@ export type LogActivity = (data: {
     description: string;
 }) => Promise<void>;
 
-    
+export type SiteFooterConfig = {
+  aboutTitle?: string;
+  aboutDescription?: string;
+  contactTitle?: string;
+  contactAddress?: string;
+  contactWhatsappUrl?: string;
+  contactYoutubeUrl?: string;
+  contactTelegramUrl?: string;
+  legalTitle?: string;
+  legalPrivacyUrl?: string;
+  legalTermsUrl?: string;
+  legalRefundUrl?: string;
+  copyrightText?: string;
+}

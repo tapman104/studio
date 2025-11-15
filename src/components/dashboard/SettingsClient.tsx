@@ -8,16 +8,25 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, ShieldAlert } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { updateSiteFooterConfig } from '@/lib/firebase/firestore.client';
+import type { SiteFooterConfig } from '@/types';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 
-export default function SettingsClient({ initialFooterHtml }: { initialFooterHtml: string }) {
-  const [footerHtml, setFooterHtml] = useState(initialFooterHtml);
+export default function SettingsClient({ initialFooterConfig }: { initialFooterConfig: SiteFooterConfig }) {
+  const [footerConfig, setFooterConfig] = useState<SiteFooterConfig>(initialFooterConfig);
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFooterConfig(prev => ({ ...prev, [name]: value }));
+  };
 
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await updateSiteFooterConfig(footerHtml);
+      await updateSiteFooterConfig(footerConfig);
       toast({
         title: 'Settings Saved',
         description: 'Your website configuration has been updated.',
@@ -42,26 +51,101 @@ export default function SettingsClient({ initialFooterHtml }: { initialFooterHtm
                 Changes saved here will affect the live website content. Only administrators can perform this action.
             </AlertDescription>
         </Alert>
-        <Card>
-          <CardHeader>
-            <CardTitle>Footer HTML</CardTitle>
-            <CardDescription>
-              Edit the raw HTML for the site-wide footer.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Textarea
-              value={footerHtml}
-              onChange={(e) => setFooterHtml(e.target.value)}
-              className="min-h-[300px] font-mono text-sm"
-              placeholder="Enter footer HTML here..."
-            />
-             <Button onClick={handleSave} disabled={isSaving}>
-              {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save Footer
-            </Button>
-          </CardContent>
-        </Card>
+
+        <Tabs defaultValue="footer">
+            <TabsList className="grid w-full grid-cols-4">
+                <TabsTrigger value="general" disabled>General</TabsTrigger>
+                <TabsTrigger value="contact" disabled>Contact &amp; Social</TabsTrigger>
+                <TabsTrigger value="legal" disabled>Legal Pages</TabsTrigger>
+                <TabsTrigger value="footer">Footer</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="footer">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Footer Content</CardTitle>
+                        <CardDescription>
+                        Manage the content displayed in the site-wide footer.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-8">
+                        {/* Section 1: About */}
+                        <div className="space-y-4">
+                            <h3 className="font-semibold text-lg">About Section</h3>
+                            <div className="space-y-2">
+                                <Label htmlFor="aboutTitle">About Title</Label>
+                                <Input id="aboutTitle" name="aboutTitle" value={footerConfig.aboutTitle || ''} onChange={handleInputChange} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="aboutDescription">About Description</Label>
+                                <Textarea id="aboutDescription" name="aboutDescription" value={footerConfig.aboutDescription || ''} onChange={handleInputChange} />
+                            </div>
+                        </div>
+
+                        {/* Section 2: Contact */}
+                        <div className="space-y-4">
+                            <h3 className="font-semibold text-lg">Contact Section</h3>
+                            <div className="space-y-2">
+                                <Label htmlFor="contactTitle">Contact Title</Label>
+                                <Input id="contactTitle" name="contactTitle" value={footerConfig.contactTitle || ''} onChange={handleInputChange} />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="contactAddress">Contact Details (Address, Email, etc.)</Label>
+                                <Textarea id="contactAddress" name="contactAddress" value={footerConfig.contactAddress || ''} onChange={handleInputChange} placeholder="4u mobile kanjikode palakkad&#10;Email: 4ucare@outlook.com" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="contactWhatsappUrl">WhatsApp URL</Label>
+                                <Input id="contactWhatsappUrl" name="contactWhatsappUrl" value={footerConfig.contactWhatsappUrl || ''} onChange={handleInputChange} />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="contactYoutubeUrl">YouTube URL</Label>
+                                <Input id="contactYoutubeUrl" name="contactYoutubeUrl" value={footerConfig.contactYoutubeUrl || ''} onChange={handleInputChange} />
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="contactTelegramUrl">Telegram URL</Label>
+                                <Input id="contactTelegramUrl" name="contactTelegramUrl" value={footerConfig.contactTelegramUrl || ''} onChange={handleInputChange} />
+                            </div>
+                        </div>
+
+                         {/* Section 3: Legal */}
+                         <div className="space-y-4">
+                            <h3 className="font-semibold text-lg">Legal Section</h3>
+                            <div className="space-y-2">
+                                <Label htmlFor="legalTitle">Legal Title</Label>
+                                <Input id="legalTitle" name="legalTitle" value={footerConfig.legalTitle || ''} onChange={handleInputChange} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="legalPrivacyUrl">Privacy Policy URL</Label>
+                                <Input id="legalPrivacyUrl" name="legalPrivacyUrl" value={footerConfig.legalPrivacyUrl || ''} onChange={handleInputChange} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="legalTermsUrl">Terms of Service URL</Label>
+                                <Input id="legalTermsUrl" name="legalTermsUrl" value={footerConfig.legalTermsUrl || ''} onChange={handleInputChange} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="legalRefundUrl">Legal Notice URL</Label>
+                                <Input id="legalRefundUrl" name="legalRefundUrl" value={footerConfig.legalRefundUrl || ''} onChange={handleInputChange} />
+                            </div>
+                        </div>
+
+                        {/* Section 4: Branding */}
+                        <div className="space-y-4">
+                            <h3 className="font-semibold text-lg">Branding Section</h3>
+                            <div className="space-y-2">
+                                <Label htmlFor="copyrightText">Copyright Text</Label>
+                                <Input id="copyrightText" name="copyrightText" value={footerConfig.copyrightText || ''} onChange={handleInputChange} />
+                            </div>
+                        </div>
+
+
+                        <Button onClick={handleSave} disabled={isSaving}>
+                            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Save Settings
+                        </Button>
+                    </CardContent>
+                </Card>
+            </TabsContent>
+        </Tabs>
     </div>
   );
 }

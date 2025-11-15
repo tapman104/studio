@@ -1,9 +1,8 @@
-
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db, functions, auth } from './config';
 import { updateProfile } from 'firebase/auth';
-import type { Service, Order, User, LedgerEntry } from '@/types';
+import type { Service, Order, User, LedgerEntry, SiteFooterConfig } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 import { httpsCallable } from 'firebase/functions';
@@ -337,9 +336,8 @@ export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
     logActivity({ action: 'Ledger Entry Added', status: 'success', description: `New ledger entry: ${entry.description}` });
 };
 
-export const updateSiteFooterConfig = async (html: string) => {
+export const updateSiteFooterConfig = async (data: SiteFooterConfig) => {
     const footerDocRef = doc(db, 'siteConfig', 'footer');
-    const data = { html };
     
     return setDoc(footerDocRef, data, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -10,7 +9,7 @@ import {
 } from "@/components/ui/accordion";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { Smartphone, LogIn, LayoutDashboard, User, Shield } from 'lucide-react';
+import { Smartphone, LogIn, LayoutDashboard, User, Shield, Youtube, Send } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -26,6 +25,7 @@ import { ThemeSwitcher } from '../ThemeSwitcher';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import { Skeleton } from '../ui/skeleton';
+import type { SiteFooterConfig } from '@/types';
 
 const legalContent = {
     termsAndConditions: `<h4>Diagnosis Charges:</h4>
@@ -88,43 +88,89 @@ const legalContent = {
 
 
 function Footer() {
-    const [footerHtml, setFooterHtml] = React.useState('');
+    const [footerConfig, setFooterConfig] = React.useState<SiteFooterConfig | null>(null);
     const [loading, setLoading] = React.useState(true);
 
     React.useEffect(() => {
       const footerDocRef = doc(db, 'siteConfig', 'footer');
       const unsubscribe = onSnapshot(footerDocRef, (doc) => {
         if (doc.exists()) {
-          setFooterHtml(doc.data().html);
+          setFooterConfig(doc.data() as SiteFooterConfig);
         } else {
-          setFooterHtml('<p>Footer content not found.</p>');
+          setFooterConfig(null);
         }
         setLoading(false);
       }, (error) => {
         console.error("Error fetching footer:", error);
         setLoading(false);
-        setFooterHtml('<p>Error loading footer. Please try again later.</p>');
+        setFooterConfig(null);
       });
   
       return () => unsubscribe();
     }, []);
 
     if (loading) {
+      return (
+        <footer id="footer-section" className="footer">
+            <div className="container mx-auto px-6">
+                <Skeleton className="h-[150px] w-full" />
+            </div>
+        </footer>
+      )
+    }
+
+    const SocialIcon = ({ Icon, href }: { Icon: React.ElementType, href?: string }) => {
+        if (!href) return null;
         return (
-          <footer id="footer-section" className="footer">
-              <div className="container mx-auto px-6">
-                  <Skeleton className="h-[150px] w-full" />
-              </div>
-          </footer>
+            <a href={href} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors">
+                <Icon className="h-6 w-6" />
+            </a>
         )
-      }
+    };
 
     return (
         <footer id="footer-section" className="footer">
-            <div className="container mx-auto px-6" dangerouslySetInnerHTML={{ __html: footerHtml }} />
+            <div className="container mx-auto px-6">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                    {/* About Section */}
+                    <div className="md:col-span-2">
+                        <h4 className="text-xl font-bold text-white mb-2">{footerConfig?.aboutTitle}</h4>
+                        <p className="max-w-md text-sm text-gray-400">{footerConfig?.aboutDescription}</p>
+                    </div>
+                    {/* Contact Section */}
+                    <div>
+                        <h4 className="font-semibold text-white mb-4">{footerConfig?.contactTitle}</h4>
+                        <div className="space-y-2 text-sm text-gray-400 whitespace-pre-line">
+                           {footerConfig?.contactAddress}
+                        </div>
+                        <div className="flex space-x-4 mt-4">
+                            <SocialIcon Icon={Youtube} href={footerConfig?.contactYoutubeUrl} />
+                            <SocialIcon Icon={Send} href={footerConfig?.contactTelegramUrl} />
+                            {/* WhatsApp can be a simple link */}
+                            {footerConfig?.contactWhatsappUrl && 
+                                <a href={footerConfig.contactWhatsappUrl} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                    {/* Legal Section */}
+                    <div>
+                        <h4 className="font-semibold text-white mb-4">{footerConfig?.legalTitle}</h4>
+                        <ul className="space-y-2 text-sm">
+                            {footerConfig?.legalTermsUrl && <li><a href={footerConfig.legalTermsUrl} className="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>}
+                            {footerConfig?.legalPrivacyUrl && <li><a href={footerConfig.legalPrivacyUrl} className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>}
+                            {footerConfig?.legalRefundUrl && <li><a href={footerConfig.legalRefundUrl} className="text-gray-400 hover:text-white transition-colors">Legal Notice</a></li>}
+                        </ul>
+                    </div>
+                </div>
+                <div className="border-t border-gray-700 pt-6 text-center text-sm text-gray-500">
+                    <p>{footerConfig?.copyrightText}</p>
+                </div>
+            </div>
         </footer>
     );
-  }
+}
   
 
 export default function LegalPageClient() {
@@ -145,7 +191,7 @@ export default function LegalPageClient() {
            <nav className="ml-auto hidden md:flex items-center gap-6 text-sm font-medium">
             <Link className="transition-colors hover:text-primary" href="/">Home</Link>
             <Link className="transition-colors hover:text-primary" href="/#about">About Us</Link>
-            <Link className="transition-colors hover:text-primary" href="/#contact">Contact</Link>
+            <Link className="transition-colors hover:text-primary" href="/#footer-section">Contact</Link>
           </nav>
            <div className="ml-4 flex items-center">
               {!loading && (
