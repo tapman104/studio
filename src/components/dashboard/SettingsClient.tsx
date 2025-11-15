@@ -169,7 +169,21 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                 <Card>
                     <CardHeader>
                         <CardTitle>Footer</CardTitle>
-                        <CardDescription>Edit the content displayed in your site's footer. You can use HTML here.</CardDescription>
+                        <CardDescription>
+                            Update the content for the footer columns below. You can use HTML tags (e.g., &lt;h2&gt;, &lt;p&gt;, &lt;a&gt;) for formatting.
+                            <br />
+                            <code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
+                                &lt;h2&gt;Welcome to 4Ucare!&lt;/h2&gt;
+                            </code>
+                            <br />
+                            <code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
+                                &lt;p&gt;We offer the best repair services in your area.&lt;/p&gt;
+                            </code>
+                            <br />
+                             <code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
+                                &lt;a href='/contact'&gt;Contact Us&lt;/a&gt;
+                            </code>
+                        </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
@@ -265,3 +279,5 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       </Tabs>
   );
 }
+
+    
