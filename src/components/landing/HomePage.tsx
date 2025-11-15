@@ -1,124 +1,19 @@
 
-
 'use client';
 
-import { useEffect, useState, useRef, createElement } from 'react';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import * as LucideIcons from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
 import { AuthProvider } from '@/hooks/use-auth';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { LogoutButton } from '../dashboard/LogoutButton';
-import { cn } from '@/lib/utils';
 import { SiteConfig } from '@/lib/site-config';
-
-const { Smartphone, User, LayoutDashboard, Shield, Menu, ArrowRight, ...icons } = LucideIcons;
-
-
-function HeaderAuthButton() {
-    const { user, loading } = useAuth();
-  
-    if (loading) {
-      return (
-        <Button disabled className="bg-brand-slate-blue hover:bg-brand-steel-blue text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-md">
-          <ArrowRight className="ml-2 h-4 w-4 animate-spin" />
-        </Button>
-      );
-    }
-
-    const getInitials = (name: string) => {
-        return name.split(' ').map(n => n[0]).join('').toUpperCase();
-    };
-  
-    if (user) {
-      return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src={user?.photoURL || undefined} />
-                  <AvatarFallback>{user?.displayName ? getInitials(user.displayName) : 'U'}</AvatarFallback>
-                </Avatar>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild className="cursor-pointer">
-                  <Link href={`/account`}><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
-              </DropdownMenuItem>
-               <DropdownMenuItem asChild className="cursor-pointer">
-                  <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
-                </DropdownMenuItem>
-              {user?.role === 'admin' && (
-                <DropdownMenuItem asChild className="cursor-pointer">
-                    <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuSeparator />
-              <LogoutButton />
-            </DropdownMenuContent>
-          </DropdownMenu>
-      );
-    }
-  
-    return (
-        <Button asChild className="bg-brand-slate-blue hover:bg-brand-steel-blue text-white font-bold py-2 px-4 rounded-lg transition-all duration-300 shadow-md">
-            <Link href="/login">Sign In</Link>
-        </Button>
-    );
-  }
+import { Header } from './Header';
+import { Footer } from './Footer';
+import * as LucideIcons from 'lucide-react';
+import { createElement } from 'react';
 
 function HomePageContent({ config }: { config: SiteConfig }) {
-    const { user } = useAuth();
-    const [isMenuOpen, setMenuOpen] = useState(false);
-    const [isHeaderScrolled, setHeaderScrolled] = useState(false);
-
-    useEffect(() => {
-        const handleScroll = () => {
-            setHeaderScrolled(window.scrollY > 10);
-        };
-        window.addEventListener('scroll', handleScroll);
-        
-        return () => {
-            window.removeEventListener('scroll', handleScroll);
-        };
-    }, []);
 
   return (
     <div className="bg-brand-light-gray text-brand-dark-blue">
-      <header id="header" className={cn("p-4 fixed top-0 left-0 right-0 z-50 transition-all duration-300", isHeaderScrolled ? 'bg-brand-dark-blue/80 backdrop-blur-sm shadow-lg' : 'bg-transparent')}>
-        <div className="container mx-auto flex justify-between items-center text-brand-white">
-            <Link href="/" className="text-2xl font-serif font-bold flex items-center gap-2">
-                <Smartphone />
-                {config.general.siteTitle.split(' ')[0]}
-            </Link>
-            
-            <nav className="hidden md:flex space-x-6 items-center">
-                <a href="#services" className="hover:text-brand-steel-blue transition-colors">Services</a>
-                <a href="#request-repair" className="hover:text-brand-steel-blue transition-colors">Request Repair</a>
-                <a href="#about" className="hover:text-brand-steel-blue transition-colors">About Us</a>
-                <HeaderAuthButton />
-            </nav>
-
-            <button id="mobile-menu-button" className="md:hidden" onClick={() => setMenuOpen(!isMenuOpen)}>
-                <Menu className="w-6 h-6" />
-            </button>
-        </div>
-
-        <div id="mobile-menu" className={cn("md:hidden mt-4 text-brand-white", isMenuOpen ? '' : 'hidden')}>
-            <nav className="flex flex-col space-y-4 items-center">
-                <a href="#services" className="hover:text-brand-steel-blue transition-colors block px-4">Services</a>
-                <a href="#request-repair" className="hover:text-brand-steel-blue transition-colors block px-4">Request Repair</a>
-                <a href="#about" className="hover:text-brand-steel-blue transition-colors block px-4">About Us</a>
-                <HeaderAuthButton />
-            </nav>
-        </div>
-    </header>
-
-    <main>
+      <Header config={config} />
+      <main>
         <section id="hero" className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-brand-dark-blue">
             <div className="hero-content text-center text-brand-white p-4 relative z-10">
                 <h1 className="text-5xl md:text-7xl font-bold mb-4 animate-fade-in-down font-serif">{config.homepage.hero.title}</h1>
@@ -196,31 +91,8 @@ function HomePageContent({ config }: { config: SiteConfig }) {
         </section>
     </main>
 
-    <footer id="about" className="bg-brand-dark-blue text-brand-light-gray pt-16 pb-8">
-        <div className="container mx-auto px-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-                <div className="lg:col-span-1">
-                    <h4 className="text-2xl font-serif font-bold text-white mb-4">{config.general.siteTitle.split(' ')[0]}</h4>
-                    <p className="max-w-md text-sm text-gray-400">{config.footer.description}</p>
-                    <div dangerouslySetInnerHTML={{ __html: config.footer.socialsColumn }} />
-                </div>
-                <div dangerouslySetInnerHTML={{ __html: config.footer.aboutColumn }} />
-                <div>
-                  <div dangerouslySetInnerHTML={{ __html: config.footer.contactColumn }} />
-                  <ul className="space-y-2 text-sm">
-                    <li><a href={`mailto:${config.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{config.contact.email}</a></li>
-                    <li><span className="text-gray-400">{config.contact.phone}</span></li>
-                    <li><span className="text-gray-400">{config.contact.address}</span></li>
-                  </ul>
-                </div>
-                 <div dangerouslySetInnerHTML={{ __html: config.footer.legalColumn }} />
-            </div>
-            <div className="border-t border-brand-steel-blue pt-6 text-center text-sm text-gray-500">
-                <p>&copy; {new Date().getFullYear()} {config.general.siteTitle}. All Rights Reserved.</p>
-                <p className="mt-1">Developed by a Gemini Prototype.</p>
-            </div>
-        </div>
-    </footer>
+    <Footer config={config} />
+
     </div>
   );
 }
@@ -232,9 +104,3 @@ export default function HomePage({ config }: { config: SiteConfig }) {
       </AuthProvider>
     );
   }
-
-    
-
-
-
-
