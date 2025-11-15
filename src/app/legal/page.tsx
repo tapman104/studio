@@ -11,15 +11,28 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { AuthProvider } from "@/hooks/use-auth";
 import Link from "next/link";
-import { Smartphone, LogIn } from 'lucide-react';
+import { Smartphone, LogIn, LayoutDashboard, User } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export const dynamic = 'force-dynamic';
 
 function LegalPageContent({ config }: { config: SiteConfig }) {
     const { user, loading } = useAuth();
+    
+    const getInitials = (name: string) => {
+      return name.split(' ').map(n => n[0]).join('').toUpperCase();
+    };
+
   return (
     <div className="bg-background text-foreground min-h-screen">
        <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -31,15 +44,32 @@ function LegalPageContent({ config }: { config: SiteConfig }) {
            <nav className="ml-auto hidden md:flex items-center gap-6 text-sm font-medium">
             <Link className="transition-colors hover:text-primary" href="/">Home</Link>
             <Link className="transition-colors hover:text-primary" href="/#about">About Us</Link>
-            <Link className="transition-colors hover:text-primary" href="/#contact">Appointment</Link>
             <Link className="transition-colors hover:text-primary" href="/#contact">Contact</Link>
           </nav>
            <div className="ml-4">
               {!loading && (
                 user ? (
-                  <Button asChild>
-                    <Link href="/account">Go to Dashboard</Link>
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="secondary" size="icon" className="rounded-full">
+                        <Avatar>
+                          <AvatarImage src={user?.photoURL || undefined} />
+                          <AvatarFallback>{user?.displayName ? getInitials(user.displayName) : 'U'}</AvatarFallback>
+                        </Avatar>
+                        <span className="sr-only">Toggle user menu</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild className="cursor-pointer">
+                        <Link href="/account"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild className="cursor-pointer">
+                          <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 ) : (
                   <Button asChild variant="secondary">
                      <Link href="/login"><LogIn className="mr-2 h-4 w-4" />Login</Link>
