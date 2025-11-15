@@ -76,23 +76,24 @@
         },
         "required": ["type", "amount", "date"]
     },
-    "SiteConfig": {
-        "title": "Site Configuration",
-        "description": "Stores the dynamic configuration for the website content, editable from the admin panel.",
-        "type": "object",
-        "properties": {}
-    },
     "SiteFooterConfig": {
         "title": "Site Footer Configuration",
-        "description": "Stores the dynamic HTML for the website footer.",
+        "description": "Stores the dynamic fields for the website footer.",
         "type": "object",
         "properties": {
-            "html": {
-                "type": "string",
-                "description": "The raw HTML content for the site footer."
-            }
-        },
-        "required": ["html"]
+            "aboutTitle": { "type": "string" },
+            "aboutDescription": { "type": "string" },
+            "contactTitle": { "type": "string" },
+            "contactAddress": { "type": "string" },
+            "contactWhatsappUrl": { "type": "string", "format": "uri" },
+            "contactYoutubeUrl": { "type": "string", "format": "uri" },
+            "contactTelegramUrl": { "type": "string", "format": "uri" },
+            "legalTitle": { "type": "string" },
+            "legalPrivacyUrl": { "type": "string", "format": "uri" },
+            "legalTermsUrl": { "type": "string", "format": "uri" },
+            "legalRefundUrl": { "type": "string", "format": "uri" },
+            "copyrightText": { "type": "string" }
+        }
     }
   },
   "auth": {
@@ -118,10 +119,6 @@
     "/ledger/{ledgerEntryId}": {
         "schema": { "$ref": "#/entities/LedgerEntry" },
         "description": "Stores financial ledger entries."
-    },
-    "/config/{configId}": {
-        "schema": { "$ref": "#/entities/SiteConfig" },
-        "description": "Stores site configuration. Expects a single document with ID 'site'."
     },
     "/siteConfig/{docId}": {
         "schema": { "$ref": "#/entities/SiteFooterConfig" },

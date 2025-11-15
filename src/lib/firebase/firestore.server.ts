@@ -1,3 +1,4 @@
+
 import { db as adminDb } from './server-config';
 import type { Service, Order, User, Activity, LedgerEntry, SiteFooterConfig } from '@/types';
 
