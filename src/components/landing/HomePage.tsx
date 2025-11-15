@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -83,7 +82,7 @@ function HomePageContent() {
   };
   
   return (
-    <div className="bg-background text-foreground min-h-screen">
+    <div className="bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container h-14 flex items-center">
           <Link href="/" className="flex items-center gap-2 font-bold font-headline text-lg">
@@ -137,7 +136,7 @@ function HomePageContent() {
       </header>
 
       <main>
-        <section id="hero" className="w-full py-20 md:py-32 lg:py-40 bg-background">
+        <section id="hero" className="w-full py-16 md:py-20 lg:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="text-center">
               <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">Welcome to GalaxyUnlock</h1>
@@ -151,7 +150,7 @@ function HomePageContent() {
           </div>
         </section>
         
-        <section id="features" className="w-full py-20 md:py-32 lg:py-40 bg-muted">
+        <section id="features" className="w-full py-16 md:py-20 lg:py-24 bg-muted">
           <div className="container px-4 md:px-6">
             <div>
               <div className="text-center mb-12">
@@ -175,7 +174,7 @@ function HomePageContent() {
           </div>
         </section>
 
-        <section id="about" className="w-full py-20 md:py-32 lg:py-40 bg-background">
+        <section id="about" className="w-full py-16 md:py-20 lg:py-24 bg-background">
           <div className="container px-4 md:px-6">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div>
@@ -191,7 +190,7 @@ function HomePageContent() {
           </div>
         </section>
 
-        <section id="contact" className="w-full py-20 md:py-32 lg:py-40 bg-muted">
+        <section id="contact" className="w-full py-16 md:py-20 lg:py-24 bg-muted">
           <div className="container px-4 md:px-6">
             <div className="grid md:grid-cols-2 gap-12">
               <div>
