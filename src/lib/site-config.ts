@@ -1,5 +1,13 @@
 
 export const siteConfig = {
+  general: {
+    siteTitle: "GalaxyUnlock",
+  },
+  contact: {
+    email: "4ucare@outlook.com",
+    phone: "+91 89999 03240",
+    address: "4u mobile kanjikode palakkad",
+  },
   homepage: {
     heroHtml: `<div class="text-center">
   <h1 class="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">Welcome to GalaxyUnlock</h1>
@@ -65,13 +73,26 @@ export const siteConfig = {
   </div>`,
   },
   footer: {
-    description: "Designed in India. Located in 4u mobile kanjikode palakkad.",
-    copyright: `&copy; ${new Date().getFullYear()} GalaxyUnlock. All Rights Reserved.`,
-    links: [
-        { label: "Terms & Conditions", href: "/legal#terms" },
-        { label: "Privacy Policy", href: "/legal#privacy" },
-        { label: "Legal Notice", href: "/legal#legal" },
-    ]
+    description: "Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.",
+    socialsColumn: `<h4 class="font-semibold text-white mb-4">Socials</h4>
+<ul class="space-y-2 text-sm">
+  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Facebook</a></li>
+  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Instagram</a></li>
+  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Twitter</a></li>
+</ul>`,
+    aboutColumn: `<h4 class="font-semibold text-white mb-4">About Us</h4>
+<ul class="space-y-2 text-sm">
+  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Our Story</a></li>
+  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Careers</a></li>
+  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Press</a></li>
+</ul>`,
+    contactColumn: `<h4 class="font-semibold text-white mb-4">Contact</h4>`,
+    legalColumn: `<h4 class="font-semibold text-white mb-4">Legal</h4>
+<ul class="space-y-2 text-sm">
+  <li><a href="/legal#terms" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+  <li><a href="/legal#privacy" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+  <li><a href="/legal#legal" class="text-gray-400 hover:text-white transition-colors">Legal Notice</a></li>
+</ul>`
   },
   legal: {
     termsAndConditions: `<h4>Diagnosis Charges:</h4>

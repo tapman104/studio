@@ -65,46 +65,76 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
             </AlertDescription>
         </Alert>
       <Tabs defaultValue="homepage" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="homepage">Homepage</TabsTrigger>
           <TabsTrigger value="footer">Footer</TabsTrigger>
           <TabsTrigger value="legal">Legal Pages</TabsTrigger>
         </TabsList>
         
-        <TabsContent value="homepage">
-            <div className="space-y-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Homepage Content</CardTitle>
-                        <CardDescription>Edit the HTML for the main sections of your homepage (Hero, Features, About, Contact).</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="hero-html">Hero Section HTML</Label>
-                            <Textarea id="hero-html" value={config.homepage.heroHtml} onChange={(e) => handleInputChange('homepage.heroHtml', e.target.value)} rows={8} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="features-html">Features/Services Section HTML</Label>
-                            <Textarea id="features-html" value={config.homepage.featuresHtml} onChange={(e) => handleInputChange('homepage.featuresHtml', e.target.value)} rows={12}/>
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="about-html">About Section HTML</Label>
-                            <Textarea id="about-html" value={config.homepage.aboutHtml} onChange={(e) => handleInputChange('homepage.aboutHtml', e.target.value)} rows={12}/>
-                        </div>
-                         <div className="space-y-2">
-                            <Label htmlFor="contact-html">Contact Section HTML</Label>
-                            <Textarea id="contact-html" value={config.homepage.contactHtml} onChange={(e) => handleInputChange('homepage.contactHtml', e.target.value)} rows={12}/>
-                        </div>
-                    </CardContent>
-                </Card>
+        <TabsContent value="general">
+            <Card>
+                <CardHeader>
+                    <CardTitle>General Site Settings</CardTitle>
+                    <CardDescription>Manage your website's global settings.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="site-title">Site Title</Label>
+                        <Input id="site-title" value={config.general.siteTitle} onChange={(e) => handleInputChange('general.siteTitle', e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="contact-email">Contact Email</Label>
+                        <Input id="contact-email" value={config.contact.email} onChange={(e) => handleInputChange('contact.email', e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="contact-phone">Contact Phone</Label>
+                        <Input id="contact-phone" value={config.contact.phone} onChange={(e) => handleInputChange('contact.phone', e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="contact-address">Contact Address</Label>
+                        <Input id="contact-address" value={config.contact.address} onChange={(e) => handleInputChange('contact.address', e.target.value)} />
+                    </div>
+                </CardContent>
+            </Card>
+            <div className="flex items-center gap-4 mt-6">
+                <Button onClick={() => handleSave('General')} disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Save General Settings
+                </Button>
+            </div>
+        </TabsContent>
 
-                <div className="flex items-center gap-4">
-                    <Button onClick={() => handleSave('Homepage')} disabled={isLoading}>
-                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Homepage Content
-                    </Button>
-                    <p className="text-sm text-muted-foreground">Press 'Save' to update the site instantly.</p>
-                </div>
+        <TabsContent value="homepage">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Homepage Content</CardTitle>
+                    <CardDescription>Edit the HTML for the main sections of your homepage (Hero, Features, About, Contact).</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="hero-html">Hero Section HTML</Label>
+                        <Textarea id="hero-html" value={config.homepage.heroHtml} onChange={(e) => handleInputChange('homepage.heroHtml', e.target.value)} rows={8} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="features-html">Features/Services Section HTML</Label>
+                        <Textarea id="features-html" value={config.homepage.featuresHtml} onChange={(e) => handleInputChange('homepage.featuresHtml', e.target.value)} rows={12}/>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="about-html">About Section HTML</Label>
+                        <Textarea id="about-html" value={config.homepage.aboutHtml} onChange={(e) => handleInputChange('homepage.aboutHtml', e.target.value)} rows={12}/>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="contact-html">Contact Section HTML</Label>
+                        <Textarea id="contact-html" value={config.homepage.contactHtml} onChange={(e) => handleInputChange('homepage.contactHtml', e.target.value)} rows={12}/>
+                    </div>
+                </CardContent>
+            </Card>
+            <div className="flex items-center gap-4 mt-6">
+                <Button onClick={() => handleSave('Homepage')} disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Save Homepage Content
+                </Button>
             </div>
         </TabsContent>
 
@@ -113,38 +143,29 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                 <CardHeader>
                     <CardTitle>Footer Content</CardTitle>
                     <CardDescription>
-                        Edit the structured content for the site footer. This appears on all public pages.
+                        Edit the structured content and HTML columns for the site footer.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="space-y-2">
-                        <Label htmlFor="footer-description">Description Text</Label>
-                        <Input id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
+                        <Label htmlFor="footer-description">Main Description</Label>
+                        <Textarea id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} rows={3} />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="footer-copyright">Copyright Text</Label>
-                        <Input id="footer-copyright" value={config.footer.copyright} onChange={(e) => handleInputChange('footer.copyright', e.target.value)} />
+                        <Label htmlFor="socials-col">Socials Column HTML</Label>
+                        <Textarea id="socials-col" value={config.footer.socialsColumn} onChange={(e) => handleInputChange('footer.socialsColumn', e.target.value)} rows={6} />
                     </div>
                      <div className="space-y-2">
-                        <Label>Footer Links</Label>
-                        <div className="space-y-2">
-                            {config.footer.links.map((link, index) => (
-                                <div key={index} className="flex items-center gap-2 p-2 border rounded-md">
-                                    <Input 
-                                        placeholder="Link Label" 
-                                        value={link.label}
-                                        onChange={(e) => handleInputChange(`footer.links.${index}.label`, e.target.value)}
-                                        className="flex-1"
-                                    />
-                                    <Input 
-                                        placeholder="Link URL (e.g., /legal#terms)" 
-                                        value={link.href}
-                                        onChange={(e) => handleInputChange(`footer.links.${index}.href`, e.target.value)}
-                                        className="flex-1"
-                                    />
-                                </div>
-                            ))}
-                        </div>
+                        <Label htmlFor="about-col">About Us Column HTML</Label>
+                        <Textarea id="about-col" value={config.footer.aboutColumn} onChange={(e) => handleInputChange('footer.aboutColumn', e.target.value)} rows={6} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="contact-col">Contact Column HTML</Label>
+                        <Textarea id="contact-col" value={config.footer.contactColumn} onChange={(e) => handleInputChange('footer.contactColumn', e.target.value)} rows={3} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="legal-col">Legal Column HTML</Label>
+                        <Textarea id="legal-col" value={config.footer.legalColumn} onChange={(e) => handleInputChange('footer.legalColumn', e.target.value)} rows={6} />
                     </div>
                 </CardContent>
             </Card>
@@ -180,7 +201,6 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Save Legal Content
                     </Button>
-                    <p className="text-sm text-muted-foreground">Press 'Save' to update the site instantly.</p>
                 </div>
             </CardContent>
           </Card>

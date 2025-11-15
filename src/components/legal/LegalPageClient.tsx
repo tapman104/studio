@@ -26,24 +26,47 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
 function Footer({ config }: { config: SiteConfig }) {
-    return (
-        <footer id="footer-section" className="footer">
-            <div className="container mx-auto text-center">
-                <p>{config.footer.copyright}</p>
-                <p className="text-sm text-muted-foreground mt-2">{config.footer.description}</p>
-                <div className="mt-4 flex justify-center items-center space-x-2">
-                    {config.footer.links.map((link, index) => (
-                        <React.Fragment key={link.href}>
-                            <Link href={link.href} className="hover:text-primary text-sm">
-                                {link.label}
-                            </Link>
-                            {index < config.footer.links.length - 1 && <span>&bull;</span>}
-                        </React.Fragment>
-                    ))}
-                </div>
+  return (
+    <footer id="footer-section" className="footer">
+      <div className="container mx-auto px-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+          <div className="lg:col-span-1">
+              <h4 className="text-2xl font-serif font-bold text-white mb-4">
+                {config.general.siteTitle.split(" ")[0]}
+              </h4>
+              <p className="max-w-md text-sm text-gray-400">{config.footer.description}</p>
             </div>
-        </footer>
-    );
+            <div dangerouslySetInnerHTML={{ __html: config.footer.socialsColumn }} />
+            <div dangerouslySetInnerHTML={{ __html: config.footer.aboutColumn }} />
+            <div>
+              <div dangerouslySetInnerHTML={{ __html: config.footer.contactColumn }} />
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <a
+                    href={`mailto:${config.contact.email}`}
+                    className="text-gray-400 hover:text-white transition-colors"
+                  >
+                    {config.contact.email}
+                  </a>
+                </li>
+                <li>
+                  <span className="text-gray-400">{config.contact.phone}</span>
+                </li>
+                <li>
+                  <span className="text-gray-400">{config.contact.address}</span>
+                </li>
+              </ul>
+            </div>
+            <div dangerouslySetInnerHTML={{ __html: config.footer.legalColumn }} />
+        </div>
+        <div className="border-t border-gray-700 pt-6 text-center text-sm text-gray-500">
+            <p>
+              &copy; {new Date().getFullYear()} {config.general.siteTitle}. All Rights Reserved.
+            </p>
+          </div>
+      </div>
+    </footer>
+  );
 }
 
 export default function LegalPageClient({ config }: { config: SiteConfig }) {
@@ -59,7 +82,7 @@ export default function LegalPageClient({ config }: { config: SiteConfig }) {
         <div className="container h-14 flex items-center">
           <Link href="/" className="flex items-center gap-2 font-bold font-headline text-lg">
             <Smartphone className="h-6 w-6 text-primary" />
-            <span>GalaxyUnlock</span>
+            <span>{config.general.siteTitle}</span>
           </Link>
            <nav className="ml-auto hidden md:flex items-center gap-6 text-sm font-medium">
             <Link className="transition-colors hover:text-primary" href="/">Home</Link>
