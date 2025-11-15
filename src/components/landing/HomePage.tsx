@@ -23,7 +23,7 @@ function Footer() {
     // In a real app, you might fetch this from a CMS or a remote config
     React.useEffect(() => {
         const staticFooterHtml = `
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+          <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8 mb-8">
             <div class="lg:col-span-1">
                 <h4 class="text-2xl font-serif font-bold text-white mb-4">
                   GalaxyUnlock
@@ -31,30 +31,23 @@ function Footer() {
                 <p class="max-w-md text-sm text-gray-400">Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.</p>
               </div>
               <div>
-                <h4 class="font-semibold text-white mb-4">Socials</h4>
-                <ul class="space-y-2 text-sm">
-                  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Facebook</a></li>
-                  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Instagram</a></li>
-                  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Twitter</a></li>
+                <h4 class="font-semibold text-white mb-4">Contact</h4>
+                <ul class="space-y-2 text-sm text-gray-400">
+                    <li><a href="mailto:4ucare@outlook.com" class="hover:text-white transition-colors">4ucare@outlook.com</a></li>
+                    <li><span>WhatsApp: +91 89999 03240</span></li>
+                    <li><span>Address: 4u mobile kanjikode palakkad</span></li>
+                    <li><span>Follow Us: @aravindachu2355</span></li>
+                    <li><span>Hours: Mon-Sat: 9am - 7pm</span></li>
                 </ul>
               </div>
-              <div>
-                <h4 class="font-semibold text-white mb-4">Contact</h4>
-                <ul class="space-y-2 text-sm">
-                    <li>
-                      <a
-                        href="mailto:4ucare@outlook.com"
-                        className="text-gray-400 hover:text-white transition-colors"
-                      >
-                        4ucare@outlook.com
-                      </a>
-                    </li>
-                    <li>
-                      <span class="text-gray-400">+91 89999 03240</span>
-                    </li>
-                    <li>
-                      <span class="text-gray-400">4u mobile kanjikode palakkad</span>
-                    </li>
+               <div>
+                <h4 class="font-semibold text-white mb-4">Why Choose Us?</h4>
+                  <ul class="space-y-2 text-sm text-gray-400">
+                    <li>Certified technicians</li>
+                    <li>Genuine parts with warranty</li>
+                    <li>Quick turnaround time</li>
+                    <li>Competitive pricing</li>
+                    <li>100% satisfaction guarantee</li>
                   </ul>
               </div>
               <div>
@@ -192,34 +185,6 @@ function HomePageContent() {
                     <p className="text-gray-300">With years of experience and a passion for technology, we've built a reputation for quality service and exceptional results. Our customer-centric approach ensures that your needs are always our top priority.</p>
                 </div>
             </div>
-        </section>
-
-        <section id="contact" className="w-full py-16 md:py-20 lg:py-24 bg-muted">
-          <div className="container px-4 md:px-6">
-            <div className="grid md:grid-cols-2 gap-12">
-              <div>
-                <h2 className="text-3xl font-bold font-headline mb-4">Get In Touch</h2>
-                <div className="space-y-4 text-muted-foreground">
-                  <p><strong>Contact Details</strong></p>
-                  <p>WhatsApp: +91 89999 03240</p>
-                  <p>Email: 4ucare@outlook.com</p>
-                  <p>Address: 4u mobile kanjikode palakkad</p>
-                  <p>Follow Us: @aravindachu2355</p>
-                  <p>Business Hours: Mon-Sat: 9:00 AM - 7:00 PM</p>
-                </div>
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold font-headline mb-4">Why Choose Us?</h3>
-                <ul className="list-disc list-inside space-y-2 text-muted-foreground">
-                  <li>Certified technicians with 5+ years experience</li>
-                  <li>Genuine parts with warranty</li>
-                  <li>Quick turnaround time</li>
-                  <li>Competitive pricing</li>
-                  <li>100% satisfaction guarantee</li>
-                </ul>
-              </div>
-            </div>
-          </div>
         </section>
       </main>
       
