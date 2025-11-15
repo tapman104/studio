@@ -1,4 +1,3 @@
-
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db, functions, auth } from './config';
@@ -346,22 +345,10 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
-            // This is a deep merge to ensure new properties from default config are added
-            const dbConfig = docSnap.data();
             return {
                 ...defaultConfig,
-                ...dbConfig,
-                general: { ...defaultConfig.general, ...dbConfig.general },
-                homepage: { ...defaultConfig.homepage, ...dbConfig.homepage, 
-                    hero: { ...defaultConfig.homepage.hero, ...dbConfig.homepage.hero },
-                    features: { ...defaultConfig.homepage.features, ...dbConfig.homepage.features },
-                    services: { ...defaultConfig.homepage.services, ...dbConfig.homepage.services },
-                    requestRepair: { ...defaultConfig.homepage.requestRepair, ...dbConfig.homepage.requestRepair },
-                },
-                contact: { ...defaultConfig.contact, ...dbConfig.contact },
-                footer: { ...defaultConfig.footer, ...dbConfig.footer },
-                legal: { ...defaultConfig.legal, ...dbConfig.legal },
-            };
+                ...docSnap.data()
+            } as SiteConfig;
         }
         // If it doesn't exist, create it in Firestore with default values
         await setDoc(configDocRef, defaultConfig);

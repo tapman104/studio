@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from "react";
@@ -31,26 +30,24 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
     });
   };
 
-  const handleSave = (section: string) => {
+  const handleSave = async (section: string) => {
     if (!config) return;
     setIsLoading(true);
-    saveSiteConfig(config)
-      .then(() => {
-        toast({
-          title: "Settings Saved",
-          description: `Your ${section} settings have been updated.`,
-        });
-      })
-      .catch(error => {
-        toast({
-          variant: "destructive",
-          title: "Error Saving Settings",
-          description: error.message || "Could not save settings. Check your permissions or the console for more details.",
-        });
-      })
-      .finally(() => {
-        setIsLoading(false);
+    try {
+      await saveSiteConfig(config);
+      toast({
+        title: "Settings Saved",
+        description: `Your ${section} settings have been updated.`,
       });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error Saving Settings",
+        description: error.message || "Could not save settings. Check your permissions or the console for more details.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (!config) {
