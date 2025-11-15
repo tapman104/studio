@@ -2,8 +2,6 @@
 import { db as adminDb } from './server-config';
 import type { Service, Order, User, Activity, LedgerEntry } from '@/types';
 import { siteConfig as defaultConfig, SiteConfig } from '@/lib/site-config';
-import { deepmerge } from 'deepmerge-ts';
-
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
@@ -121,7 +119,5 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
     const fetchedConfig = configDoc.data() || {};
     
     // Deep merge fetched config with defaults to ensure all keys are present and prevent errors.
-    const mergedConfig = deepmerge(defaultConfig, fetchedConfig);
-      
-    return mergedConfig as SiteConfig;
+    return { ...defaultConfig, ...fetchedConfig };
   };
