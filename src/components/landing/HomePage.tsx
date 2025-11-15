@@ -4,7 +4,7 @@
 import { AuthProvider } from '@/hooks/use-auth';
 import { SiteConfig } from '@/lib/site-config';
 import Link from 'next/link';
-import { Smartphone, LogIn, LayoutDashboard, User } from 'lucide-react';
+import { Smartphone, LogIn, LayoutDashboard, User, Shield } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import {
@@ -60,6 +60,11 @@ function HomePageContent({ config }: { config: SiteConfig }) {
                       <DropdownMenuItem asChild className="cursor-pointer">
                           <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
                       </DropdownMenuItem>
+                       {user?.role === 'admin' && (
+                          <DropdownMenuItem asChild className="cursor-pointer">
+                              <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
+                          </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (

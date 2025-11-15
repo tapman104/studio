@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/accordion";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { Smartphone, LogIn, LayoutDashboard, User } from 'lucide-react';
+import { Smartphone, LogIn, LayoutDashboard, User, Shield } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import {
@@ -65,6 +65,11 @@ export default function LegalPageClient({ config }: { config: SiteConfig }) {
                       <DropdownMenuItem asChild className="cursor-pointer">
                           <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
                       </DropdownMenuItem>
+                       {user?.role === 'admin' && (
+                          <DropdownMenuItem asChild className="cursor-pointer">
+                              <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
+                          </DropdownMenuItem>
+                      )}
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (
