@@ -13,7 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { saveSiteConfig } from "@/lib/firebase/firestore.client";
 import { SiteConfig } from "@/lib/site-config";
 import { Loader2, ShieldAlert } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "./alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function SettingsClient({ initialConfig }: { initialConfig: SiteConfig }) {
   const { toast } = useToast();
@@ -297,7 +297,5 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       </div>
   );
 }
-
-    
 
     
