@@ -1,8 +1,6 @@
+
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { onSnapshot, doc } from 'firebase/firestore';
-import { db } from '@/lib/firebase/config';
 import { AuthProvider } from '@/hooks/use-auth';
 import { SiteConfig } from '@/lib/site-config';
 import Link from 'next/link';
@@ -18,30 +16,15 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import React from 'react';
 
 
-function Footer() {
-  const [footerHtml, setFooterHtml] = useState('');
-
-  useEffect(() => {
-    const footerDocRef = doc(db, 'siteConfig', 'footer');
-    const unsubscribe = onSnapshot(footerDocRef, (doc) => {
-      if (doc.exists()) {
-        setFooterHtml(doc.data().html || '');
-      } else {
-        // Fallback content if the document doesn't exist
-        setFooterHtml('<p>Footer content not found.</p>');
-      }
-    });
-
-    return () => unsubscribe();
-  }, []);
-
+function Footer({ html }: { html: string }) {
   return (
     <footer
       id="footer-section"
       className="footer"
-      dangerouslySetInnerHTML={{ __html: footerHtml }}
+      dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 }
@@ -106,36 +89,36 @@ function HomePageContent({ config }: { config: SiteConfig }) {
       </header>
 
       <main>
-        <section id="hero" className="section">
-          <div
+        <div className="section">
+           <div
             className="container"
             dangerouslySetInnerHTML={{ __html: config.homepage.heroHtml }}
           />
-        </section>
+        </div>
         
-        <section id="features" className="section bg-muted">
+        <div className="section bg-muted">
           <div
             className="container"
             dangerouslySetInnerHTML={{ __html: config.homepage.featuresHtml }}
             />
-        </section>
+        </div>
 
-        <section id="about" className="section">
+        <div className="section">
           <div
             className="container"
             dangerouslySetInnerHTML={{ __html: config.homepage.aboutHtml }}
           />
-        </section>
+        </div>
 
-        <section id="contact" className="section bg-muted">
+        <div className="section bg-muted">
           <div
             className="container"
             dangerouslySetInnerHTML={{ __html: config.homepage.contactHtml }}
           />
-        </section>
+        </div>
       </main>
       
-      <Footer />
+      <Footer html={config.footer.html} />
     </div>
   );
 }

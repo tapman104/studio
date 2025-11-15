@@ -1,0 +1,78 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Role check functions using document data, not custom claims.
+    // This allows you to set roles directly in the /users/{uid} document.
+    function getUserRole(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && getUserRole(request.auth.uid) == 'admin';
+    }
+
+    function isStaff() {
+      // An admin is also considered staff
+      return isSignedIn() && getUserRole(request.auth.uid) in ['staff', 'admin'];
+    }
+
+    match /users/{userId} {
+      // READ: Admins and Staff can get any user. Regular users can only get their own document.
+      allow get: if isStaff() || isOwner(userId);
+      // LIST: Admins and Staff can list all users.
+      allow list: if isStaff();
+      // WRITE: Admins can create/update/delete any user. Regular users can only create/update their own.
+      allow create, update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Public read for services, admin write
+    match /services/{serviceId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      // READ: Admins or Staff can get any order. Customers can get their own.
+      allow get: if isStaff() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      // LIST: Admins or Staff can list all orders. Customers can query for their own.
+      allow list: if isStaff() || (isSignedIn() && request.query.where.customerId == request.auth.uid);
+      // CREATE: A signed-in user can create an order for themselves.
+      allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
+      // UPDATE: Admins or Staff can update any order. Customers can update their own.
+      allow update: if isStaff() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      // DELETE: Only Admins can delete orders.
+      allow delete: if isAdmin();
+    }
+    
+    // Activity log is read-only for admins and staff. No one can write directly.
+    match /activity/{activityId} {
+        allow get, list: if isStaff();
+        // Writes are only allowed from a trusted backend (e.g. Cloud Function).
+        allow write: if false;
+    }
+
+    // Ledger is read-only for admins and staff. Writable only by admins.
+    match /ledger/{ledgerEntryId} {
+        allow get, list: if isStaff();
+        allow create, update, delete: if isAdmin();
+    }
+
+    // Site configuration is publicly readable but only writable by admins.
+    match /config/{docId} {
+      allow get: if true;
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

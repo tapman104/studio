@@ -1,0 +1,115 @@
+
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user's unique ID." },
+        "email": { "type": "string", "format": "email", "description": "The user's email address." },
+        "name": { "type": "string", "description": "The user's full name." },
+        "photoURL": { "type": "string", "format": "uri", "description": "URL for the user's profile picture." },
+        "phoneNumber": { "type": "string", "description": "The user's phone number." },
+        "role": { "type": "string", "enum": ["customer", "staff", "admin"], "description": "The user's role." },
+        "disabled": { "type": "boolean", "description": "Whether the user's account is disabled." },
+        "billingAddress": {
+            "type": "object",
+            "description": "The user's billing address.",
+            "properties": {
+                "street": { "type": "string", "description": "Street address." },
+                "city": { "type": "string", "description": "City." },
+                "state": { "type": "string", "description": "State or province." },
+                "postalCode": { "type": "string", "description": "Postal or ZIP code." },
+                "country": { "type": "string", "description": "Country." }
+            }
+        }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "A repair service offered.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the service." },
+        "description": { "type": "string", "description": "A description of the service." },
+        "price": { "type": "number", "description": "The price of the service." }
+      },
+      "required": ["name", "price"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A repair order placed by a customer.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "description": "The ID of the customer who placed the order." },
+        "serviceId": { "type": "string", "description": "The ID of the service being ordered." },
+        "status": { "type": "string", "enum": ["Pending", "In Progress", "Completed", "Cancelled"], "description": "The current status of the order." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp when the order was created." }
+      },
+      "required": ["customerId", "serviceId", "status", "createdAt"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "An activity log entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The ID of the user who performed the action." },
+        "action": { "type": "string", "description": "A summary of the action taken." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "The timestamp when the activity occurred." },
+        "description": { "type": "string", "description": "Detailed description of the activity." },
+        "status": { "type": "string", "enum": ["success", "failed"], "description": "The status of the action (e.g., success, failed)." },
+        "ipAddress": { "type": "string", "description": "The IP address of the user who performed the action." }
+      },
+      "required": ["userId", "action", "timestamp", "status"]
+    },
+    "LedgerEntry": {
+        "title": "Ledger Entry",
+        "description": "A single entry in the financial ledger.",
+        "type": "object",
+        "properties": {
+            "type": { "type": "string", "enum": ["income", "expense"], "description": "The type of the entry." },
+            "amount": { "type": "number", "description": "The amount of the entry." },
+            "description": { "type": "string", "description": "A description of the entry." },
+            "date": { "type": "string", "format": "date-time", "description": "The date of the entry." }
+        },
+        "required": ["type", "amount", "date"]
+    },
+    "SiteConfig": {
+        "title": "Site Configuration",
+        "description": "Stores the dynamic configuration for the website content, editable from the admin panel.",
+        "type": "object",
+        "properties": {}
+    }
+  },
+  "auth": {
+    "providers": ["password", "google.com"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profile information."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Stores available repair services."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Stores customer repair orders."
+    },
+    "/activity/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Stores application activity logs."
+    },
+    "/ledger/{ledgerEntryId}": {
+        "schema": { "$ref": "#/entities/LedgerEntry" },
+        "description": "Stores financial ledger entries."
+    },
+    "/config/{configId}": {
+        "schema": { "$ref": "#/entities/SiteConfig" },
+        "description": "Stores site configuration. Expects a single document with ID 'site'."
+    }
+  }
+}

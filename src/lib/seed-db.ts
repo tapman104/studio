@@ -1,3 +1,4 @@
+
 'use server';
 
 import { db } from './firebase/server-config';
@@ -9,41 +10,19 @@ export async function seedDatabase() {
   }
 
   const configDocRef = db.collection('config').doc('site');
-  const footerDocRef = db.collection('siteConfig').doc('footer');
   
   try {
     const configDoc = await configDocRef.get();
-    const footerDoc = await footerDocRef.get();
     
-    let configSeeded = false;
-    let footerSeeded = false;
-
     if (configDoc.exists) {
       console.log('Site config document already exists. No seeding needed.');
+      return { success: true, message: 'Configuration document already exists.' };
     } else {
       console.log('Site config document does not exist. Seeding...');
-      // Exclude footer from the main site config
-      const { footer, ...mainConfig } = siteConfig;
-      await configDocRef.set(mainConfig);
+      await configDocRef.set(siteConfig);
       console.log('Successfully seeded site config document.');
-      configSeeded = true;
+      return { success: true, message: 'Successfully seeded the database configuration.' };
     }
-
-    if (footerDoc.exists) {
-      console.log('Footer config document already exists. No seeding needed.');
-    } else {
-      console.log('Footer config document does not exist. Seeding...');
-      await footerDocRef.set({ html: siteConfig.footer.html });
-      console.log('Successfully seeded footer config document.');
-      footerSeeded = true;
-    }
-
-    if (!configSeeded && !footerSeeded) {
-      return { success: true, message: 'All configuration documents already exist.' };
-    }
-
-    return { success: true, message: 'Successfully seeded the database configuration.' };
-
   } catch (error: any) {
     console.error('Error seeding database:', error);
     return { success: false, message: `Error seeding database: ${error.message}` };

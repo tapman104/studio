@@ -1,8 +1,7 @@
+
 'use client';
 
-import { useState, useEffect } from "react";
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase/config';
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,50 +13,12 @@ import { saveSiteConfig } from "@/lib/firebase/firestore.client";
 import { SiteConfig } from "@/lib/site-config";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { errorEmitter } from "@/lib/firebase/error-emitter";
-import { FirestorePermissionError } from "@/lib/firebase/errors";
-
-// Specific save function for the new footer structure
-const saveFooterConfig = async (html: string) => {
-    const footerDocRef = doc(db, 'siteConfig', 'footer');
-    try {
-        // Using setDoc with merge:true to be safe, though it's a single field.
-        await setDoc(footerDocRef, { html }, { merge: true });
-    } catch (serverError) {
-        const permissionError = new FirestorePermissionError({
-            path: footerDocRef.path,
-            operation: 'update',
-            requestResourceData: { html },
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        throw serverError;
-    }
-};
 
 export default function SettingsClient({ initialConfig }: { initialConfig: SiteConfig }) {
   const { toast } = useToast();
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
-  const [footerHtml, setFooterHtml] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isFooterLoading, setIsFooterLoading] = useState(false);
   
-  // Real-time listener for the new footer document
-  useEffect(() => {
-    const footerDocRef = doc(db, 'siteConfig', 'footer');
-    const unsubscribe = onSnapshot(footerDocRef, (doc) => {
-        if (doc.exists()) {
-            setFooterHtml(doc.data().html || '');
-        }
-    }, (error) => {
-        const permissionError = new FirestorePermissionError({
-            path: footerDocRef.path,
-            operation: 'get',
-        });
-        errorEmitter.emit('permission-error', permissionError);
-    });
-    return () => unsubscribe();
-  }, []);
-
   const handleInputChange = (path: string, value: any) => {
     setConfig(prevConfig => {
       const newConfig = JSON.parse(JSON.stringify(prevConfig)); // Deep copy
@@ -88,25 +49,6 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       });
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleFooterSave = async () => {
-    setIsFooterLoading(true);
-    try {
-        await saveFooterConfig(footerHtml);
-        toast({
-            title: "Footer Saved",
-            description: "Your footer content has been updated successfully.",
-        });
-    } catch (error: any) {
-        toast({
-            variant: "destructive",
-            title: "Error Saving Footer",
-            description: error.message || "Could not save footer. Check permissions or console for details.",
-        });
-    } finally {
-        setIsFooterLoading(false);
     }
   };
 
@@ -204,13 +146,13 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                 <CardContent className="space-y-6">
                     <div className="space-y-2">
                         <Label htmlFor="footer-html">Footer HTML</Label>
-                        <Textarea id="footer-html" value={footerHtml} onChange={(e) => setFooterHtml(e.target.value)} rows={20} />
+                        <Textarea id="footer-html" value={config.footer.html} onChange={(e) => handleInputChange('footer.html', e.target.value)} rows={20} />
                     </div>
                 </CardContent>
             </Card>
             <div className="flex items-center gap-4 mt-6">
-                <Button onClick={handleFooterSave} disabled={isFooterLoading}>
-                    {isFooterLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                <Button onClick={() => handleSave('Footer')} disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Save Footer Content
                 </Button>
             </div>
