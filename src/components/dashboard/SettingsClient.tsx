@@ -86,11 +86,11 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="hero-html">Hero Section HTML</Label>
-                            <Textarea id="hero-html" value={config.homepage.heroHtml} onChange={(e) => handleInputChange('homepage.heroHtml', e.target.value)} rows={8} />
+                            <Textarea id="hero-html" value={config.heroHtml} onChange={(e) => handleInputChange('heroHtml', e.target.value)} rows={8} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="features-html">Features Section HTML</Label>
-                            <Textarea id="features-html" value={config.homepage.featuresHtml} onChange={(e) => handleInputChange('homepage.featuresHtml', e.target.value)} rows={12}/>
+                            <Textarea id="features-html" value={config.featuresHtml} onChange={(e) => handleInputChange('featuresHtml', e.target.value)} rows={12}/>
                         </div>
                     </CardContent>
                 </Card>
@@ -105,7 +105,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
                             <Label htmlFor="footer-html">Footer HTML</Label>
-                            <Textarea id="footer-html" value={config.footer.footerHtml} onChange={(e) => handleInputChange('footer.footerHtml', e.target.value)} rows={10} />
+                            <Textarea id="footer-html" value={config.footerHtml} onChange={(e) => handleInputChange('footerHtml', e.target.value)} rows={10} />
                         </div>
                     </CardContent>
                 </Card>
@@ -124,7 +124,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
           <Card>
             <CardHeader>
               <CardTitle>Legal Pages</CardTitle>
-              <CardDescription>Edit the content for your privacy policy and terms of service.</CardDescription>
+              <CardDescription>Edit the content for your privacy policy, terms, and refund policy.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                <div className="space-y-2">
@@ -153,4 +153,3 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       </div>
   );
 }
-    

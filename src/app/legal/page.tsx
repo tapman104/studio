@@ -54,7 +54,7 @@ function LegalPageContent({ config }: { config: SiteConfig }) {
       <footer 
         id="footer-section" 
         className="footer"
-        dangerouslySetInnerHTML={{ __html: config.footer.footerHtml }}
+        dangerouslySetInnerHTML={{ __html: config.footerHtml }}
       />
     </div>
   );
