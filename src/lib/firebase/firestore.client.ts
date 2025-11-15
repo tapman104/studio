@@ -1,3 +1,4 @@
+
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db, functions, auth } from './config';
@@ -345,9 +346,13 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
     try {
         const docSnap = await getDoc(configDocRef);
         if (docSnap.exists()) {
+            // Merge fetched config with defaults to ensure all keys are present
+            const fetchedConfig = docSnap.data();
             return {
                 ...defaultConfig,
-                ...docSnap.data()
+                ...fetchedConfig,
+                homepage: { ...defaultConfig.homepage, ...fetchedConfig.homepage },
+                legal: { ...defaultConfig.legal, ...fetchedConfig.legal },
             } as SiteConfig;
         }
         // If it doesn't exist, create it in Firestore with default values
@@ -365,6 +370,7 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
         return defaultConfig;
     }
 };
+
 
 export const saveSiteConfig = (config: SiteConfig): Promise<void> => {
     const configDocRef = doc(db, 'config', 'site');

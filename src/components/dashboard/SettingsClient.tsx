@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from "react";
@@ -64,7 +65,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
             <ShieldAlert className="h-4 w-4" />
             <AlertTitle>Admin-Only Area</AlertTitle>
             <AlertDescription>
-                Only admins may edit this content. Changes saved here will affect the live website.
+                Changes saved here will affect the live website content. Only administrators can perform this action.
             </AlertDescription>
         </Alert>
       <Tabs defaultValue="homepage" className="w-full">
@@ -77,8 +78,8 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
             <div className="space-y-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Homepage Content (HTML)</CardTitle>
-                        <CardDescription>Edit the raw HTML for the main sections of your homepage.</CardDescription>
+                        <CardTitle>Homepage Content</CardTitle>
+                        <CardDescription>Edit the raw HTML for the main sections of your homepage (Hero, Features, About, Contact).</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
@@ -102,7 +103,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Footer Content (HTML)</CardTitle>
+                        <CardTitle>Footer Content</CardTitle>
                         <CardDescription>
                             Edit the raw HTML for the site footer. This appears on all public pages.
                         </CardDescription>
@@ -118,7 +119,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                 <div className="flex items-center gap-4">
                     <Button onClick={() => handleSave('Homepage & Footer')} disabled={isLoading}>
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Homepage &amp; Footer Settings
+                        Save Homepage &amp; Footer
                     </Button>
                     <p className="text-sm text-muted-foreground">Press 'Save' to update the site instantly.</p>
                 </div>
@@ -128,20 +129,20 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
         <TabsContent value="legal">
           <Card>
             <CardHeader>
-              <CardTitle>Legal Pages Content (HTML)</CardTitle>
-              <CardDescription>Edit the content for your privacy policy, terms, and legal notice. This content appears on the /legal page.</CardDescription>
+              <CardTitle>Legal Pages Content</CardTitle>
+              <CardDescription>Edit the HTML content for your privacy policy, terms, and legal notice. This content appears on the /legal page.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                <div className="space-y-2">
-                  <Label htmlFor="privacy-policy">Privacy Policy</Label>
+                  <Label htmlFor="privacy-policy">Privacy Policy HTML</Label>
                   <Textarea id="privacy-policy" value={config.legal.privacyPolicy} onChange={(e) => handleInputChange('legal.privacyPolicy', e.target.value)} rows={10} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="terms-and-conditions">Terms &amp; Conditions</Label>
+                  <Label htmlFor="terms-and-conditions">Terms &amp; Conditions HTML</Label>
                   <Textarea id="terms-and-conditions" value={config.legal.termsAndConditions} onChange={(e) => handleInputChange('legal.termsAndConditions', e.target.value)} rows={10} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="refund-policy">Legal Notice (formerly Refund Policy)</Label>
+                  <Label htmlFor="refund-policy">Legal Notice HTML</Label>
                   <Textarea id="refund-policy" value={config.legal.refundPolicy} onChange={(e) => handleInputChange('legal.refundPolicy', e.target.value)} rows={10} />
                 </div>
                  <div className="flex items-center gap-4">
