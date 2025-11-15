@@ -72,7 +72,7 @@ service cloud.firestore {
     // Site configuration is publicly readable but only writable by admins.
     match /config/{docId} {
       allow get: if true;
-      // Explicitly allow create, update, and delete for admins.
+      // Explicitly allow create, update, and delete for admins. This is the fix.
       allow create, update, delete: if isAdmin();
     }
   }

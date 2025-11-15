@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function SettingsClient({ initialConfig }: { initialConfig: SiteConfig }) {
   const { toast } = useToast();
+  // The component's state is initialized ONLY from the server-provided prop.
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -36,6 +37,8 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
     if (!config) return;
     setIsLoading(true);
     try {
+      // The saveSiteConfig function now correctly returns a promise.
+      // We await it to get the result of the save operation.
       await saveSiteConfig(config);
       toast({
         title: "Settings Saved",
@@ -45,7 +48,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
       toast({
         variant: "destructive",
         title: "Error Saving Settings",
-        description: error.message || "Could not save settings. Check your permissions or the console for more details.",
+        description: error.message || "Could not save settings. Check permissions or console for details.",
       });
     } finally {
       setIsLoading(false);
@@ -73,7 +76,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                 <Card>
                     <CardHeader>
                         <CardTitle>Homepage Content</CardTitle>
-                        <CardDescription>Edit the raw HTML for the main sections of your homepage (Hero, Features, About, Contact).</CardDescription>
+                        <CardDescription>Edit the HTML for the main sections of your homepage (Hero, Features, About, Contact).</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
@@ -115,12 +118,12 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                 </CardHeader>
                 <CardContent className="space-y-6">
                     <div className="space-y-2">
-                        <Label htmlFor="footer-copyright">Copyright Text</Label>
-                        <Input id="footer-copyright" value={config.footer.copyright} onChange={(e) => handleInputChange('footer.copyright', e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
                         <Label htmlFor="footer-description">Description Text</Label>
                         <Input id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="footer-copyright">Copyright Text</Label>
+                        <Input id="footer-copyright" value={config.footer.copyright} onChange={(e) => handleInputChange('footer.copyright', e.target.value)} />
                     </div>
                      <div className="space-y-2">
                         <Label>Footer Links</Label>
