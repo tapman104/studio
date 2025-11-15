@@ -57,10 +57,24 @@ export default function SettingsClient({ initialFooterConfig }: { initialFooterC
             <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="general" disabled>General</TabsTrigger>
                 <TabsTrigger value="contact" disabled>Contact &amp; Social</TabsTrigger>
-                <TabsTrigger value="legal" disabled>Legal Pages</TabsTrigger>
+                <TabsTrigger value="legal">Legal Pages</TabsTrigger>
                 <TabsTrigger value="footer">Footer</TabsTrigger>
             </TabsList>
             
+            <TabsContent value="legal">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Legal Content</CardTitle>
+                        <CardDescription>
+                        Manage the content of your legal pages (Terms, Privacy, etc.).
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">This section is under construction.</p>
+                    </CardContent>
+                </Card>
+            </TabsContent>
+
             <TabsContent value="footer">
                 <Card>
                     <CardHeader>
