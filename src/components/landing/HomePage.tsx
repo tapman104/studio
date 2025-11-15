@@ -18,60 +18,68 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeSwitcher } from '../ThemeSwitcher';
 
 function Footer() {
-  return (
-    <footer id="footer-section" className="footer">
-       <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-          <div className="lg:col-span-1">
-              <h4 className="text-2xl font-serif font-bold text-white mb-4">
-                GalaxyUnlock
-              </h4>
-              <p className="max-w-md text-sm text-gray-400">Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.</p>
-            </div>
-            <div>
-              <h4 className="font-semibold text-white mb-4">Socials</h4>
-              <ul className="space-y-2 text-sm">
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Facebook</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Instagram</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Twitter</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-white mb-4">Contact</h4>
-              <ul className="space-y-2 text-sm">
-                  <li>
-                    <a
-                      href="mailto:4ucare@outlook.com"
-                      className="text-gray-400 hover:text-white transition-colors"
-                    >
-                      4ucare@outlook.com
-                    </a>
-                  </li>
-                  <li>
-                    <span className="text-gray-400">+91 89999 03240</span>
-                  </li>
-                  <li>
-                    <span className="text-gray-400">4u mobile kanjikode palakkad</span>
-                  </li>
+    const [footerHtml, setFooterHtml] = React.useState('');
+
+    // In a real app, you might fetch this from a CMS or a remote config
+    React.useEffect(() => {
+        const staticFooterHtml = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+            <div class="lg:col-span-1">
+                <h4 class="text-2xl font-serif font-bold text-white mb-4">
+                  GalaxyUnlock
+                </h4>
+                <p class="max-w-md text-sm text-gray-400">Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.</p>
+              </div>
+              <div>
+                <h4 class="font-semibold text-white mb-4">Socials</h4>
+                <ul class="space-y-2 text-sm">
+                  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Facebook</a></li>
+                  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Instagram</a></li>
+                  <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Twitter</a></li>
                 </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold text-white mb-4">Legal</h4>
-                <ul className="space-y-2 text-sm">
-                  <li><a href="/legal#terms" className="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
-                  <li><a href="/legal#privacy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
-                  <li><a href="/legal#legal" className="text-gray-400 hover:text-white transition-colors">Legal Notice</a></li>
-                </ul>
-            </div>
-        </div>
-        <div className="border-t border-gray-700 pt-6 text-center text-sm text-gray-500">
-            <p>
-              &copy; 2024 GalaxyUnlock. All Rights Reserved.
-            </p>
+              </div>
+              <div>
+                <h4 class="font-semibold text-white mb-4">Contact</h4>
+                <ul class="space-y-2 text-sm">
+                    <li>
+                      <a
+                        href="mailto:4ucare@outlook.com"
+                        className="text-gray-400 hover:text-white transition-colors"
+                      >
+                        4ucare@outlook.com
+                      </a>
+                    </li>
+                    <li>
+                      <span class="text-gray-400">+91 89999 03240</span>
+                    </li>
+                    <li>
+                      <span class="text-gray-400">4u mobile kanjikode palakkad</span>
+                    </li>
+                  </ul>
+              </div>
+              <div>
+                <h4 class="font-semibold text-white mb-4">Legal</h4>
+                  <ul class="space-y-2 text-sm">
+                    <li><a href="/legal#terms" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+                    <li><a href="/legal#privacy" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+                    <li><a href="/legal#legal" class="text-gray-400 hover:text-white transition-colors">Legal Notice</a></li>
+                  </ul>
+              </div>
           </div>
-      </div>
-    </footer>
-  );
+          <div class="border-t border-gray-700 pt-6 text-center text-sm text-gray-500">
+              <p>
+                &copy; 2024 GalaxyUnlock. All Rights Reserved.
+              </p>
+            </div>
+        `;
+        setFooterHtml(staticFooterHtml);
+    }, []);
+
+    return (
+        <footer id="footer-section" className="footer">
+            <div className="container mx-auto px-6" dangerouslySetInnerHTML={{ __html: footerHtml }} />
+        </footer>
+    );
 }
 
 function HomePageContent() {
@@ -174,20 +182,16 @@ function HomePageContent() {
           </div>
         </section>
 
-        <section id="about" className="w-full py-16 md:py-20 lg:py-24 bg-background">
-          <div className="container px-4 md:px-6">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div>
-                <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">About GalaxyUnlock</h2>
-                <p className="text-muted-foreground mb-4">GalaxyUnlock is a trusted provider of software and hardware solutions, dedicated to delivering top-notch services to businesses and individuals in 4u mobile kanjikode palakkad and beyond.</p>
-                <p className="text-muted-foreground mb-4">Our team of certified experts ensures seamless technical support, innovative software development, and reliable hardware maintenance. We are committed to 100% customer satisfaction and strive to exceed expectations with every project, big or small.</p>
-                <p className="text-muted-foreground">With years of experience and a passion for technology, we've built a reputation for quality service and exceptional results. Our customer-centric approach ensures that your needs are always our top priority.</p>
-              </div>
-               <div className="text-center">
-                <img src="https://picsum.photos/seed/tech-team/500/500" alt="GalaxyUnlock Team" className="rounded-lg shadow-xl mx-auto" data-ai-hint="team computers" />
-              </div>
+        <section id="about" className="relative w-full py-16 md:py-20 lg:py-24 bg-background bg-cover bg-center" style={{backgroundImage: "url('https://picsum.photos/seed/tech-team/1200/800')"}}>
+          <div className="absolute inset-0 bg-black/70"></div>
+            <div className="container relative px-4 md:px-6 text-center text-white">
+                <div className="max-w-3xl mx-auto">
+                    <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">About GalaxyUnlock</h2>
+                    <p className="text-gray-300 mb-4">GalaxyUnlock is a trusted provider of software and hardware solutions, dedicated to delivering top-notch services to businesses and individuals in 4u mobile kanjikode palakkad and beyond.</p>
+                    <p className="text-gray-300 mb-4">Our team of certified experts ensures seamless technical support, innovative software development, and reliable hardware maintenance. We are committed to 100% customer satisfaction and strive to exceed expectations with every project, big or small.</p>
+                    <p className="text-gray-300">With years of experience and a passion for technology, we've built a reputation for quality service and exceptional results. Our customer-centric approach ensures that your needs are always our top priority.</p>
+                </div>
             </div>
-          </div>
         </section>
 
         <section id="contact" className="w-full py-16 md:py-20 lg:py-24 bg-muted">
