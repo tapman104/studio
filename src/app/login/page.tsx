@@ -6,15 +6,19 @@ import Link from 'next/link';
 
 function LoginPageContent() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md">
-        <div className="flex justify-center items-center mb-8">
-            <Link href="/" className="flex items-center gap-2">
-                <Smartphone className="h-10 w-10 text-primary" />
-                <h1 className="ml-2 text-4xl font-headline font-bold text-primary">GalaxyUnlock</h1>
-            </Link>
+    <div className="min-h-screen w-full flex flex-col bg-background">
+       <header className="py-4 border-b">
+            <div className="container mx-auto flex justify-center items-center">
+                <Link href="/" className="flex items-center gap-2 font-semibold font-headline text-2xl">
+                    <Smartphone className="h-8 w-8 text-primary" />
+                    <span className="">GalaxyUnlock</span>
+                </Link>
+            </div>
+        </header>
+      <div className="flex flex-1 items-center justify-center p-4">
+        <div className="w-full max-w-md">
+          <LoginForm />
         </div>
-        <LoginForm />
       </div>
     </div>
   );

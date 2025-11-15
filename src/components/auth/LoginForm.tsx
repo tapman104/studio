@@ -114,8 +114,8 @@ export default function LoginForm() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="font-headline">Welcome Back</CardTitle>
+      <CardHeader className="text-center">
+        <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
         <CardDescription>Enter your credentials to access your account.</CardDescription>
       </CardHeader>
       <CardContent>
