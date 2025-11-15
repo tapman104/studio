@@ -81,6 +81,18 @@
         "description": "Stores the dynamic configuration for the website content, editable from the admin panel.",
         "type": "object",
         "properties": {}
+    },
+    "SiteFooterConfig": {
+        "title": "Site Footer Configuration",
+        "description": "Stores the dynamic HTML for the website footer.",
+        "type": "object",
+        "properties": {
+            "html": {
+                "type": "string",
+                "description": "The raw HTML content for the site footer."
+            }
+        },
+        "required": ["html"]
     }
   },
   "auth": {
@@ -110,6 +122,10 @@
     "/config/{configId}": {
         "schema": { "$ref": "#/entities/SiteConfig" },
         "description": "Stores site configuration. Expects a single document with ID 'site'."
+    },
+    "/siteConfig/{docId}": {
+        "schema": { "$ref": "#/entities/SiteFooterConfig" },
+        "description": "Stores site-wide component configurations. Expects a single document with ID 'footer'."
     }
   }
 }
