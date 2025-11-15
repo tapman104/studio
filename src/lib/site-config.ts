@@ -2,7 +2,7 @@
 
 export const siteConfig = {
     general: {
-      siteTitle: "4uCare - Professional Device Repair",
+      siteTitle: "GalaxyUnlock - Professional Device Services",
       faviconUrl: "/favicon.ico",
     },
     homepage: {
@@ -42,8 +42,8 @@ export const siteConfig = {
       }
     },
     contact: {
-      email: "contact@4ucare.com",
-      phone: "1-800-555-4CARE",
+      email: "support@galaxyunlock.in",
+      phone: "9074431321",
       address: "123 Repair Rd, Tech City, 12345",
     },
     footer: {
@@ -58,10 +58,6 @@ export const siteConfig = {
         `,
         contactColumn: `
 <h5 class="text-lg font-bold text-white mb-4 font-serif">Contact</h5>
-<ul class="space-y-2 text-sm">
-    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Support</a></li>
-    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Locations</a></li>
-</ul>
         `,
         socialsColumn: `
 <div class="flex space-x-4 mt-4">
@@ -82,16 +78,16 @@ export const siteConfig = {
         legalColumn: `
 <h5 class="text-lg font-bold text-white mb-4 font-serif">Legal</h5>
 <ul class="space-y-2 text-sm">
-    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
-    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
-    <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Refund Policy</a></li>
+    <li><a href="/legal" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+    <li><a href="/legal" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+    <li><a href="/legal" class="text-gray-400 hover:text-white transition-colors">Refund Policy</a></li>
 </ul>
         `
     },
     legal: {
-        privacyPolicy: "Your privacy is important to us. It is 4uCare's policy to respect your privacy regarding any information we may collect from you across our website...",
-        termsAndConditions: "By accessing the website at https://4ucare.com, you are agreeing to be bound by these terms of service, all applicable laws and regulations...",
-        refundPolicy: "Details about our refund policy will be updated here. Please check back later for more information."
+        privacyPolicy: "At GalaxyUnlock, we respect your privacy and are committed to protecting your personal information. We collect only the data necessary to provide our services — such as your name, email, contact details, and order information. Your data is never shared or sold to third parties, except when required by law or to complete a transaction securely. All user data is stored safely and used strictly for account management, communication, and service delivery. By using our website or services, you agree to the collection and use of information as described in this policy. For any privacy concerns, you can contact us at support@galaxyunlock.in or via WhatsApp at 9074431321.",
+        termsAndConditions: "By accessing or using GalaxyUnlock services, you agree to abide by these terms. All services provided (unlocking, flashing, activation, etc.) are digital and intended for legal and authorized device owners only. Any misuse of our services for illegal or unauthorized activities is strictly prohibited. Prices and features may change at any time without prior notice. We reserve the right to suspend or terminate accounts involved in fraud, misuse, or violation of our policies. All trademarks and logos are property of their respective owners. By continuing to use our platform, you accept these terms in full.",
+        refundPolicy: "Refunds are processed instantly once verified. In rare cases, your bank or payment provider may take 1–2 business days to reflect the refund in your account. To request a refund, contact us via WhatsApp at 9074431321 or email support@galaxyunlock.in with your order details."
     }
   };
   
@@ -100,6 +96,7 @@ export const siteConfig = {
     
 
     
+
 
 
 

@@ -18,7 +18,7 @@ const fontBody = PT_Sans({
 });
 
 export const metadata: Metadata = {
-  title: '4uCare - Professional Device Repair',
+  title: 'GalaxyUnlock - Professional Device Services',
   description: 'Your reliable mobile phone repair service.',
 };
 
