@@ -86,11 +86,19 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label htmlFor="hero-html">Hero Section HTML</Label>
-                            <Textarea id="hero-html" value={config.heroHtml} onChange={(e) => handleInputChange('heroHtml', e.target.value)} rows={8} />
+                            <Textarea id="hero-html" value={config.homepage.heroHtml} onChange={(e) => handleInputChange('homepage.heroHtml', e.target.value)} rows={8} />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="features-html">Features Section HTML</Label>
-                            <Textarea id="features-html" value={config.featuresHtml} onChange={(e) => handleInputChange('featuresHtml', e.target.value)} rows={12}/>
+                            <Label htmlFor="features-html">Features/Services Section HTML</Label>
+                            <Textarea id="features-html" value={config.homepage.featuresHtml} onChange={(e) => handleInputChange('homepage.featuresHtml', e.target.value)} rows={12}/>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="about-html">About Section HTML</Label>
+                            <Textarea id="about-html" value={config.homepage.aboutHtml} onChange={(e) => handleInputChange('homepage.aboutHtml', e.target.value)} rows={12}/>
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="contact-html">Contact Section HTML</Label>
+                            <Textarea id="contact-html" value={config.homepage.contactHtml} onChange={(e) => handleInputChange('homepage.contactHtml', e.target.value)} rows={12}/>
                         </div>
                     </CardContent>
                 </Card>
@@ -123,8 +131,8 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
         <TabsContent value="legal">
           <Card>
             <CardHeader>
-              <CardTitle>Legal Pages</CardTitle>
-              <CardDescription>Edit the content for your privacy policy, terms, and refund policy.</CardDescription>
+              <CardTitle>Legal Pages Content (HTML)</CardTitle>
+              <CardDescription>Edit the content for your privacy policy, terms, and legal notice.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                <div className="space-y-2">
@@ -136,7 +144,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                   <Textarea id="terms-and-conditions" value={config.legal.termsAndConditions} onChange={(e) => handleInputChange('legal.termsAndConditions', e.target.value)} rows={10} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="refund-policy">Refund Policy</Label>
+                  <Label htmlFor="refund-policy">Legal Notice (formerly Refund Policy)</Label>
                   <Textarea id="refund-policy" value={config.legal.refundPolicy} onChange={(e) => handleInputChange('legal.refundPolicy', e.target.value)} rows={10} />
                 </div>
                  <div className="flex items-center gap-4">
