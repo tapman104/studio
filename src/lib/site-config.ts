@@ -56,8 +56,13 @@ export const siteConfig = {
     <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Press</a></li>
 </ul>
         `,
-        contactColumn: `
-<h5 class="text-lg font-bold text-white mb-4 font-serif">Contact</h5>
+        legalColumn: `
+<h5 class="text-lg font-bold text-white mb-4 font-serif">Legal</h5>
+<ul class="space-y-2 text-sm">
+    <li><a href="/legal" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+    <li><a href="/legal" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+    <li><a href="/legal" class="text-gray-400 hover:text-white transition-colors">Refund Policy</a></li>
+</ul>
         `,
         socialsColumn: `
 <div class="flex space-x-4 mt-4">
@@ -74,15 +79,7 @@ export const siteConfig = {
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect width="4" height="12" x="2" y="9"></rect><circle cx="4" cy="4" r="2"></circle></svg>
     </a>
 </div>
-`,
-        legalColumn: `
-<h5 class="text-lg font-bold text-white mb-4 font-serif">Legal</h5>
-<ul class="space-y-2 text-sm">
-    <li><a href="/legal" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
-    <li><a href="/legal" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
-    <li><a href="/legal" class="text-gray-400 hover:text-white transition-colors">Refund Policy</a></li>
-</ul>
-        `
+`
     },
     legal: {
         privacyPolicy: "At GalaxyUnlock, we respect your privacy and are committed to protecting your personal information. We collect only the data necessary to provide our services — such as your name, email, contact details, and order information. Your data is never shared or sold to third parties, except when required by law or to complete a transaction securely. All user data is stored safely and used strictly for account management, communication, and service delivery. By using our website or services, you agree to the collection and use of information as described in this policy. For any privacy concerns, you can contact us at support@galaxyunlock.in or via WhatsApp at 9074431321.",
@@ -96,6 +93,7 @@ export const siteConfig = {
     
 
     
+
 
 
 
