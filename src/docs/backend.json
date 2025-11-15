@@ -75,12 +75,6 @@
             "date": { "type": "string", "format": "date-time", "description": "The date of the entry." }
         },
         "required": ["type", "amount", "date"]
-    },
-    "SiteConfig": {
-        "title": "Site Configuration",
-        "description": "Stores the dynamic configuration for the website content, editable from the admin panel.",
-        "type": "object",
-        "properties": {}
     }
   },
   "auth": {
@@ -106,10 +100,6 @@
     "/ledger/{ledgerEntryId}": {
         "schema": { "$ref": "#/entities/LedgerEntry" },
         "description": "Stores financial ledger entries."
-    },
-    "/config/{configId}": {
-        "schema": { "$ref": "#/entities/SiteConfig" },
-        "description": "Stores site configuration. Expects a single document with ID 'site'."
     }
   }
 }

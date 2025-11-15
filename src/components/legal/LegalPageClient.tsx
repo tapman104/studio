@@ -1,8 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { SiteConfig, defaultFooterHtml } from "@/lib/site-config";
+import React from 'react';
 import {
   Accordion,
   AccordionContent,
@@ -24,31 +23,126 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeSwitcher } from '../ThemeSwitcher';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase/config';
+
+const legalContent = {
+    termsAndConditions: `<h4>Diagnosis Charges:</h4>
+<p>A small fee may apply if you choose not to proceed with the repair after diagnosis.</p>
+<h4 class="mt-4">Data Safety:</h4>
+<p>Please back up your data before giving the device. We are not responsible for any data loss.</p>
+<h4 class="mt-4">Warranty:</h4>
+<ul class="list-disc list-inside space-y-1 mt-2">
+  <li>Hardware parts (like screen, battery) may come with limited warranty (15–90 days).</li>
+  <li>Software services (like OS install, unlock) have no warranty unless mentioned.</li>
+  <li>Physical or water damage after repair voids the warranty.</li>
+</ul>
+<h4 class="mt-4">Time & Delays:</h4>
+<p>Repair time depends on the issue and parts availability. We'll try our best to deliver fast, but no fixed guarantee.</p>
+<h4 class="mt-4">Payment:</h4>
+<p>Full payment must be made when the repaired device is returned.</p>
+<h4 class="mt-4">Unclaimed Devices:</h4>
+<p>Devices not collected within 30 days may be sold, recycled, or disposed of.</p>
+<h4 class="mt-4">Liability:</h4>
+<p>We are not liable for:</p>
+<ul class="list-disc list-inside space-y-1 mt-2">
+  <li>Further internal issues after repair (especially in water-damaged phones)</li>
+  <li>Data loss</li>
+  <li>Cosmetic damage during opening old/damaged devices</li>
+</ul>
+<h4 class="mt-4">Jurisdiction:</h4>
+<p>All disputes are subject to local court (e.g., Palakkad, Kerala) jurisdiction.</p>
+<p class="mt-6">Thank you for choosing GalaxyUnlock. We value your trust and strive to provide honest, quality service.</p>
+`,
+    privacyPolicy: `<h4>Information Collection</h4>
+<p>We collect only the essential personal details, such as: Name, Email address, Phone number. This information is used solely for: Customer support and service updates, Warranty and licensing purposes, Communication related to your service requests.</p>
+<h4 class="mt-4">Usage Data</h4>
+<p>We may collect anonymous usage data to: Improve service quality, Enhance user experience, Diagnose technical issues.</p>
+<h4 class="mt-4">Data Sharing</h4>
+<p>Your information is never sold or shared with third parties, except: When required by law, When necessary for technical support or repair tracking.</p>
+<h4 class="mt-4">Security</h4>
+<p>We use standard industry practices to secure your information. However, please note that no digital method of data storage or transmission is 100% secure.</p>
+<h4 class="mt-4">Cookies</h4>
+<p>Our website may use cookies to improve your experience. You can disable cookies at any time through your browser settings.</p>
+<h4 class="mt-4">Changes to This Policy</h4>
+<p>We may update this Privacy Policy without prior notice. Please check this page periodically for the latest version.</p>
+<p class="mt-6">📧 For any privacy-related questions or concerns, feel free to contact us at 4Ucare@outlook.com</p>
+`,
+    refundPolicy: `<h4>Legal Framework (India):</h4>
+<ul class="list-disc list-inside space-y-1 mt-2">
+    <li><strong>Right to Repair (Consumer Rights Act, 2019):</strong> We adhere to principles ensuring your right to repair your devices.</li>
+    <li><strong>Information Technology Act, 2000:</strong> All our digital service operations comply with this act.</li>
+    <li><strong>Telegraph Act, 1885 & TRAI Guidelines:</strong> Relevant for telecommunication device services.</li>
+</ul>
+<p class="mt-4">IMEI changing or tampering without proper authority is strictly illegal in India. Only authorized agencies (police, OEM) or with valid proof are allowed to request or perform such changes.</p>
+<h4 class="mt-4">📜 Legal Notice:</h4>
+<ul class="list-disc list-inside space-y-1 mt-2">
+    <li>We provide software and unlocking services only for legitimate purposes and with full customer consent under Indian laws.</li>
+    <li>We do not support illegal IMEI tampering or unauthorized access.</li>
+    <li>All services comply with the Right to Repair and IT Act 2000 regulations.</li>
+</ul>
+<p class="mt-4 font-bold text-destructive">⚠️ Misuse of tools for illegal activity is strictly prohibited.</p>
+`,
+  };
+
 
 function Footer() {
-  const [footerHtml, setFooterHtml] = useState(defaultFooterHtml);
+    return (
+      <footer id="footer-section" className="footer">
+        <div className="container mx-auto px-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+          <div className="lg:col-span-1">
+              <h4 className="text-2xl font-serif font-bold text-white mb-4">
+                GalaxyUnlock
+              </h4>
+              <p className="max-w-md text-sm text-gray-400">Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.</p>
+            </div>
+            <div>
+              <h4 className="font-semibold text-white mb-4">Socials</h4>
+              <ul className="space-y-2 text-sm">
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Facebook</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Instagram</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Twitter</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-white mb-4">Contact</h4>
+              <ul className="space-y-2 text-sm">
+                  <li>
+                    <a
+                      href="mailto:4ucare@outlook.com"
+                      className="text-gray-400 hover:text-white transition-colors"
+                    >
+                      4ucare@outlook.com
+                    </a>
+                  </li>
+                  <li>
+                    <span className="text-gray-400">+91 89999 03240</span>
+                  </li>
+                  <li>
+                    <span className="text-gray-400">4u mobile kanjikode palakkad</span>
+                  </li>
+                </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-white mb-4">Legal</h4>
+                <ul className="space-y-2 text-sm">
+                  <li><a href="/legal#terms" className="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+                  <li><a href="/legal#privacy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+                  <li><a href="/legal#legal" className="text-gray-400 hover:text-white transition-colors">Legal Notice</a></li>
+                </ul>
+            </div>
+        </div>
+        <div className="border-t border-gray-700 pt-6 text-center text-sm text-gray-500">
+            <p>
+              &copy; 2024 GalaxyUnlock. All Rights Reserved.
+            </p>
+          </div>
+      </div>
+      </footer>
+    );
+  }
+  
 
-  useEffect(() => {
-    const unsub = onSnapshot(doc(db, "siteConfig", "footer"), (doc) => {
-      if (doc.exists()) {
-        setFooterHtml(doc.data().html);
-      }
-    });
-    return () => unsub();
-  }, []);
-
-  return (
-    <footer
-      id="footer-section"
-      className="footer"
-      dangerouslySetInnerHTML={{ __html: footerHtml }}
-    />
-  );
-}
-
-export default function LegalPageClient({ config }: { config: SiteConfig }) {
+export default function LegalPageClient() {
     const { user, loading } = useAuth();
     
     const getInitials = (name: string) => {
@@ -61,7 +155,7 @@ export default function LegalPageClient({ config }: { config: SiteConfig }) {
         <div className="container h-14 flex items-center">
           <Link href="/" className="flex items-center gap-2 font-bold font-headline text-lg">
             <Smartphone className="h-6 w-6 text-primary" />
-            <span>{config.general.siteTitle}</span>
+            <span>GalaxyUnlock</span>
           </Link>
            <nav className="ml-auto hidden md:flex items-center gap-6 text-sm font-medium">
             <Link className="transition-colors hover:text-primary" href="/">Home</Link>
@@ -122,19 +216,19 @@ export default function LegalPageClient({ config }: { config: SiteConfig }) {
                         <AccordionItem value="item-1" id="terms">
                             <AccordionTrigger className="text-xl font-semibold">Terms & Conditions</AccordionTrigger>
                             <AccordionContent className="prose max-w-none text-muted-foreground pt-4">
-                                <div className="space-y-4" dangerouslySetInnerHTML={{ __html: config.legal.termsAndConditions }} />
+                                <div className="space-y-4" dangerouslySetInnerHTML={{ __html: legalContent.termsAndConditions }} />
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="item-2" id="privacy">
                             <AccordionTrigger className="text-xl font-semibold">Privacy Policy</AccordionTrigger>
                             <AccordionContent className="prose max-w-none text-muted-foreground pt-4">
-                                 <div className="space-y-4" dangerouslySetInnerHTML={{ __html: config.legal.privacyPolicy }} />
+                                 <div className="space-y-4" dangerouslySetInnerHTML={{ __html: legalContent.privacyPolicy }} />
                             </AccordionContent>
                         </AccordionItem>
                         <AccordionItem value="item-3" id="legal">
                             <AccordionTrigger className="text-xl font-semibold">Legal Notice</AccordionTrigger>
                             <AccordionContent className="prose max-w-none text-muted-foreground pt-4">
-                                <div className="space-y-4" dangerouslySetInnerHTML={{ __html: config.legal.refundPolicy }} />
+                                <div className="space-y-4" dangerouslySetInnerHTML={{ __html: legalContent.refundPolicy }} />
                             </AccordionContent>
                         </AccordionItem>
                     </Accordion>

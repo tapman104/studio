@@ -1,7 +1,6 @@
 
 import { db as adminDb } from './server-config';
 import type { Service, Order, User, Activity, LedgerEntry } from '@/types';
-import { siteConfig as defaultConfig, SiteConfig, defaultFooterHtml } from '@/lib/site-config';
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
@@ -102,38 +101,3 @@ export const getLedgerEntries = async (): Promise<LedgerEntry[]> => {
         } as LedgerEntry;
     });
 };
-
-export const getSiteConfig = async (): Promise<SiteConfig> => {
-    if (!adminDb) {
-        console.warn('Firestore admin not available, returning default config.');
-        return defaultConfig;
-      }
-    const configDocRef = adminDb.collection('config').doc('site');
-    const configDoc = await configDocRef.get();
-
-    if (!configDoc.exists) {
-      console.warn("Site config document not found. Returning default config. Please seed the database by visiting /seed-db");
-      return defaultConfig;
-    }
-    
-    const fetchedConfig = configDoc.data() || {};
-    
-    // Deep merge fetched config with defaults to ensure all keys are present and prevent errors.
-    return { ...defaultConfig, ...fetchedConfig };
-  };
-
-export const getFooterHtml = async (): Promise<string> => {
-    if (!adminDb) {
-        console.warn('Firestore admin not available, returning default footer.');
-        return defaultFooterHtml;
-    }
-    const footerDocRef = adminDb.collection('siteConfig').doc('footer');
-    const footerDoc = await footerDocRef.get();
-
-    if (!footerDoc.exists) {
-        console.warn("Footer config document not found. Returning default footer.");
-        return defaultFooterHtml;
-    }
-    
-    return footerDoc.data()?.html || defaultFooterHtml;
-}

@@ -7,7 +7,6 @@ import type { Service, Order, User, LedgerEntry } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 import { httpsCallable } from 'firebase/functions';
-import { SiteConfig } from '@/lib/site-config';
 
 // Helper function to call the logActivity Cloud Function
 const logActivity = httpsCallable(functions, 'logActivity');
@@ -336,22 +335,4 @@ export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
         throw serverError;
     });
     logActivity({ action: 'Ledger Entry Added', status: 'success', description: `New ledger entry: ${entry.description}` });
-};
-
-
-export const saveSiteConfig = (config: SiteConfig): Promise<void> => {
-    const configDocRef = doc(db, 'config', 'site');
-    // The 'return' is crucial here. It ensures the calling function
-    // can await the completion of the Firestore operation.
-    return setDoc(configDocRef, config, { merge: true })
-        .catch(serverError => {
-            const permissionError = new FirestorePermissionError({
-                path: configDocRef.path,
-                operation: 'update',
-                requestResourceData: config,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            // It's crucial to re-throw the error so the calling function's catch block is triggered
-            throw serverError;
-        });
 };
