@@ -104,13 +104,15 @@ export const getLedgerEntries = async (): Promise<LedgerEntry[]> => {
 };
 
 export const getSiteConfig = async (): Promise<SiteConfig> => {
-    if (!adminDb) return defaultConfig;
+    if (!adminDb) {
+        console.warn('Firestore admin not available, returning default config.');
+        return defaultConfig;
+      }
     const configDocRef = adminDb.collection('config').doc('site');
     const configDoc = await configDocRef.get();
 
     if (!configDoc.exists) {
-      // If the document doesn't exist, create it with the default values.
-      await configDocRef.set(defaultConfig);
+      console.warn("Site config document not found. Returning default config. Please seed the database by visiting /seed-db");
       return defaultConfig;
     }
     
@@ -118,11 +120,11 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
     
     // Deep merge fetched config with defaults to ensure all keys are present and prevent errors.
     const mergedConfig = {
-        ...defaultConfig,
-        ...fetchedConfig,
-        homepage: { ...defaultConfig.homepage, ...fetchedConfig.homepage },
-        legal: { ...defaultConfig.legal, ...fetchedConfig.legal },
-      };
+      ...defaultConfig,
+      ...fetchedConfig,
+      homepage: { ...defaultConfig.homepage, ...(fetchedConfig.homepage || {}) },
+      legal: { ...defaultConfig.legal, ...(fetchedConfig.legal || {}) },
+    };
       
     return mergedConfig as SiteConfig;
   };
