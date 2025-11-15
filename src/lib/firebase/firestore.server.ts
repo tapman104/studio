@@ -105,11 +105,22 @@ export const getLedgerEntries = async (): Promise<LedgerEntry[]> => {
 
 export const getSiteConfig = async (): Promise<SiteConfig> => {
     if (!adminDb) return defaultConfig;
-    const configDoc = await adminDb.collection('config').doc('site').get();
+    const configDocRef = adminDb.collection('config').doc('site');
+    const configDoc = await configDocRef.get();
+
     if (!configDoc.exists) {
-      // If it doesn't exist in Firestore, maybe create it with default values
-      await adminDb.collection('config').doc('site').set(defaultConfig);
+      await configDocRef.set(defaultConfig);
       return defaultConfig;
     }
-    return configDoc.data() as SiteConfig;
+    
+    const fetchedConfig = configDoc.data() || {};
+    // Deep merge fetched config with defaults to ensure all keys are present
+    const mergedConfig = {
+      ...defaultConfig,
+      ...fetchedConfig,
+      homepage: { ...defaultConfig.homepage, ...fetchedConfig.homepage },
+      legal: { ...defaultConfig.legal, ...fetchedConfig.legal },
+    };
+    
+    return mergedConfig as SiteConfig;
   };

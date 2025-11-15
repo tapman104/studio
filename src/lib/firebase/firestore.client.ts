@@ -374,6 +374,8 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
 
 export const saveSiteConfig = (config: SiteConfig): Promise<void> => {
     const configDocRef = doc(db, 'config', 'site');
+    // The 'return' is crucial here. It ensures the calling function
+    // can await the completion of the Firestore operation.
     return setDoc(configDocRef, config, { merge: true })
         .catch(serverError => {
             const permissionError = new FirestorePermissionError({

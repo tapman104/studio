@@ -35,10 +35,11 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
     if (!config) return;
     setIsLoading(true);
     try {
+      // The 'await' is crucial. It waits for the save operation to complete or fail.
       await saveSiteConfig(config);
       toast({
         title: "Settings Saved",
-        description: `Your ${section} settings have been updated.`,
+        description: `Your ${section} settings have been updated successfully.`,
       });
     } catch (error: any) {
       toast({
