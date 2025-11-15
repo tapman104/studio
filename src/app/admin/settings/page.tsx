@@ -3,7 +3,10 @@ import SettingsClient from '@/components/dashboard/SettingsClient';
 import { getSiteConfig } from '@/lib/firebase/firestore.server';
 import { SiteConfig } from '@/lib/site-config';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminSettingsPage() {
+  // Fetch config on the server to guarantee it's the latest version.
   const config: SiteConfig = await getSiteConfig();
 
   return (

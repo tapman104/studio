@@ -109,18 +109,20 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
     const configDoc = await configDocRef.get();
 
     if (!configDoc.exists) {
+      // If the document doesn't exist, create it with the default values.
       await configDocRef.set(defaultConfig);
       return defaultConfig;
     }
     
     const fetchedConfig = configDoc.data() || {};
-    // Deep merge fetched config with defaults to ensure all keys are present
-    const mergedConfig = {
-      ...defaultConfig,
-      ...fetchedConfig,
-      homepage: { ...defaultConfig.homepage, ...fetchedConfig.homepage },
-      legal: { ...defaultConfig.legal, ...fetchedConfig.legal },
-    };
     
+    // Deep merge fetched config with defaults to ensure all keys are present and prevent errors.
+    const mergedConfig = {
+        ...defaultConfig,
+        ...fetchedConfig,
+        homepage: { ...defaultConfig.homepage, ...fetchedConfig.homepage },
+        legal: { ...defaultConfig.legal, ...fetchedConfig.legal },
+      };
+      
     return mergedConfig as SiteConfig;
   };

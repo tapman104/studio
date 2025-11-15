@@ -7,7 +7,7 @@ import type { Service, Order, User, LedgerEntry } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 import { httpsCallable } from 'firebase/functions';
-import { SiteConfig, siteConfig as defaultConfig } from '@/lib/site-config';
+import { SiteConfig } from '@/lib/site-config';
 
 // Helper function to call the logActivity Cloud Function
 const logActivity = httpsCallable(functions, 'logActivity');

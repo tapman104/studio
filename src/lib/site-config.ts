@@ -1,16 +1,11 @@
 
-
 export const siteConfig = {
-  general: {
-    siteTitle: "4U Care - Professional Device Services",
-    faviconUrl: "/favicon.ico",
-  },
   homepage: {
     heroHtml: `<div class="text-center">
   <h1 class="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">Welcome to 4U Care</h1>
   <p class="mt-4 text-lg md:text-xl text-muted-foreground animate-fade-in-up">Your one-stop solution for all software & hardware needs.</p>
   <div class="mt-8 animate-fade-in-up" style="animation-delay: 0.5s;">
-    <a href="#contact" class="inline-block bg-primary text-primary-foreground font-semibold px-8 py-3 rounded-lg shadow-lg hover:bg-primary/90 transition-transform transform hover:scale-105">
+    <a href="/customer/new-order" class="inline-block bg-primary text-primary-foreground font-semibold px-8 py-3 rounded-lg shadow-lg hover:bg-primary/90 transition-transform transform hover:scale-105">
       Book an Appointment
     </a>
   </div>
