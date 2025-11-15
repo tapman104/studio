@@ -106,29 +106,33 @@ function HomePageContent({ config }: { config: SiteConfig }) {
       </header>
 
       <main>
-        <section 
-            id="hero"
-            className="section container"
+        <section id="hero" className="section">
+          <div
+            className="container"
             dangerouslySetInnerHTML={{ __html: config.homepage.heroHtml }}
-        />
+          />
+        </section>
         
-        <section 
-            id="features"
-            className="section container bg-muted"
+        <section id="features" className="section bg-muted">
+          <div
+            className="container"
             dangerouslySetInnerHTML={{ __html: config.homepage.featuresHtml }}
-        />
+            />
+        </section>
 
-        <section 
-            id="about"
-            className="section container"
+        <section id="about" className="section">
+          <div
+            className="container"
             dangerouslySetInnerHTML={{ __html: config.homepage.aboutHtml }}
-        />
+          />
+        </section>
 
-        <section 
-            id="contact"
-            className="section container bg-muted"
+        <section id="contact" className="section bg-muted">
+          <div
+            className="container"
             dangerouslySetInnerHTML={{ __html: config.homepage.contactHtml }}
-        />
+          />
+        </section>
       </main>
       
       <Footer />
