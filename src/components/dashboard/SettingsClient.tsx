@@ -4,12 +4,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Separator } from "@/components/ui/separator";
 import { saveSiteConfig } from "@/lib/firebase/firestore.client";
 import { SiteConfig } from "@/lib/site-config";
 import { Loader2, ShieldAlert } from "lucide-react";
@@ -73,9 +71,8 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
             </AlertDescription>
         </Alert>
       <Tabs defaultValue="homepage" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="homepage">Homepage</TabsTrigger>
-          <TabsTrigger value="contact">Contact & Social</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="homepage">Homepage & Footer</TabsTrigger>
           <TabsTrigger value="legal">Legal Pages</TabsTrigger>
         </TabsList>
         
@@ -83,104 +80,32 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
             <div className="space-y-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Hero Section</CardTitle>
-                        <CardDescription>The main headline and call to action on your homepage.</CardDescription>
+                        <CardTitle>Homepage Content (HTML)</CardTitle>
+                        <CardDescription>Edit the raw HTML for the main sections of your homepage.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="hero-title">Title</Label>
-                            <Input id="hero-title" value={config.homepage.hero.title} onChange={(e) => handleInputChange('homepage.hero.title', e.target.value)} />
+                            <Label htmlFor="hero-html">Hero Section HTML</Label>
+                            <Textarea id="hero-html" value={config.homepage.heroHtml} onChange={(e) => handleInputChange('homepage.heroHtml', e.target.value)} rows={8} />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="hero-subtitle">Subtitle</Label>
-                            <Textarea id="hero-subtitle" value={config.homepage.hero.subtitle} onChange={(e) => handleInputChange('homepage.hero.subtitle', e.target.value)} />
-                        </div>
-                            <div className="space-y-2">
-                            <Label htmlFor="hero-cta">Call to Action Button Text</Label>
-                            <Input id="hero-cta" value={config.homepage.hero.cta} onChange={(e) => handleInputChange('homepage.hero.cta', e.target.value)} />
+                            <Label htmlFor="features-html">Features Section HTML</Label>
+                            <Textarea id="features-html" value={config.homepage.featuresHtml} onChange={(e) => handleInputChange('homepage.featuresHtml', e.target.value)} rows={12}/>
                         </div>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Features Section</CardTitle>
-                        <CardDescription>Highlight the key features of your service.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        <div className="space-y-2">
-                            <Label htmlFor="features-title">Section Title</Label>
-                            <Input id="features-title" value={config.homepage.features.title} onChange={(e) => handleInputChange('homepage.features.title', e.target.value)} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="features-subtitle">Section Subtitle</Label>
-                            <Textarea id="features-subtitle" value={config.homepage.features.subtitle} onChange={(e) => handleInputChange('homepage.features.subtitle', e.target.value)} />
-                        </div>
-                        <Separator />
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                            {config.homepage.features.items.map((item, index) => (
-                                <div key={index} className="space-y-4 p-4 border rounded-lg">
-                                    <h4 className="font-semibold text-center">Feature {index + 1}</h4>
-                                    <div className="space-y-2">
-                                        <Label htmlFor={`feature-icon-${index}`}>Icon Name</Label>
-                                        <Input id={`feature-icon-${index}`} value={item.icon} onChange={(e) => handleInputChange(`homepage.features.items.${index}.icon`, e.target.value)} />
-                                        <p className="text-xs text-muted-foreground">Use any name from lucide-react icons.</p>
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor={`feature-title-${index}`}>Title</Label>
-                                        <Input id={`feature-title-${index}`} value={item.title} onChange={(e) => handleInputChange(`homepage.features.items.${index}.title`, e.target.value)} />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor={`feature-desc-${index}`}>Description</Label>
-                                        <Textarea id={`feature-desc-${index}`} value={item.description} onChange={(e) => handleInputChange(`homepage.features.items.${index}.description`, e.target.value)} />
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Footer</CardTitle>
+                        <CardTitle>Footer Content (HTML)</CardTitle>
                         <CardDescription>
-                            Update the content for the footer columns below. You can use HTML tags (e.g., &lt;h2&gt;, &lt;p&gt;, &lt;a&gt;) for formatting.
-                            <br />
-                            <code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
-                                &lt;h2&gt;Welcome to 4Ucare!&lt;/h2&gt;
-                            </code>
-                            <br />
-                            <code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
-                                &lt;p&gt;We offer the best repair services in your area.&lt;/p&gt;
-                            </code>
-                            <br />
-                             <code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
-                                &lt;a href='/contact'&gt;Contact Us&lt;/a&gt;
-                            </code>
+                            Edit the raw HTML for the site footer.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
-                            <Label htmlFor="footer-description">Footer Description</Label>
-                            <Textarea id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
-                        </div>
-                        <Separator />
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                            <div>
-                                <Label htmlFor="footer-about">"About" Column HTML</Label>
-                                <Textarea id="footer-about" value={config.footer.aboutColumn} onChange={(e) => handleInputChange('footer.aboutColumn', e.target.value)} rows={8} />
-                                <p className="text-xs text-muted-foreground mt-2">Leave blank to hide this section.</p>
-                            </div>
-                            <div>
-                                <Label htmlFor="footer-legal">"Legal" Column HTML</Label>
-                                <Textarea id="footer-legal" value={config.footer.legalColumn} onChange={(e) => handleInputChange('footer.legalColumn', e.target.value)} rows={8} />
-                                 <p className="text-xs text-muted-foreground mt-2">Leave blank to hide this section.</p>
-                            </div>
-                            <div>
-                                <Label htmlFor="footer-socials">"Socials" Column HTML</Label>
-                                <Textarea id="footer-socials" value={config.footer.socialsColumn} onChange={(e) => handleInputChange('footer.socialsColumn', e.target.value)} rows={8} />
-                                <p className="text-xs text-muted-foreground mt-2">Leave blank to hide this section.</p>
-                            </div>
+                            <Label htmlFor="footer-html">Footer HTML</Label>
+                            <Textarea id="footer-html" value={config.footer.footerHtml} onChange={(e) => handleInputChange('footer.footerHtml', e.target.value)} rows={10} />
                         </div>
                     </CardContent>
                 </Card>
@@ -188,41 +113,11 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                 <div className="flex items-center gap-4">
                     <Button onClick={() => handleSave('Homepage & Footer')} disabled={isLoading}>
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save All Homepage &amp; Footer Settings
+                        Save Homepage &amp; Footer Settings
                     </Button>
                     <p className="text-sm text-muted-foreground">Press 'Save' to update the site instantly.</p>
                 </div>
             </div>
-        </TabsContent>
-
-        <TabsContent value="contact">
-          <Card>
-            <CardHeader>
-              <CardTitle>Contact Information</CardTitle>
-              <CardDescription>Update your public contact information. This is separate from footer content.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-               <div className="space-y-2">
-                  <Label htmlFor="contact-email">Contact Email</Label>
-                  <Input id="contact-email" value={config.contact.email} onChange={(e) => handleInputChange('contact.email', e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="contact-phone">Contact Phone</Label>
-                  <Input id="contact-phone" value={config.contact.phone} onChange={(e) => handleInputChange('contact.phone', e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="contact-address">Business Address</Label>
-                  <Input id="contact-address" value={config.contact.address} onChange={(e) => handleInputChange('contact.address', e.target.value)} />
-                </div>
-                <div className="flex items-center gap-4">
-                    <Button onClick={() => handleSave('Contact Info')} disabled={isLoading}>
-                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Contact Information
-                    </Button>
-                     <p className="text-sm text-muted-foreground">Press 'Save' to update the site instantly.</p>
-                </div>
-            </CardContent>
-          </Card>
         </TabsContent>
         
         <TabsContent value="legal">

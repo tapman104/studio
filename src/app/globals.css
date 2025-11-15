@@ -3,13 +3,28 @@
 @tailwind utilities;
 
 body {
-  font-family: 'PT Sans', sans-serif;
-  background-color: #F5F5F5;
-  color: #1A1A1A;
+  font-family: sans-serif;
+  background: #e0e1dd;
+  color: #0d1b2a;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Montserrat', sans-serif;
+  font-family: sans-serif;
+}
+
+.section {
+  padding: 2rem;
+  margin-bottom: 1rem;
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 2px 4px #0001;
+}
+
+.footer {
+  background: #0d1b2a;
+  color: #e0e1dd;
+  padding: 2rem;
+  border-radius: 1rem 1rem 0 0;
 }
 
 
@@ -89,8 +104,5 @@ h1, h2, h3, h4, h5, h6 {
 @layer base {
   * {
     @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
   }
 }
