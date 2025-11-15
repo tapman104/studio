@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -35,7 +36,6 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
     if (!config) return;
     setIsLoading(true);
     try {
-      // The 'await' is crucial. It waits for the save operation to complete or fail.
       await saveSiteConfig(config);
       toast({
         title: "Settings Saved",
@@ -62,8 +62,9 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
             </AlertDescription>
         </Alert>
       <Tabs defaultValue="homepage" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="homepage">Homepage & Footer</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="homepage">Homepage</TabsTrigger>
+          <TabsTrigger value="footer">Footer</TabsTrigger>
           <TabsTrigger value="legal">Legal Pages</TabsTrigger>
         </TabsList>
         
@@ -94,28 +95,61 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                     </CardContent>
                 </Card>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Footer Content</CardTitle>
-                        <CardDescription>
-                            Edit the raw HTML for the site footer. This appears on all public pages.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        <div className="space-y-2">
-                            <Label htmlFor="footer-html">Footer HTML</Label>
-                            <Textarea id="footer-html" value={config.footerHtml} onChange={(e) => handleInputChange('footerHtml', e.target.value)} rows={10} />
-                        </div>
-                    </CardContent>
-                </Card>
-
                 <div className="flex items-center gap-4">
-                    <Button onClick={() => handleSave('Homepage & Footer')} disabled={isLoading}>
+                    <Button onClick={() => handleSave('Homepage')} disabled={isLoading}>
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Save Homepage &amp; Footer
+                        Save Homepage Content
                     </Button>
                     <p className="text-sm text-muted-foreground">Press 'Save' to update the site instantly.</p>
                 </div>
+            </div>
+        </TabsContent>
+
+        <TabsContent value="footer">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Footer Content</CardTitle>
+                    <CardDescription>
+                        Edit the structured content for the site footer. This appears on all public pages.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="footer-copyright">Copyright Text</Label>
+                        <Input id="footer-copyright" value={config.footer.copyright} onChange={(e) => handleInputChange('footer.copyright', e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="footer-description">Description Text</Label>
+                        <Input id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
+                    </div>
+                     <div className="space-y-2">
+                        <Label>Footer Links</Label>
+                        <div className="space-y-2">
+                            {config.footer.links.map((link, index) => (
+                                <div key={index} className="flex items-center gap-2 p-2 border rounded-md">
+                                    <Input 
+                                        placeholder="Link Label" 
+                                        value={link.label}
+                                        onChange={(e) => handleInputChange(`footer.links.${index}.label`, e.target.value)}
+                                        className="flex-1"
+                                    />
+                                    <Input 
+                                        placeholder="Link URL (e.g., /legal#terms)" 
+                                        value={link.href}
+                                        onChange={(e) => handleInputChange(`footer.links.${index}.href`, e.target.value)}
+                                        className="flex-1"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+            <div className="flex items-center gap-4 mt-6">
+                <Button onClick={() => handleSave('Footer')} disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Save Footer Content
+                </Button>
             </div>
         </TabsContent>
         

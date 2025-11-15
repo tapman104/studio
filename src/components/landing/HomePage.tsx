@@ -1,5 +1,7 @@
+
 'use client';
 
+import React from 'react';
 import { AuthProvider } from '@/hooks/use-auth';
 import { SiteConfig } from '@/lib/site-config';
 import Link from 'next/link';
@@ -16,6 +18,27 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
+
+function Footer({ config }: { config: SiteConfig }) {
+    return (
+        <footer id="footer-section" className="footer">
+            <div className="container mx-auto text-center">
+                <p>{config.footer.copyright}</p>
+                <p className="text-sm text-muted-foreground mt-2">{config.footer.description}</p>
+                <div className="mt-4 flex justify-center items-center space-x-2">
+                    {config.footer.links.map((link, index) => (
+                        <React.Fragment key={link.href}>
+                            <Link href={link.href} className="hover:text-primary text-sm">
+                                {link.label}
+                            </Link>
+                            {index < config.footer.links.length - 1 && <span>&bull;</span>}
+                        </React.Fragment>
+                    ))}
+                </div>
+            </div>
+        </footer>
+    );
+}
 
 function HomePageContent({ config }: { config: SiteConfig }) {
   const { user, loading } = useAuth();
@@ -67,7 +90,7 @@ function HomePageContent({ config }: { config: SiteConfig }) {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (
-                  <Button asChild variant="secondary">
+                  <Button asChild>
                      <Link href="/login"><LogIn className="mr-2 h-4 w-4" />Login</Link>
                   </Button>
                 )
@@ -101,12 +124,8 @@ function HomePageContent({ config }: { config: SiteConfig }) {
             dangerouslySetInnerHTML={{ __html: config.homepage.contactHtml }}
         />
       </main>
-
-      <footer 
-        id="footer-section" 
-        className="footer"
-        dangerouslySetInnerHTML={{ __html: config.footerHtml }}
-      />
+      
+      <Footer config={config} />
     </div>
   );
 }

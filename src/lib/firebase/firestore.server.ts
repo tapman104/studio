@@ -123,6 +123,7 @@ export const getSiteConfig = async (): Promise<SiteConfig> => {
       ...defaultConfig,
       ...fetchedConfig,
       homepage: { ...defaultConfig.homepage, ...(fetchedConfig.homepage || {}) },
+      footer: { ...defaultConfig.footer, ...(fetchedConfig.footer || {}) },
       legal: { ...defaultConfig.legal, ...(fetchedConfig.legal || {}) },
     };
       

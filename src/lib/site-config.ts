@@ -2,7 +2,7 @@
 export const siteConfig = {
   homepage: {
     heroHtml: `<div class="text-center">
-  <h1 class="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">Welcome to 4U Care</h1>
+  <h1 class="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">Welcome to GalaxyUnlock</h1>
   <p class="mt-4 text-lg md:text-xl text-muted-foreground animate-fade-in-up">Your one-stop solution for all software & hardware needs.</p>
   <div class="mt-8 animate-fade-in-up" style="animation-delay: 0.5s;">
     <a href="/customer/new-order" class="inline-block bg-primary text-primary-foreground font-semibold px-8 py-3 rounded-lg shadow-lg hover:bg-primary/90 transition-transform transform hover:scale-105">
@@ -31,13 +31,13 @@ export const siteConfig = {
 </div>`,
     aboutHtml: `<div class="grid md:grid-cols-2 gap-12 items-center">
     <div>
-      <h2 class="text-3xl md:text-4xl font-bold font-headline mb-4">About 4U Care</h2>
-      <p class="text-muted-foreground mb-4">4U Care is a trusted provider of software and hardware solutions, dedicated to delivering top-notch services to businesses and individuals in 4u mobile kanjikode palakkad and beyond.</p>
+      <h2 class="text-3xl md:text-4xl font-bold font-headline mb-4">About GalaxyUnlock</h2>
+      <p class="text-muted-foreground mb-4">GalaxyUnlock is a trusted provider of software and hardware solutions, dedicated to delivering top-notch services to businesses and individuals in 4u mobile kanjikode palakkad and beyond.</p>
       <p class="text-muted-foreground mb-4">Our team of certified experts ensures seamless technical support, innovative software development, and reliable hardware maintenance. We are committed to 100% customer satisfaction and strive to exceed expectations with every project, big or small.</p>
       <p class="text-muted-foreground">With years of experience and a passion for technology, we've built a reputation for quality service and exceptional results. Our customer-centric approach ensures that your needs are always our top priority.</p>
     </div>
      <div class="text-center">
-      <img src="https://picsum.photos/seed/tech-team/500/500" alt="4U Care Team" class="rounded-lg shadow-xl mx-auto" data-ai-hint="team computers">
+      <img src="https://picsum.photos/seed/tech-team/500/500" alt="GalaxyUnlock Team" class="rounded-lg shadow-xl mx-auto" data-ai-hint="team computers">
     </div>
   </div>`,
     contactHtml: `<div class="grid md:grid-cols-2 gap-12">
@@ -64,17 +64,15 @@ export const siteConfig = {
     </div>
   </div>`,
   },
-  footerHtml: `<div class="container mx-auto text-center">
-  <p>&copy; ${new Date().getFullYear()} 4U Care. All Rights Reserved.</p>
-  <p class="text-sm text-muted-foreground mt-2">Designed in India. Located in 4u mobile kanjikode palakkad.</p>
-  <div class="mt-4 space-x-4">
-    <a href="/legal#terms" class="hover:text-primary">Terms & Conditions</a>
-    <span>&bull;</span>
-    <a href="/legal#privacy" class="hover:text-primary">Privacy Policy</a>
-    <span>&bull;</span>
-    <a href="/legal#legal" class="hover:text-primary">Legal Notice</a>
-  </div>
-</div>`,
+  footer: {
+    description: "Designed in India. Located in 4u mobile kanjikode palakkad.",
+    copyright: `&copy; ${new Date().getFullYear()} GalaxyUnlock. All Rights Reserved.`,
+    links: [
+        { label: "Terms & Conditions", href: "/legal#terms" },
+        { label: "Privacy Policy", href: "/legal#privacy" },
+        { label: "Legal Notice", href: "/legal#legal" },
+    ]
+  },
   legal: {
     termsAndConditions: `<h4>Diagnosis Charges:</h4>
 <p>A small fee may apply if you choose not to proceed with the repair after diagnosis.</p>
@@ -101,7 +99,7 @@ export const siteConfig = {
 </ul>
 <h4 class="mt-4">Jurisdiction:</h4>
 <p>All disputes are subject to local court (e.g., Palakkad, Kerala) jurisdiction.</p>
-<p class="mt-6">Thank you for choosing 4U Care. We value your trust and strive to provide honest, quality service.</p>
+<p class="mt-6">Thank you for choosing GalaxyUnlock. We value your trust and strive to provide honest, quality service.</p>
 `,
     privacyPolicy: `<h4>Information Collection</h4>
 <p>We collect only the essential personal details, such as: Name, Email address, Phone number. This information is used solely for: Customer support and service updates, Warranty and licensing purposes, Communication related to your service requests.</p>
