@@ -139,40 +139,6 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                         </div>
                     </CardContent>
                 </Card>
-                
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Services Section</CardTitle>
-                        <CardDescription>The introductory text for your services.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="services-title">Section Title</Label>
-                            <Input id="services-title" value={config.homepage.services.title} onChange={(e) => handleInputChange('homepage.services.title', e.target.value)} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="services-subtitle">Section Subtitle</Label>
-                            <Textarea id="services-subtitle" value={config.homepage.services.subtitle} onChange={(e) => handleInputChange('homepage.services.subtitle', e.target.value)} />
-                        </div>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Request a Repair Section</CardTitle>
-                        <CardDescription>The introductory text for the repair request form.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="request-title">Section Title</Label>
-                            <Input id="request-title" value={config.homepage.requestRepair.title} onChange={(e) => handleInputChange('homepage.requestRepair.title', e.target.value)} />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="request-subtitle">Section Subtitle</Label>
-                            <Textarea id="request-subtitle" value={config.homepage.requestRepair.subtitle} onChange={(e) => handleInputChange('homepage.requestRepair.subtitle', e.target.value)} />
-                        </div>
-                    </CardContent>
-                </Card>
 
                 <Card>
                     <CardHeader>
@@ -199,16 +165,11 @@ export default function SettingsClient({ initialConfig }: { initialConfig: SiteC
                             <Textarea id="footer-description" value={config.footer.description} onChange={(e) => handleInputChange('footer.description', e.target.value)} />
                         </div>
                         <Separator />
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                             <div>
                                 <Label htmlFor="footer-about">"About" Column HTML</Label>
                                 <Textarea id="footer-about" value={config.footer.aboutColumn} onChange={(e) => handleInputChange('footer.aboutColumn', e.target.value)} rows={8} />
                                 <p className="text-xs text-muted-foreground mt-2">Leave blank to hide this section.</p>
-                            </div>
-                            <div>
-                                <Label htmlFor="footer-contact">"Contact" Column HTML</Label>
-                                <Textarea id="footer-contact" value={config.footer.contactColumn} onChange={(e) => handleInputChange('footer.contactColumn', e.target.value)} rows={8} />
-                                 <p className="text-xs text-muted-foreground mt-2">Leave blank to hide this section.</p>
                             </div>
                             <div>
                                 <Label htmlFor="footer-legal">"Legal" Column HTML</Label>

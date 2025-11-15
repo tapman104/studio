@@ -14,12 +14,12 @@ export function Footer({ config }: { config: SiteConfig }) {
                     </div>
                     <div dangerouslySetInnerHTML={{ __html: config.footer.aboutColumn }} />
                     <div>
-                    <div dangerouslySetInnerHTML={{ __html: config.footer.contactColumn }} />
-                    <ul className="space-y-2 text-sm">
-                        <li><a href={`mailto:${config.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{config.contact.email}</a></li>
-                        <li><span className="text-gray-400">{config.contact.phone}</span></li>
-                        <li><span className="text-gray-400">{config.contact.address}</span></li>
-                    </ul>
+                        <h5 className="text-lg font-bold text-white mb-4 font-serif">Contact</h5>
+                        <ul className="space-y-2 text-sm">
+                            <li><a href={`mailto:${config.contact.email}`} className="text-gray-400 hover:text-white transition-colors">{config.contact.email}</a></li>
+                            <li><span className="text-gray-400">{config.contact.phone}</span></li>
+                            <li><span className="text-gray-400">{config.contact.address}</span></li>
+                        </ul>
                     </div>
                     <div dangerouslySetInnerHTML={{ __html: config.footer.legalColumn }} />
                 </div>
