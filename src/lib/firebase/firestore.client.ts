@@ -103,7 +103,7 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
   
     // Update Firestore document
     const userDocRef = doc(db, 'users', uid);
-    setDoc(userDocRef, profileData, { merge: true }).catch(serverError => {
+    return setDoc(userDocRef, profileData, { merge: true }).catch(serverError => {
       const permissionError = new FirestorePermissionError({
         path: userDocRef.path,
         operation: 'update',
@@ -112,8 +112,6 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
       errorEmitter.emit('permission-error', permissionError);
        throw serverError;
     });
-
-    await logActivity({ action: 'Profile Update', status: 'success', description: `User ${authUser.email} updated their profile.` });
 };
 
 // This function is called from the client
