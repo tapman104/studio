@@ -32,9 +32,10 @@ export const logActivity = (logData: LogActivityData) => {
                 requestResourceData: activityPayload,
             });
             errorEmitter.emit('permission-error', permissionError);
+        } else {
+            // Log other errors to console to avoid infinite loops if logging itself fails.
+            console.error("Failed to write activity log:", error);
         }
-        // Log to console to avoid infinite loops if logging itself fails.
-        console.error("Failed to write activity log:", error);
     });
 };
 
