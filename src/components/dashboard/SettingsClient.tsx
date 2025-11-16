@@ -71,11 +71,27 @@ export default function SettingsClient({ initialFooterConfig, initialLegalConfig
 
         <Tabs defaultValue="footer" onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-4">
-                <TabsTrigger value="general" disabled>General</TabsTrigger>
+                <TabsTrigger value="general">General</TabsTrigger>
                 <TabsTrigger value="contact">Contact &amp; Social</TabsTrigger>
                 <TabsTrigger value="legal">Legal Pages</TabsTrigger>
                 <TabsTrigger value="footer">Footer</TabsTrigger>
             </TabsList>
+
+            <TabsContent value="general">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>General Settings</CardTitle>
+                        <CardDescription>
+                            Manage general site settings. (Coming Soon)
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-8">
+                        <div className="text-center text-muted-foreground p-8 border-2 border-dashed rounded-lg">
+                            This section is under construction.
+                        </div>
+                    </CardContent>
+                </Card>
+            </TabsContent>
             
             <TabsContent value="contact">
                  <Card>
@@ -215,4 +231,3 @@ export default function SettingsClient({ initialFooterConfig, initialLegalConfig
   );
 }
 
-    
