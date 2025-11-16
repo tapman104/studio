@@ -24,18 +24,18 @@ export const logActivity = (logData: LogActivityData) => {
         ipAddress: null, // Cannot reliably get IP from client
     };
 
-    addDoc(activityCollection, activityPayload).catch(error => {
-        if (error.code === 'permission-denied') {
+    addDoc(activityCollection, activityPayload).catch(serverError => {
+        if (serverError.code === 'permission-denied') {
             const permissionError = new FirestorePermissionError({
                 path: activityCollection.path,
                 operation: 'create',
                 requestResourceData: activityPayload,
             });
             errorEmitter.emit('permission-error', permissionError);
-        } else {
-            // Log other errors to console to avoid infinite loops if logging itself fails.
-            console.error("Failed to write activity log:", error);
         }
+        // Re-throw the error to make it visible in the console during development.
+        // This helps diagnose issues without failing silently.
+        throw serverError;
     });
 };
 
