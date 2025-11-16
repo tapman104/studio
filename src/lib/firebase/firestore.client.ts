@@ -17,11 +17,11 @@ export const logActivity = (logData: LogActivityData) => {
 
     const activityCollection = collection(db, 'activity');
     const activityPayload = {
-        ...logData,
-        userId: user.uid,
+        userId: user.uid, // REQUIRED for security rules
         userEmail: user.email,
         timestamp: serverTimestamp(),
         ipAddress: null, // Cannot reliably get IP from client
+        ...logData,
     };
 
     addDoc(activityCollection, activityPayload).catch(serverError => {
@@ -445,3 +445,5 @@ export const updateSiteLegalConfig = async (data: LegalContentConfig) => {
         throw serverError;
     });
 };
+
+    
