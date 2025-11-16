@@ -39,7 +39,7 @@ export type Order = {
 export interface Activity {
   id: string;
   userId: string;
-  userName: string;
+  userName?: string;
   actionType: "LOGIN" | "LOGOUT" | "CREATE" | "UPDATE" | "DELETE" | "VIEW" | "CLICK" | "NAVIGATION" | "FORM_SUBMIT" | "UPLOAD" | "DOWNLOAD" | "ERROR" | "SETTINGS_CHANGE" | "ADMIN_ACTION" | "API_CALL";
   timestamp: Date;
   status: 'success' | 'failed' | 'info';

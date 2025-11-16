@@ -24,7 +24,8 @@ export function LogoutButton() {
       await logActivity({ 
         actionType: 'LOGOUT', 
         status: 'success', 
-        details: `User logged out: ${userEmail}` 
+        details: `User logged out: ${userEmail}`,
+        pageModule: 'DashboardLayout'
       });
       toast({
         title: 'Logged Out',
@@ -35,7 +36,8 @@ export function LogoutButton() {
         await logActivity({ 
           actionType: 'LOGOUT', 
           status: 'failed', 
-          details: `Logout failed for ${userEmail}: ${error}` 
+          details: `Logout failed for ${userEmail}: ${error}`,
+          pageModule: 'DashboardLayout'
         });
       toast({
         variant: 'destructive',

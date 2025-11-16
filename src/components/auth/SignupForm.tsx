@@ -79,7 +79,8 @@ export default function SignupForm() {
         actionType: 'CREATE', 
         status: 'failed', 
         details: `Signup attempt failed for ${values.email}: ${error.message}`,
-        pageModule: 'SignupForm'
+        pageModule: 'SignupForm',
+        elementTarget: 'SignUpButton'
       });
       toast({
         variant: 'destructive',
@@ -109,7 +110,8 @@ export default function SignupForm() {
           actionType: 'CREATE', 
           status: 'failed', 
           details: `Google Signup attempt failed: ${error.message}`,
-          pageModule: 'SignupForm'
+          pageModule: 'SignupForm',
+          elementTarget: 'GoogleSignUpButton'
         });
         toast({
             variant: 'destructive',
