@@ -1,15 +1,36 @@
 
 'use client';
-import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
-import { db, functions, auth } from './config';
+import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query, serverTimestamp } from 'firebase/firestore';
+import { db, auth } from './config';
 import { updateProfile } from 'firebase/auth';
 import type { Service, Order, User, LedgerEntry, SiteFooterConfig, LegalContentConfig, LogActivityData } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
-import { httpsCallable } from 'firebase/functions';
 
-// Helper function to call the logActivity Cloud Function
-const logActivity = httpsCallable<LogActivityData>(functions, 'logActivity');
+// Client-side function to log activities directly to Firestore
+export const logActivity = (logData: Omit<LogActivityData, 'userId' | 'timestamp'>) => {
+    const user = auth.currentUser;
+    if (!user) {
+        // Don't log if user is not signed in, or handle anonymous logs if needed
+        return;
+    }
+
+    const activityCollection = collection(db, 'activity');
+    const activityPayload = {
+        ...logData,
+        userId: user.uid,
+        userEmail: user.email,
+        timestamp: serverTimestamp(),
+        ipAddress: null, // Cannot reliably get IP from client
+    };
+
+    addDoc(activityCollection, activityPayload).catch(error => {
+        // This could fail if firestore rules are not set up correctly.
+        // We log to console to avoid an infinite loop of error logging.
+        console.error("Failed to write activity log:", error);
+    });
+};
+
 
 // This function is called from the client (Signup/Login forms)
 export const createUserInFirestore = async (uid: string, email: string | null, name: string | null) => {
@@ -39,7 +60,7 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
         });
         
         // Log activity after successful creation
-        await logActivity({ 
+        logActivity({
             action: 'user-signup', 
             status: 'success', 
             details: { email: email, name: name }
@@ -134,7 +155,7 @@ export const addService = (service: Omit<Service, 'id'>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ 
+    logActivity({
         action: 'service-create',
         status: 'success', 
         details: { name: service.name, price: service.price }
@@ -171,7 +192,7 @@ export const deleteService = (id: string) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ 
+    logActivity({
         action: 'service-delete',
         status: 'success', 
         details: { serviceId: id }
@@ -352,7 +373,7 @@ export const createMissingUserDoc = (uid: string, email: string | null, name: st
         throw serverError;
     });
 
-    logActivity({ 
+    logActivity({
         action: 'admin-create-missing-doc',
         status: 'success', 
         details: { userId: uid }

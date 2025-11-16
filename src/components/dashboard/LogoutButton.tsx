@@ -3,15 +3,12 @@
 
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { auth, functions } from '@/lib/firebase/config';
+import { auth } from '@/lib/firebase/config';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { LogOut } from 'lucide-react';
-import { httpsCallable } from 'firebase/functions';
 import { useAuth } from '@/hooks/use-auth';
-import type { LogActivityData } from '@/types';
-
-const logActivity = httpsCallable<LogActivityData>(functions, 'logActivity');
+import { logActivity } from '@/lib/firebase/firestore.client';
 
 export function LogoutButton() {
   const router = useRouter();
@@ -22,7 +19,7 @@ export function LogoutButton() {
     const userEmail = user?.email;
     try {
       await signOut(auth);
-      await logActivity({ 
+      logActivity({
         action: 'user-logout',
         status: 'success', 
         details: { email: userEmail }
@@ -33,7 +30,7 @@ export function LogoutButton() {
       });
       router.push('/login');
     } catch (error: any) {
-        await logActivity({ 
+        logActivity({
           action: 'user-logout',
           status: 'failed', 
           details: { email: userEmail, error: error.message }
