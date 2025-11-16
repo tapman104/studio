@@ -43,7 +43,8 @@ export interface Activity {
   timestamp: Date;
   status: 'success' | 'failed';
   ipAddress?: string;
-  description?: string;
+  page?: string;
+  details?: string;
 };
 
 export type LedgerEntry = {
