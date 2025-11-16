@@ -57,10 +57,9 @@
         "userId": { "type": "string", "description": "The ID of the user who performed the action." },
         "action": { "type": "string", "description": "A summary of the action taken (e.g., LOGIN, LOGOUT, CREATE, UPDATE, DELETE, VIEW, UPLOAD, DOWNLOAD, ERROR, SETTINGS_CHANGE, ADMIN_ACTION)." },
         "timestamp": { "type": "string", "format": "date-time", "description": "The timestamp when the activity occurred." },
+        "description": { "type": "string", "description": "Detailed description of the activity." },
         "status": { "type": "string", "enum": ["success", "failed"], "description": "The status of the action (e.g., success, failed)." },
-        "ipAddress": { "type": "string", "description": "The IP address of the user who performed the action." },
-        "page": { "type": "string", "description": "The page or module where the activity occurred." },
-        "details": { "type": "string", "description": "Detailed description of the activity." }
+        "ipAddress": { "type": "string", "description": "The IP address of the user who performed the action." }
       },
       "required": ["userId", "action", "timestamp", "status"]
     },

@@ -15,12 +15,10 @@ export const logActivity = functions.https.onCall(async (data, context) => {
     );
   }
 
-  const {action, status, description, details} = data;
+  const {action, status, description} = data;
   const userId = context.auth.uid;
   const ipAddress = context.rawRequest.ip;
 
-  // Use description if available, otherwise fall back to details.
-  const logDescription = description || details;
 
   // Validate required fields
   if (!action || typeof action !== "string" || action.length > 100) {
@@ -35,10 +33,10 @@ export const logActivity = functions.https.onCall(async (data, context) => {
       "The 'status' argument must be either 'success' or 'failed'.",
     );
   }
-  if (!logDescription || typeof logDescription !== "string" || logDescription.length > 500) {
+  if (!description || typeof description !== "string" || description.length > 500) {
     throw new functions.https.HttpsError(
       "invalid-argument",
-      "A 'description' or 'details' argument must be a string up to 500 characters.",
+      "A 'description' argument must be a string up to 500 characters.",
     );
   }
 
@@ -48,7 +46,7 @@ export const logActivity = functions.https.onCall(async (data, context) => {
       userId,
       action,
       status,
-      description: logDescription, // Always save to the description field
+      description,
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
       ipAddress: ipAddress || "N/A",
     });
