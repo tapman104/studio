@@ -81,7 +81,6 @@ export const getActivityLogs = async (): Promise<Activity[]> => {
             id: doc.id,
             ...data,
             userName: user.name || 'System Action',
-            userEmail: user.email || 'N/A',
             timestamp: timestamp,
         } as Activity;
     });

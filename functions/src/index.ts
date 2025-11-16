@@ -15,28 +15,25 @@ export const logActivity = functions.https.onCall(async (data, context) => {
     );
   }
 
-  const {action, status, description} = data;
+  const { actionType, status, details, pageModule, elementTarget } = data;
   const userId = context.auth.uid;
-  const ipAddress = context.rawRequest.ip;
+  const deviceIp = context.rawRequest.ip;
 
 
   // Validate required fields
-  if (!action || typeof action !== "string" || action.length > 100) {
+  if (!actionType || typeof actionType !== "string") {
     throw new functions.https.HttpsError(
-      "invalid-argument",
-      "The 'action' argument must be a string up to 100 characters.",
+      "invalid-argument", "The 'actionType' argument is required and must be a string.",
     );
   }
-  if (!status || (status !== "success" && status !== "failed")) {
+  if (!status || !["success", "failed", "info"].includes(status)) {
     throw new functions.https.HttpsError(
-      "invalid-argument",
-      "The 'status' argument must be either 'success' or 'failed'.",
+      "invalid-argument", "The 'status' argument must be 'success', 'failed', or 'info'.",
     );
   }
-  if (!description || typeof description !== "string" || description.length > 500) {
+  if (!details || typeof details !== "string" || details.length > 500) {
     throw new functions.https.HttpsError(
-      "invalid-argument",
-      "A 'description' argument must be a string up to 500 characters.",
+      "invalid-argument", "A 'details' argument must be a string up to 500 characters.",
     );
   }
 
@@ -44,11 +41,13 @@ export const logActivity = functions.https.onCall(async (data, context) => {
   try {
     await db.collection("activity").add({
       userId,
-      action,
+      actionType,
       status,
-      description,
+      details,
+      pageModule: pageModule || "N/A",
+      elementTarget: elementTarget || "N/A",
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
-      ipAddress: ipAddress || "N/A",
+      deviceIp: deviceIp || "N/A",
     });
     return {result: "Activity logged successfully."};
   } catch (error) {

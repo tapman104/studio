@@ -39,7 +39,12 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
         });
         
         // Log activity after successful creation
-        await logActivity({ action: 'User Registration', status: 'success', description: `New user signed up: ${email}` });
+        await logActivity({ 
+            actionType: 'CREATE', 
+            status: 'success', 
+            details: `New user signed up: ${email}`,
+            pageModule: 'SignupForm'
+        });
 
     } else {
         // Document exists, only update non-sensitive info if needed, but preserve the role
@@ -102,6 +107,13 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
   
     // Update Firestore document
     const userDocRef = doc(db, 'users', uid);
+    logActivity({
+        actionType: 'UPDATE',
+        status: 'success',
+        details: 'User profile updated.',
+        pageModule: 'UserProfilePage',
+        elementTarget: `user:${uid}`
+    });
     return setDoc(userDocRef, profileData, { merge: true }).catch(serverError => {
       const permissionError = new FirestorePermissionError({
         path: userDocRef.path,
@@ -125,7 +137,12 @@ export const addService = (service: Omit<Service, 'id'>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ action: 'Service Added', status: 'success', description: `New service created: ${service.name}` });
+    logActivity({ 
+        actionType: 'CREATE', 
+        status: 'success', 
+        details: `New service created: ${service.name}`,
+        pageModule: 'ServicesClient'
+    });
 };
 
 // This function is called from the client
@@ -140,7 +157,13 @@ export const updateService = (id: string, service: Partial<Service>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ action: 'Service Updated', status: 'success', description: `Service updated: ${service.name || id}` });
+    logActivity({
+        actionType: 'UPDATE',
+        status: 'success',
+        details: `Service updated: ${service.name || id}`,
+        pageModule: 'ServicesClient',
+        elementTarget: `service:${id}`
+    });
 };
 
 // This function is called from the client
@@ -154,7 +177,13 @@ export const deleteService = (id: string) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ action: 'Service Deleted', status: 'success', description: `Service deleted: ${id}` });
+    logActivity({ 
+        actionType: 'DELETE', 
+        status: 'success', 
+        details: `Service deleted: ${id}`,
+        pageModule: 'ServicesClient',
+        elementTarget: `service:${id}`
+    });
 };
 
 // This function is called from the client
@@ -174,7 +203,12 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ action: 'Order Created', status: 'success', description: `New order created by customer ${order.customerId}` });
+    logActivity({
+        actionType: 'CREATE',
+        status: 'success',
+        details: `New order created by customer ${order.customerId}`,
+        pageModule: 'NewOrderForm'
+    });
 };
 
 // This function is called from the client
@@ -189,7 +223,13 @@ export const updateOrderStatus = (id: string, newStatus: Order['status'], oldSta
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ action: 'Order Status Updated', status: 'success', description: `Order #${id} status changed from '${oldStatus}' to '${newStatus}'.` });
+    logActivity({
+        actionType: 'UPDATE',
+        status: 'success',
+        details: `Order #${id} status changed from '${oldStatus}' to '${newStatus}'.`,
+        pageModule: 'OrdersClient',
+        elementTarget: `order:${id}`
+    });
 };
 
 // This function is called from the client
@@ -204,7 +244,13 @@ export const updateUserRole = (uid: string, role: User['role']) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ action: 'User Role Updated', status: 'success', description: `User ${uid} role changed to ${role}` });
+    logActivity({
+        actionType: 'ADMIN_ACTION',
+        status: 'success',
+        details: `User ${uid} role changed to ${role}`,
+        pageModule: 'UsersClient',
+        elementTarget: `user:${uid}`
+    });
 };
 
 // This function is called from the client to trigger server-side user status change
@@ -220,7 +266,13 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
         throw serverError;
     });
     const action = disabled ? 'User Disabled' : 'User Enabled';
-    logActivity({ action, status: 'success', description: `User ${uid} was ${disabled ? 'disabled' : 'enabled'}` });
+    logActivity({
+        actionType: 'ADMIN_ACTION',
+        status: 'success',
+        details: `User ${uid} was ${disabled ? 'disabled' : 'enabled'}`,
+        pageModule: 'UsersClient',
+        elementTarget: `user:${uid}`
+    });
 };
 
 export const getCustomerOrders = async (customerId: string): Promise<Order[]> => {
@@ -316,7 +368,12 @@ export const createMissingUserDoc = (uid: string, email: string | null, name: st
         throw serverError;
     });
 
-    logActivity({ action: 'User Doc Created', status: 'success', description: `Missing Firestore doc created for user ${uid}` });
+    logActivity({ 
+        actionType: 'CREATE', 
+        status: 'success', 
+        details: `Missing Firestore doc created for user ${uid}`,
+        pageModule: 'UserDebugTool'
+    });
 }
 
 export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
@@ -334,12 +391,22 @@ export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({ action: 'Ledger Entry Added', status: 'success', description: `New ledger entry: ${entry.description}` });
+    logActivity({
+        actionType: 'CREATE',
+        status: 'success',
+        details: `New ledger entry: ${entry.description}`,
+        pageModule: 'LedgerClient'
+    });
 };
 
 export const updateSiteFooterConfig = async (data: SiteFooterConfig) => {
     const footerDocRef = doc(db, 'siteConfig', 'footer');
-    
+    logActivity({
+        actionType: 'SETTINGS_CHANGE',
+        status: 'success',
+        details: 'Footer settings updated.',
+        pageModule: 'SettingsClient',
+    });
     return setDoc(footerDocRef, data, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: footerDocRef.path,
@@ -353,7 +420,12 @@ export const updateSiteFooterConfig = async (data: SiteFooterConfig) => {
 
 export const updateSiteLegalConfig = async (data: LegalContentConfig) => {
     const legalDocRef = doc(db, 'siteConfig', 'legal');
-    
+    logActivity({
+        actionType: 'SETTINGS_CHANGE',
+        status: 'success',
+        details: 'Legal content updated.',
+        pageModule: 'SettingsClient',
+    });
     return setDoc(legalDocRef, data, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: legalDocRef.path,

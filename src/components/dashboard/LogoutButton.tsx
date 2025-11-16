@@ -21,14 +21,22 @@ export function LogoutButton() {
     const userEmail = user?.email;
     try {
       await signOut(auth);
-      await logActivity({ action: 'User Logout', status: 'success', description: `User logged out: ${userEmail}` });
+      await logActivity({ 
+        actionType: 'LOGOUT', 
+        status: 'success', 
+        details: `User logged out: ${userEmail}` 
+      });
       toast({
         title: 'Logged Out',
         description: 'You have been successfully logged out.',
       });
       router.push('/login');
     } catch (error) {
-        await logActivity({ action: 'User Logout', status: 'failed', description: `Logout failed for ${userEmail}: ${error}` });
+        await logActivity({ 
+          actionType: 'LOGOUT', 
+          status: 'failed', 
+          details: `Logout failed for ${userEmail}: ${error}` 
+        });
       toast({
         variant: 'destructive',
         title: 'Logout Failed',

@@ -75,7 +75,12 @@ export default function SignupForm() {
       });
       router.push('/account');
     } catch (error: any) {
-      await logActivity({ action: 'User Registration', status: 'failed', description: `Signup attempt failed for ${values.email}: ${error.message}` });
+      await logActivity({ 
+        actionType: 'CREATE', 
+        status: 'failed', 
+        details: `Signup attempt failed for ${values.email}: ${error.message}`,
+        pageModule: 'SignupForm'
+      });
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
@@ -100,7 +105,12 @@ export default function SignupForm() {
     } catch (error: any) {
         // Don't show an error toast if the user simply closed the popup
       if (error.code !== 'auth/popup-closed-by-user') {
-        await logActivity({ action: 'User Registration (Google)', status: 'failed', description: `Google Signup attempt failed: ${error.message}` });
+        await logActivity({ 
+          actionType: 'CREATE', 
+          status: 'failed', 
+          details: `Google Signup attempt failed: ${error.message}`,
+          pageModule: 'SignupForm'
+        });
         toast({
             variant: 'destructive',
             title: 'Google Sign-In Failed',

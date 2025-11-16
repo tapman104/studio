@@ -1,3 +1,4 @@
+
 import type { User as FirebaseUser } from 'firebase/auth';
 
 export interface User extends Omit<FirebaseUser, 'role'> {
@@ -39,12 +40,13 @@ export interface Activity {
   id: string;
   userId: string;
   userName: string;
-  action: string;
+  actionType: "LOGIN" | "LOGOUT" | "CREATE" | "UPDATE" | "DELETE" | "VIEW" | "CLICK" | "NAVIGATION" | "FORM_SUBMIT" | "UPLOAD" | "DOWNLOAD" | "ERROR" | "SETTINGS_CHANGE" | "ADMIN_ACTION" | "API_CALL";
   timestamp: Date;
-  status: 'success' | 'failed';
-  ipAddress?: string;
-  page?: string;
-  details?: string;
+  status: 'success' | 'failed' | 'info';
+  pageModule?: string;
+  elementTarget?: string;
+  details: string;
+  deviceIp?: string;
 };
 
 export type LedgerEntry = {
@@ -56,9 +58,11 @@ export type LedgerEntry = {
 };
 
 export type LogActivity = (data: {
-    action: string;
-    status: 'success' | 'failed';
-    description: string;
+    actionType: Activity['actionType'];
+    status: Activity['status'];
+    details: string;
+    pageModule?: string;
+    elementTarget?: string;
 }) => Promise<void>;
 
 export type SiteFooterConfig = {
