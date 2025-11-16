@@ -18,6 +18,7 @@ import { Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { createUserInFirestore } from '@/lib/firebase/firestore.client';
 import { httpsCallable } from 'firebase/functions';
+import type { LogActivityData } from '@/types';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -45,7 +46,7 @@ const GoogleIcon = () => (
     </svg>
   );
 
-const logActivity = httpsCallable(functions, 'logActivity');
+const logActivity = httpsCallable<LogActivityData>(functions, 'logActivity');
 
 export default function LoginForm() {
   const router = useRouter();
@@ -66,11 +67,9 @@ export default function LoginForm() {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       await logActivity({ 
-        actionType: 'LOGIN', 
+        action: 'user-login',
         status: 'success', 
-        details: `User ${userCredential.user.email} logged in with email.`,
-        pageModule: 'LoginForm',
-        elementTarget: 'SignInButton'
+        details: { method: 'email', email: userCredential.user.email }
       });
       toast({
         title: 'Login Successful',
@@ -79,11 +78,9 @@ export default function LoginForm() {
       router.push('/account');
     } catch (error: any) {
       await logActivity({ 
-        actionType: 'LOGIN', 
+        action: 'user-login', 
         status: 'failed', 
-        details: `Login attempt failed for ${values.email}: ${error.message}`,
-        pageModule: 'LoginForm',
-        elementTarget: 'SignInButton'
+        details: { method: 'email', email: values.email, error: error.message }
        });
       toast({
         variant: 'destructive',
@@ -103,11 +100,9 @@ export default function LoginForm() {
       // Ensure user document exists before redirecting
       await createUserInFirestore(result.user.uid, result.user.email || '', result.user.displayName || '');
       await logActivity({ 
-        actionType: 'LOGIN', 
+        action: 'user-login',
         status: 'success', 
-        details: `User ${result.user.email} logged in with Google.`,
-        pageModule: 'LoginForm',
-        elementTarget: 'GoogleSignInButton'
+        details: { method: 'google', email: result.user.email }
       });
       toast({
         title: 'Login Successful',
@@ -118,11 +113,9 @@ export default function LoginForm() {
       // Don't show an error toast if the user simply closed the popup
       if (error.code !== 'auth/popup-closed-by-user') {
         await logActivity({ 
-          actionType: 'LOGIN', 
+          action: 'user-login',
           status: 'failed', 
-          details: `Google Sign-In failed: ${error.message}`,
-          pageModule: 'LoginForm',
-          elementTarget: 'GoogleSignInButton'
+          details: { method: 'google', error: error.message }
         });
         toast({
             variant: 'destructive',

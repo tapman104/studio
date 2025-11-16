@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { Separator } from '../ui/separator';
 import { httpsCallable } from 'firebase/functions';
+import type { LogActivityData } from '@/types';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -46,7 +47,7 @@ const GoogleIcon = () => (
     </svg>
   );
 
-const logActivity = httpsCallable(functions, 'logActivity');
+const logActivity = httpsCallable<LogActivityData>(functions, 'logActivity');
 
 export default function SignupForm() {
   const router = useRouter();
@@ -76,11 +77,9 @@ export default function SignupForm() {
       router.push('/account');
     } catch (error: any) {
       await logActivity({ 
-        actionType: 'CREATE', 
+        action: 'user-signup', 
         status: 'failed', 
-        details: `Signup attempt failed for ${values.email}: ${error.message}`,
-        pageModule: 'SignupForm',
-        elementTarget: 'SignUpButton'
+        details: { method: 'email', email: values.email, error: error.message }
       });
       toast({
         variant: 'destructive',
@@ -107,11 +106,9 @@ export default function SignupForm() {
         // Don't show an error toast if the user simply closed the popup
       if (error.code !== 'auth/popup-closed-by-user') {
         await logActivity({ 
-          actionType: 'CREATE', 
+          action: 'user-signup', 
           status: 'failed', 
-          details: `Google Signup attempt failed: ${error.message}`,
-          pageModule: 'SignupForm',
-          elementTarget: 'GoogleSignUpButton'
+          details: { method: 'google', error: error.message }
         });
         toast({
             variant: 'destructive',

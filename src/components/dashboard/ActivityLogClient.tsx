@@ -57,28 +57,23 @@ export default function ActivityLogClient({ initialLogs }: ActivityLogClientProp
                     <TableCell>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <span className="underline cursor-pointer">{log.userName || 'System'}</span>
+                                <span className="underline cursor-pointer">{log.userEmail || 'System'}</span>
                             </TooltipTrigger>
                             <TooltipContent>
                                 <p>UID: {log.userId}</p>
                             </TooltipContent>
                         </Tooltip>
                     </TableCell>
-                    <TableCell className="font-medium">{log.actionType}</TableCell>
+                    <TableCell className="font-medium">{log.action}</TableCell>
                     <TableCell>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <span className="truncate max-w-[200px] inline-block">{log.details}</span>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{log.details}</p>
-                            </TooltipContent>
-                        </Tooltip>
+                        <pre className="text-xs bg-muted p-2 rounded-md max-w-[300px] overflow-x-auto">
+                            {JSON.stringify(log.details, null, 2)}
+                        </pre>
                     </TableCell>
                     <TableCell>
                     <Badge variant={getStatusVariant(log.status)} className="capitalize">{log.status}</Badge>
                     </TableCell>
-                    <TableCell>{log.deviceIp || 'N/A'}</TableCell>
+                    <TableCell>{log.ipAddress || 'N/A'}</TableCell>
                 </TableRow>
                 ))}
             </TableBody>

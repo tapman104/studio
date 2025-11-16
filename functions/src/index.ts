@@ -15,15 +15,16 @@ export const logActivity = functions.https.onCall(async (data, context) => {
     );
   }
 
-  const { actionType, status, details, pageModule, elementTarget } = data;
+  const { action, status, details } = data;
   const userId = context.auth.uid;
-  const deviceIp = context.rawRequest.ip;
+  const userEmail = context.auth.token.email;
+  const ipAddress = context.rawRequest.ip;
 
 
   // Validate required fields
-  if (!actionType || typeof actionType !== "string") {
+  if (!action || typeof action !== "string") {
     throw new functions.https.HttpsError(
-      "invalid-argument", "The 'actionType' argument is required and must be a string.",
+      "invalid-argument", "The 'action' argument is required and must be a string.",
     );
   }
   if (!status || !["success", "failed", "info"].includes(status)) {
@@ -31,9 +32,9 @@ export const logActivity = functions.https.onCall(async (data, context) => {
       "invalid-argument", "The 'status' argument must be 'success', 'failed', or 'info'.",
     );
   }
-  if (!details || typeof details !== "string" || details.length > 500) {
+  if (!details || typeof details !== "object") {
     throw new functions.https.HttpsError(
-      "invalid-argument", "A 'details' argument must be a string up to 500 characters.",
+      "invalid-argument", "The 'details' argument must be an object.",
     );
   }
 
@@ -41,13 +42,12 @@ export const logActivity = functions.https.onCall(async (data, context) => {
   try {
     await db.collection("activity").add({
       userId,
-      actionType,
+      userEmail,
+      action,
       status,
       details,
-      pageModule: pageModule || "N/A",
-      elementTarget: elementTarget || "N/A",
       timestamp: admin.firestore.FieldValue.serverTimestamp(),
-      deviceIp: deviceIp || "N/A",
+      ipAddress: ipAddress || "N/A",
     });
     return {result: "Activity logged successfully."};
   } catch (error) {

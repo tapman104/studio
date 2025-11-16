@@ -68,19 +68,14 @@ export const getUsers = async (): Promise<User[]> => {
 export const getActivityLogs = async (): Promise<Activity[]> => {
     if (!adminDb) return [];
     const activityCol = adminDb.collection('activity').orderBy('timestamp', 'desc');
-    const usersCol = adminDb.collection('users');
-    const [activitySnapshot, usersSnapshot] = await Promise.all([activityCol.get(), usersCol.get()]);
-    
-    const users = Object.fromEntries(usersSnapshot.docs.map(doc => [doc.id, doc.data()]));
+    const activitySnapshot = await activityCol.get();
 
     return activitySnapshot.docs.map(doc => {
         const data = doc.data();
         const timestamp = (data.timestamp as FirebaseFirestore.Timestamp).toDate();
-        const user = users[data.userId] || {};
         return {
             id: doc.id,
             ...data,
-            userName: user.name || 'System Action',
             timestamp: timestamp,
         } as Activity;
     });

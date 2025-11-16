@@ -3,13 +3,13 @@
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db, functions, auth } from './config';
 import { updateProfile } from 'firebase/auth';
-import type { Service, Order, User, LedgerEntry, SiteFooterConfig, LegalContentConfig } from '@/types';
+import type { Service, Order, User, LedgerEntry, SiteFooterConfig, LegalContentConfig, LogActivityData } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 import { httpsCallable } from 'firebase/functions';
 
 // Helper function to call the logActivity Cloud Function
-const logActivity = httpsCallable(functions, 'logActivity');
+const logActivity = httpsCallable<LogActivityData>(functions, 'logActivity');
 
 // This function is called from the client (Signup/Login forms)
 export const createUserInFirestore = async (uid: string, email: string | null, name: string | null) => {
@@ -40,10 +40,9 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
         
         // Log activity after successful creation
         await logActivity({ 
-            actionType: 'CREATE', 
+            action: 'user-signup', 
             status: 'success', 
-            details: `New user signed up: ${email}`,
-            pageModule: 'SignupForm'
+            details: { email: email, name: name }
         });
 
     } else {
@@ -108,11 +107,9 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
     // Update Firestore document
     const userDocRef = doc(db, 'users', uid);
     logActivity({
-        actionType: 'UPDATE',
+        action: 'user-profile-update',
         status: 'success',
-        details: 'User profile updated.',
-        pageModule: 'UserProfilePage',
-        elementTarget: `user:${uid}`
+        details: { userId: uid, updatedFields: Object.keys(profileData) }
     });
     return setDoc(userDocRef, profileData, { merge: true }).catch(serverError => {
       const permissionError = new FirestorePermissionError({
@@ -138,10 +135,9 @@ export const addService = (service: Omit<Service, 'id'>) => {
         throw serverError;
     });
     logActivity({ 
-        actionType: 'CREATE', 
+        action: 'service-create',
         status: 'success', 
-        details: `New service created: ${service.name}`,
-        pageModule: 'ServicesClient'
+        details: { name: service.name, price: service.price }
     });
 };
 
@@ -158,11 +154,9 @@ export const updateService = (id: string, service: Partial<Service>) => {
         throw serverError;
     });
     logActivity({
-        actionType: 'UPDATE',
+        action: 'service-update',
         status: 'success',
-        details: `Service updated: ${service.name || id}`,
-        pageModule: 'ServicesClient',
-        elementTarget: `service:${id}`
+        details: { serviceId: id, updatedFields: Object.keys(service) }
     });
 };
 
@@ -178,11 +172,9 @@ export const deleteService = (id: string) => {
         throw serverError;
     });
     logActivity({ 
-        actionType: 'DELETE', 
+        action: 'service-delete',
         status: 'success', 
-        details: `Service deleted: ${id}`,
-        pageModule: 'ServicesClient',
-        elementTarget: `service:${id}`
+        details: { serviceId: id }
     });
 };
 
@@ -204,10 +196,9 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
         throw serverError;
     });
     logActivity({
-        actionType: 'CREATE',
+        action: 'order-create',
         status: 'success',
-        details: `New order created by customer ${order.customerId}`,
-        pageModule: 'NewOrderForm'
+        details: { customerId: order.customerId, serviceId: order.serviceId }
     });
 };
 
@@ -224,11 +215,9 @@ export const updateOrderStatus = (id: string, newStatus: Order['status'], oldSta
         throw serverError;
     });
     logActivity({
-        actionType: 'UPDATE',
+        action: 'order-status-update',
         status: 'success',
-        details: `Order #${id} status changed from '${oldStatus}' to '${newStatus}'.`,
-        pageModule: 'OrdersClient',
-        elementTarget: `order:${id}`
+        details: { orderId: id, oldStatus: oldStatus, newStatus: newStatus }
     });
 };
 
@@ -245,11 +234,9 @@ export const updateUserRole = (uid: string, role: User['role']) => {
         throw serverError;
     });
     logActivity({
-        actionType: 'ADMIN_ACTION',
+        action: 'admin-role-change',
         status: 'success',
-        details: `User ${uid} role changed to ${role}`,
-        pageModule: 'UsersClient',
-        elementTarget: `user:${uid}`
+        details: { userId: uid, newRole: role }
     });
 };
 
@@ -265,13 +252,10 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    const action = disabled ? 'User Disabled' : 'User Enabled';
     logActivity({
-        actionType: 'ADMIN_ACTION',
+        action: 'admin-user-status-change',
         status: 'success',
-        details: `User ${uid} was ${disabled ? 'disabled' : 'enabled'}`,
-        pageModule: 'UsersClient',
-        elementTarget: `user:${uid}`
+        details: { userId: uid, disabled: disabled }
     });
 };
 
@@ -369,10 +353,9 @@ export const createMissingUserDoc = (uid: string, email: string | null, name: st
     });
 
     logActivity({ 
-        actionType: 'CREATE', 
+        action: 'admin-create-missing-doc',
         status: 'success', 
-        details: `Missing Firestore doc created for user ${uid}`,
-        pageModule: 'UserDebugTool'
+        details: { userId: uid }
     });
 }
 
@@ -392,20 +375,18 @@ export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
         throw serverError;
     });
     logActivity({
-        actionType: 'CREATE',
+        action: 'ledger-entry-create',
         status: 'success',
-        details: `New ledger entry: ${entry.description}`,
-        pageModule: 'LedgerClient'
+        details: { type: entry.type, amount: entry.amount, description: entry.description }
     });
 };
 
 export const updateSiteFooterConfig = async (data: SiteFooterConfig) => {
     const footerDocRef = doc(db, 'siteConfig', 'footer');
     logActivity({
-        actionType: 'SETTINGS_CHANGE',
+        action: 'settings-footer-update',
         status: 'success',
-        details: 'Footer settings updated.',
-        pageModule: 'SettingsClient',
+        details: { updatedFields: Object.keys(data) }
     });
     return setDoc(footerDocRef, data, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
@@ -421,10 +402,9 @@ export const updateSiteFooterConfig = async (data: SiteFooterConfig) => {
 export const updateSiteLegalConfig = async (data: LegalContentConfig) => {
     const legalDocRef = doc(db, 'siteConfig', 'legal');
     logActivity({
-        actionType: 'SETTINGS_CHANGE',
+        action: 'settings-legal-update',
         status: 'success',
-        details: 'Legal content updated.',
-        pageModule: 'SettingsClient',
+        details: { updatedFields: Object.keys(data) }
     });
     return setDoc(legalDocRef, data, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({

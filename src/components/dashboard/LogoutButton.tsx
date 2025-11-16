@@ -9,8 +9,9 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { LogOut } from 'lucide-react';
 import { httpsCallable } from 'firebase/functions';
 import { useAuth } from '@/hooks/use-auth';
+import type { LogActivityData } from '@/types';
 
-const logActivity = httpsCallable(functions, 'logActivity');
+const logActivity = httpsCallable<LogActivityData>(functions, 'logActivity');
 
 export function LogoutButton() {
   const router = useRouter();
@@ -22,22 +23,20 @@ export function LogoutButton() {
     try {
       await signOut(auth);
       await logActivity({ 
-        actionType: 'LOGOUT', 
+        action: 'user-logout',
         status: 'success', 
-        details: `User logged out: ${userEmail}`,
-        pageModule: 'DashboardLayout'
+        details: { email: userEmail }
       });
       toast({
         title: 'Logged Out',
         description: 'You have been successfully logged out.',
       });
       router.push('/login');
-    } catch (error) {
+    } catch (error: any) {
         await logActivity({ 
-          actionType: 'LOGOUT', 
+          action: 'user-logout',
           status: 'failed', 
-          details: `Logout failed for ${userEmail}: ${error}`,
-          pageModule: 'DashboardLayout'
+          details: { email: userEmail, error: error.message }
         });
       toast({
         variant: 'destructive',

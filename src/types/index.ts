@@ -39,14 +39,12 @@ export type Order = {
 export interface Activity {
   id: string;
   userId: string;
-  userName?: string;
-  actionType: "LOGIN" | "LOGOUT" | "CREATE" | "UPDATE" | "DELETE" | "VIEW" | "CLICK" | "NAVIGATION" | "FORM_SUBMIT" | "UPLOAD" | "DOWNLOAD" | "ERROR" | "SETTINGS_CHANGE" | "ADMIN_ACTION" | "API_CALL";
+  userEmail?: string;
+  action: string;
   timestamp: Date;
   status: 'success' | 'failed' | 'info';
-  pageModule?: string;
-  elementTarget?: string;
-  details: string;
-  deviceIp?: string;
+  details: object;
+  ipAddress?: string;
 };
 
 export type LedgerEntry = {
@@ -57,13 +55,11 @@ export type LedgerEntry = {
     date: Date;
 };
 
-export type LogActivity = (data: {
-    actionType: Activity['actionType'];
+export type LogActivityData = {
+    action: Activity['action'];
     status: Activity['status'];
-    details: string;
-    pageModule?: string;
-    elementTarget?: string;
-}) => Promise<void>;
+    details: object;
+};
 
 export type SiteFooterConfig = {
   aboutTitle?: string;
