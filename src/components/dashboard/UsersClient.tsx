@@ -156,12 +156,9 @@ export default function UsersClient() {
                         </Select>
                     </TableCell>
                     <TableCell className="text-center">
-                        <Switch
-                          checked={!user.disabled}
-                          onCheckedChange={(checked) => handleStatusChange(user.uid, !checked)}
-                          aria-label={user.disabled ? 'Activate user' : 'Deactivate user'}
-                          disabled={currentUser?.uid === user.uid}
-                        />
+                       <Badge variant={user.disabled ? 'secondary' : 'default'} className="capitalize">
+                            {user.disabled ? 'Inactive' : 'Active'}
+                        </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                         <DropdownMenu>
@@ -174,6 +171,16 @@ export default function UsersClient() {
                             <DropdownMenuContent align="end">
                                 <DropdownMenuItem disabled>Edit</DropdownMenuItem>
                                 <DropdownMenuItem disabled>View Details</DropdownMenuItem>
+                                <DropdownMenuItem>
+                                     <Switch
+                                        id={`status-switch-${user.uid}`}
+                                        className="mr-2"
+                                        checked={!user.disabled}
+                                        onCheckedChange={(checked) => handleStatusChange(user.uid, !checked)}
+                                        disabled={currentUser?.uid === user.uid}
+                                    />
+                                    <label htmlFor={`status-switch-${user.uid}`}>{user.disabled ? 'Activate' : 'Deactivate'}</label>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem disabled className="text-destructive">Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
