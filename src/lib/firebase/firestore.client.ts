@@ -18,17 +18,21 @@ export const logActivity = (data: LogActivityData) => {
     if (!user) return; // Don't log if user is not signed in
 
     const activityCollection = collection(db, 'activity');
-    addDoc(activityCollection, {
+    const activityData = {
         userId: user.uid,
         user: user.email,
         timestamp: serverTimestamp(),
         ipAddress: null, // Cannot be reliably determined on the client
         ...data,
-    }).catch(error => {
-        // Silently fail but log to console in dev for debugging
-        if (process.env.NODE_ENV === 'development') {
-            console.error("Failed to log activity:", error);
-        }
+    };
+
+    addDoc(activityCollection, activityData).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: activityCollection.path,
+            operation: 'create',
+            requestResourceData: activityData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
     });
 };
 
