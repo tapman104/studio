@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import type { User } from '@/types';
 import { useUsers } from '@/hooks/use-users';
 import {
@@ -37,17 +37,30 @@ export default function UsersClient() {
   const { user: currentUser } = useAuth();
   const { users, loading } = useUsers();
   const { toast } = useToast();
+  const [searchQuery, setSearchQuery] = useState('');
   
   const isViewingAdmin = currentUser?.role === 'admin';
 
   // Dummy user data for UI design
-  const displayUsers: User[] = loading ? [] : (users.length > 0 ? users : [
+  const dummyUsers: User[] = [
     { uid: '1', name: 'Riddhish N', email: 'riddhish@example.com', role: 'admin', disabled: false, photoURL: 'https://picsum.photos/seed/1/40/40' },
     { uid: '2', name: 'Jane Doe', email: 'jane@example.com', role: 'customer', disabled: false, photoURL: 'https://picsum.photos/seed/2/40/40' },
     { uid: '3', name: 'Jim Beam', email: 'jim@example.com', role: 'distributor', disabled: true, photoURL: 'https://picsum.photos/seed/3/40/40' },
     { uid: '4', name: 'Jack Daniels', email: 'jack@example.com', role: 'prime_member', disabled: false, photoURL: 'https://picsum.photos/seed/4/40/40' },
     { uid: '5', name: 'Johnny Walker', email: 'johnny@example.com', role: 'premium_reseller', disabled: false, photoURL: 'https://picsum.photos/seed/5/40/40' },
-  ]);
+  ];
+
+  const sourceUsers = users.length > 0 ? users : dummyUsers;
+
+  const filteredUsers = useMemo(() => {
+    if (!searchQuery) return sourceUsers;
+    return sourceUsers.filter(user => {
+      const name = user.name || user.displayName || '';
+      const email = user.email || '';
+      return name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+             email.toLowerCase().includes(searchQuery.toLowerCase());
+    });
+  }, [sourceUsers, searchQuery]);
 
   const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -186,15 +199,19 @@ export default function UsersClient() {
                     <TabsTrigger value="admin">Admin</TabsTrigger>
                 </TabsList>
                 <div className="w-full max-w-sm">
-                    <Input placeholder="Search by name or email…" />
+                    <Input 
+                      placeholder="Search by name or email…"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
                 </div>
             </div>
-            <TabsContent value="all">{renderTable(displayUsers)}</TabsContent>
-            <TabsContent value="customer">{renderTable(displayUsers.filter(u => u.role === 'customer'))}</TabsContent>
-            <TabsContent value="distributor">{renderTable(displayUsers.filter(u => u.role === 'distributor'))}</TabsContent>
-            <TabsContent value="premium_reseller">{renderTable(displayUsers.filter(u => u.role === 'premium_reseller'))}</TabsContent>
-            <TabsContent value="prime_member">{renderTable(displayUsers.filter(u => u.role === 'prime_member'))}</TabsContent>
-            <TabsContent value="admin">{renderTable(displayUsers.filter(u => u.role === 'admin'))}</TabsContent>
+            <TabsContent value="all">{renderTable(filteredUsers)}</TabsContent>
+            <TabsContent value="customer">{renderTable(filteredUsers.filter(u => u.role === 'customer'))}</TabsContent>
+            <TabsContent value="distributor">{renderTable(filteredUsers.filter(u => u.role === 'distributor'))}</TabsContent>
+            <TabsContent value="premium_reseller">{renderTable(filteredUsers.filter(u => u.role === 'premium_reseller'))}</TabsContent>
+            <TabsContent value="prime_member">{renderTable(filteredUsers.filter(u => u.role === 'prime_member'))}</TabsContent>
+            <TabsContent value="admin">{renderTable(filteredUsers.filter(u => u.role === 'admin'))}</TabsContent>
         </Tabs>
     </div>
   );
