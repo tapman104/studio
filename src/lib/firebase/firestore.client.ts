@@ -11,6 +11,7 @@ import { FirestorePermissionError } from './errors';
 export const logActivity = (logData: LogActivityData) => {
     const user = auth.currentUser;
     // If no user, we can't write a log that passes security rules.
+    // This is not an error, just a condition where logging is not possible.
     if (!user) {
         console.warn("LogActivity called without a signed-in user. Log was not sent.");
         return;
