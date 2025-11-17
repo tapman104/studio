@@ -6,7 +6,7 @@ export interface User extends Omit<FirebaseUser, 'role'> {
   email?: string | null;
   name?: string | null;
   displayName?: string | null;
-  role?: 'admin' | 'staff' | 'customer';
+  role?: 'admin' | 'staff' | 'customer' | 'distributor' | 'premium_reseller' | 'prime_member';
   disabled?: boolean;
   phoneNumber?: string | null;
   photoURL?: string | null;
@@ -44,11 +44,43 @@ export type LedgerEntry = {
     date: Date;
 };
 
+export type ActivityAction = 
+  // User auth
+  | 'user-login'
+  | 'user-logout'
+  | 'user-signup' // alias for user-created
+  | 'user-created'
+  | 'user-deleted'
+  | 'email-verified'
+  | 'password-reset-requested'
+  | 'password-reset-completed'
+  // User profile
+  | 'user-profile-update'
+  // User status by admin
+  | 'admin-user-role-change'
+  | 'admin-user-status-change' // general status
+  | 'user-promoted'
+  | 'user-demoted'
+  | 'user-banned'
+  | 'user-unbanned'
+  | 'user-suspended'
+  | 'user-unsuspended'
+  | 'admin-create-user-doc'
+  // Service management
+  | 'service-create'
+  | 'service-update'
+  | 'service-delete'
+  // Order management
+  | 'order-create'
+  | 'order-status-update'
+  // System events
+  | 'system-event'
+
 export type Activity = {
   id: string;
   userId: string;
   user?: string; // email
-  action: string;
+  action: ActivityAction;
   status: 'success' | 'failure' | 'info';
   details?: Record<string, any>;
   ipAddress?: string | null;

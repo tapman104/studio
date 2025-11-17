@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import type { Activity } from '@/types';
+import type { Activity, ActivityAction } from '@/types';
 import {
   Table,
   TableBody,
@@ -25,6 +25,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Eye, Loader2 } from 'lucide-react';
 
 const LOG_PAGE_SIZE = 25;
+
+const ALL_POSSIBLE_ACTIONS: ActivityAction[] = [
+    'user-login', 'user-logout', 'user-signup', 'user-created', 'user-deleted', 'email-verified', 
+    'password-reset-requested', 'password-reset-completed', 'user-profile-update', 
+    'admin-user-role-change', 'admin-user-status-change', 'user-promoted', 'user-demoted', 
+    'user-banned', 'user-unbanned', 'user-suspended', 'user-unsuspended', 'admin-create-user-doc',
+    'service-create', 'service-update', 'service-delete', 'order-create', 'order-status-update',
+    'system-event'
+];
 
 function JsonViewer({ data }: { data: object }) {
     return (
@@ -57,9 +66,9 @@ function ActivityLogRow({ log }: { log: Activity }) {
   };
 
   const getActionBadgeVariant = (action: string): "default" | "destructive" | "secondary" | "outline" => {
-    if (action.includes('delete') || action.includes('remove')) return 'destructive';
+    if (action.includes('delete') || action.includes('remove') || action.includes('banned')) return 'destructive';
     if (action.includes('create') || action.includes('login') || action.includes('signup')) return 'default';
-    if (action.includes('update') || action.includes('change')) return 'secondary';
+    if (action.includes('update') || action.includes('change') || action.includes('promote')) return 'secondary';
     return 'outline';
   }
 
@@ -100,11 +109,6 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
   const [userFilter, setUserFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [actionFilter, setActionFilter] = useState('all');
-
-  const allActions = useMemo(() => {
-    const actions = new Set(logs.map(log => log.action));
-    return Array.from(actions);
-  }, [logs]);
 
   const filteredLogs = useMemo(() => {
     return logs.filter(log => {
@@ -189,7 +193,7 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="all">All Actions</SelectItem>
-                    {allActions.map(action => (
+                    {ALL_POSSIBLE_ACTIONS.sort().map(action => (
                         <SelectItem key={action} value={action}>{action.replace(/-/g, ' ')}</SelectItem>
                     ))}
                 </SelectContent>
