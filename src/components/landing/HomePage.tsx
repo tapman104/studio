@@ -47,7 +47,7 @@ function Footer() {
     if (loading) {
       return (
         <footer id="footer-section" className="footer">
-            <div className="container mx-auto px-6">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <Skeleton className="h-[150px] w-full" />
             </div>
         </footer>
@@ -65,7 +65,7 @@ function Footer() {
 
     return (
         <footer id="footer-section" className="footer">
-            <div className="container mx-auto px-6">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
                     {/* About Section */}
                     <div className="md:col-span-2">
@@ -117,60 +117,62 @@ function HomePageContent() {
   return (
     <div className="bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container h-14 flex items-center">
-          <Link href="/" className="flex items-center gap-2 font-bold font-headline text-lg">
-            <Smartphone className="h-6 w-6 text-primary" />
-            <span>4u care</span>
-          </Link>
-          <nav className="ml-auto hidden md:flex items-center gap-6 text-sm font-medium">
-            <Link className="transition-colors hover:text-primary" href="#hero">Home</Link>
-            <Link className="transition-colors hover:text-primary" href="#features">About Us</Link>
-            <Link className="transition-colors hover:text-primary" href="#footer-section">Contact</Link>
-          </nav>
-          <div className="ml-4 flex items-center">
-              {!loading && (
-                user ? (
-                   <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="secondary" size="icon" className="rounded-full">
-                        <Avatar>
-                          <AvatarImage src={user?.photoURL || undefined} />
-                          <AvatarFallback>{user?.displayName ? getInitials(user.displayName) : 'U'}</AvatarFallback>
-                        </Avatar>
-                        <span className="sr-only">Toggle user menu</span>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem asChild className="cursor-pointer">
-                        <Link href="/account"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild className="cursor-pointer">
-                          <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
-                      </DropdownMenuItem>
-                       {user?.role === 'admin' && (
-                          <DropdownMenuItem asChild className="cursor-pointer">
-                              <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
-                          </DropdownMenuItem>
-                      )}
-                      <DropdownMenuSeparator />
-                      <ThemeSwitcher />
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                ) : (
-                  <Button asChild>
-                     <Link href="/login"><LogIn className="mr-2 h-4 w-4" />Login</Link>
-                  </Button>
-                )
-              )}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="h-14 flex items-center">
+                <Link href="/" className="flex items-center gap-2 font-bold font-headline text-lg">
+                    <Smartphone className="h-6 w-6 text-primary" />
+                    <span>4u care</span>
+                </Link>
+                <nav className="ml-auto hidden md:flex items-center gap-6 text-sm font-medium">
+                    <Link className="transition-colors hover:text-primary" href="#hero">Home</Link>
+                    <Link className="transition-colors hover:text-primary" href="#features">About Us</Link>
+                    <Link className="transition-colors hover:text-primary" href="#footer-section">Contact</Link>
+                </nav>
+                <div className="ml-4 flex items-center">
+                    {!loading && (
+                        user ? (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                            <Button variant="secondary" size="icon" className="rounded-full">
+                                <Avatar>
+                                <AvatarImage src={user?.photoURL || undefined} />
+                                <AvatarFallback>{user?.displayName ? getInitials(user.displayName) : 'U'}</AvatarFallback>
+                                </Avatar>
+                                <span className="sr-only">Toggle user menu</span>
+                            </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem asChild className="cursor-pointer">
+                                <Link href="/account"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild className="cursor-pointer">
+                                <Link href={`/${user?.role}/profile`}><User className="mr-2 h-4 w-4" />Profile</Link>
+                            </DropdownMenuItem>
+                            {user?.role === 'admin' && (
+                                <DropdownMenuItem asChild className="cursor-pointer">
+                                    <Link href="/admin"><Shield className="mr-2 h-4 w-4" />Admin Panel</Link>
+                                </DropdownMenuItem>
+                            )}
+                            <DropdownMenuSeparator />
+                            <ThemeSwitcher />
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        ) : (
+                        <Button asChild>
+                            <Link href="/login"><LogIn className="mr-2 h-4 w-4" />Login</Link>
+                        </Button>
+                        )
+                    )}
+                    </div>
+                </div>
             </div>
-        </div>
       </header>
 
       <main>
         <section id="hero" className="w-full py-12 md:py-16 lg:py-20 bg-background">
-          <div className="container px-4 md:px-6">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center">
               <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">Welcome to 4u care</h1>
               <p className="mt-4 text-lg md:text-xl text-muted-foreground animate-fade-in-up">Your one-stop solution for all software &amp; hardware needs.</p>
@@ -184,7 +186,7 @@ function HomePageContent() {
         </section>
         
         <section id="features" className="w-full py-12 md:py-16 lg:py-20 bg-muted">
-          <div className="container px-4 md:px-6">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold font-headline">Our Core Services</h2>
             </div>
@@ -230,3 +232,5 @@ export default function HomePage() {
       </AuthProvider>
     );
   }
+
+    
