@@ -56,15 +56,13 @@
       "type": "object",
       "properties": {
         "userId": { "type": "string", "description": "The ID of the user (or 'anonymous')." },
-        "actionType": { "type": "string", "enum": ["LOGIN", "LOGOUT", "CREATE", "UPDATE", "DELETE", "VIEW", "CLICK", "NAVIGATION", "FORM_SUBMIT", "UPLOAD", "DOWNLOAD", "ERROR", "SETTINGS_CHANGE", "ADMIN_ACTION", "API_CALL"], "description": "The type of action performed." },
+        "action": { "type": "string", "description": "The type of action performed (e.g., user-login, service-create)." },
         "timestamp": { "type": "string", "format": "date-time", "description": "The ISO timestamp when the activity occurred." },
-        "pageModule": { "type": "string", "description": "The page or component where the event happened." },
-        "elementTarget": { "type": "string", "description": "The specific UI element targeted (e.g., button, link, item ID)." },
-        "details": { "type": "string", "description": "A clear, human-readable description of what occurred." },
+        "details": { "type": "object", "description": "A JSON object containing relevant event data." },
         "status": { "type": "string", "enum": ["success", "failed", "info"], "description": "The status of the action." },
-        "deviceIp": { "type": "string", "description": "The device info, browser, or IP address of the user." }
+        "ipAddress": { "type": "string", "description": "The IP address of the user." }
       },
-      "required": ["userId", "actionType", "timestamp", "status", "details"]
+      "required": ["userId", "action", "timestamp", "status", "details"]
     },
     "LedgerEntry": {
         "title": "Ledger Entry",

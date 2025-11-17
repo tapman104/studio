@@ -12,6 +12,7 @@ export const logActivity = (logData: LogActivityData) => {
     const user = auth.currentUser;
     if (!user) {
         // Don't log if user is not signed in.
+        // Or handle anonymous logging if needed.
         return;
     }
 
@@ -44,56 +45,48 @@ export const logActivity = (logData: LogActivityData) => {
 export const createUserInFirestore = async (uid: string, email: string | null, name: string | null) => {
     const userDocRef = doc(db, 'users', uid);
 
-    const userDoc = await getDoc(userDocRef);
+    try {
+        const userDoc = await getDoc(userDocRef);
 
-    if (!userDoc.exists()) {
-        // Document doesn't exist, create it with a default role
-        const userData: Partial<User> = {
-            uid,
-            email,
-            name,
-            role: 'customer', // Default role
-            disabled: false,
+        if (!userDoc.exists()) {
+            // Document doesn't exist, create it with a default role
+            const userData: Partial<User> = {
+                uid,
+                email,
+                name,
+                role: 'customer', // Default role
+                disabled: false,
             };
-        
-        // Use setDoc without merge to create the new document
-        setDoc(userDocRef, userData).catch(serverError => {
-            const permissionError = new FirestorePermissionError({
-                path: userDocRef.path,
-                operation: 'create',
-                requestResourceData: userData,
+            
+            // Use setDoc without merge to create the new document
+            await setDoc(userDocRef, userData);
+            
+            // Log activity after successful creation
+            logActivity({
+                action: 'user-signup', 
+                status: 'success', 
+                details: { email: email, name: name }
             });
-            errorEmitter.emit('permission-error', permissionError);
-            throw serverError; // re-throw to stop execution
-        });
-        
-        // Log activity after successful creation
-        logActivity({
-            action: 'user-signup', 
-            status: 'success', 
-            details: { email: email, name: name }
-        });
 
-    } else {
-        // Document exists, only update non-sensitive info if needed, but preserve the role
-        const existingData = userDoc.data();
-        const updateData: { name?: string | null } = {};
+        } else {
+            // Document exists, only update non-sensitive info if needed, but preserve the role
+            const existingData = userDoc.data();
+            const updateData: { name?: string | null } = {};
 
-        // Only update the name if it's different or wasn't set before
-        if (name && existingData.name !== name) {
-            updateData.name = name;
+            // Only update the name if it's different or wasn't set before
+            if (name && existingData.name !== name) {
+                updateData.name = name;
+            }
+
+            if (Object.keys(updateData).length > 0) {
+                await updateDoc(userDocRef, updateData);
+            }
         }
-
-        if (Object.keys(updateData).length > 0) {
-                updateDoc(userDocRef, updateData).catch(serverError => {
-                const permissionError = new FirestorePermissionError({
-                    path: userDocRef.path,
-                    operation: 'update',
-                    requestResourceData: updateData,
-                });
-                errorEmitter.emit('permission-error', permissionError);
-            });
-        }
+    } catch (error) {
+        // Let the calling function handle UI feedback (toasts, etc.)
+        console.error("Error in createUserInFirestore:", error);
+        // Re-throw the original error so it can be caught and handled by the UI
+        throw error;
     }
 };
 
@@ -119,7 +112,7 @@ export const getUserRole = async (uid: string): Promise<User | null> => {
     }
 };
 
-export const updateUserProfile = async (uid: string, profileData: Partial<User>) => {
+export const updateUserProfile = (uid: string, profileData: Partial<User>) => {
     const authUser = auth.currentUser;
     if (!authUser || authUser.uid !== uid) {
       throw new Error("You can only update your own profile.");
@@ -127,7 +120,7 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
   
     // Update Firebase Auth profile if name or photoURL are changed
     if (profileData.displayName || profileData.photoURL) {
-      await updateProfile(authUser, { 
+      updateProfile(authUser, { 
         displayName: profileData.displayName,
         photoURL: profileData.photoURL
       });
@@ -140,7 +133,7 @@ export const updateUserProfile = async (uid: string, profileData: Partial<User>)
         status: 'success',
         details: { userId: uid, updatedFields: Object.keys(profileData) }
     });
-    return setDoc(userDocRef, profileData, { merge: true }).catch(serverError => {
+    setDoc(userDocRef, profileData, { merge: true }).catch(serverError => {
       const permissionError = new FirestorePermissionError({
         path: userDocRef.path,
         operation: 'update',
@@ -445,5 +438,3 @@ export const updateSiteLegalConfig = async (data: LegalContentConfig) => {
         throw serverError;
     });
 };
-
-    
