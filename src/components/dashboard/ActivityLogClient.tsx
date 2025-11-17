@@ -98,8 +98,8 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
   const [hasMore, setHasMore] = useState(initialLogs.length === LOG_PAGE_SIZE);
 
   const [userFilter, setUserFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [actionFilter, setActionFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [actionFilter, setActionFilter] = useState('all');
 
   const allActions = useMemo(() => {
     const actions = new Set(logs.map(log => log.action));
@@ -109,8 +109,8 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
   const filteredLogs = useMemo(() => {
     return logs.filter(log => {
       const userMatch = userFilter ? (log.user || '').toLowerCase().includes(userFilter.toLowerCase()) : true;
-      const statusMatch = statusFilter ? log.status === statusFilter : true;
-      const actionMatch = actionFilter ? log.action === actionFilter : true;
+      const statusMatch = statusFilter !== 'all' ? log.status === statusFilter : true;
+      const actionMatch = actionFilter !== 'all' ? log.action === actionFilter : true;
       return userMatch && statusMatch && actionMatch;
     });
   }, [logs, userFilter, statusFilter, actionFilter]);
@@ -188,7 +188,7 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
                     <SelectValue placeholder="Filter by action" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="">All Actions</SelectItem>
+                    <SelectItem value="all">All Actions</SelectItem>
                     {allActions.map(action => (
                         <SelectItem key={action} value={action}>{action.replace(/-/g, ' ')}</SelectItem>
                     ))}
@@ -199,13 +199,13 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
                     <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="">All Statuses</SelectItem>
+                    <SelectItem value="all">All Statuses</SelectItem>
                     <SelectItem value="success">Success</SelectItem>
                     <SelectItem value="failure">Failure</SelectItem>
                     <SelectItem value="info">Info</SelectItem>
                 </SelectContent>
             </Select>
-             <Button variant="outline" onClick={() => {setUserFilter(''); setStatusFilter(''); setActionFilter('');}}>Clear Filters</Button>
+             <Button variant="outline" onClick={() => {setUserFilter(''); setStatusFilter('all'); setActionFilter('all');}}>Clear Filters</Button>
         </div>
         <Table>
           <TableHeader>
