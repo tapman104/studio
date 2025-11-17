@@ -39,35 +39,28 @@ export default function UsersClient() {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
   
-  const isViewingAdmin = currentUser?.role === 'admin';
-
-  // Dummy user data for UI design
-  const dummyUsers: User[] = [
-    { uid: '1', name: 'Riddhish N', email: 'riddhish@example.com', role: 'admin', disabled: false, photoURL: 'https://picsum.photos/seed/1/40/40' },
-    { uid: '2', name: 'Jane Doe', email: 'jane@example.com', role: 'customer', disabled: false, photoURL: 'https://picsum.photos/seed/2/40/40' },
-    { uid: '3', name: 'Jim Beam', email: 'jim@example.com', role: 'distributor', disabled: true, photoURL: 'https://picsum.photos/seed/3/40/40' },
-    { uid: '4', name: 'Jack Daniels', email: 'jack@example.com', role: 'prime_member', disabled: false, photoURL: 'https://picsum.photos/seed/4/40/40' },
-    { uid: '5', name: 'Johnny Walker', email: 'johnny@example.com', role: 'premium_reseller', disabled: false, photoURL: 'https://picsum.photos/seed/5/40/40' },
-  ];
-
-  const sourceUsers = users.length > 0 ? users : dummyUsers;
-
   const filteredUsers = useMemo(() => {
-    if (!searchQuery) return sourceUsers;
-    return sourceUsers.filter(user => {
+    if (!searchQuery) return users;
+    return users.filter(user => {
       const name = user.name || user.displayName || '';
       const email = user.email || '';
       return name.toLowerCase().includes(searchQuery.toLowerCase()) ||
              email.toLowerCase().includes(searchQuery.toLowerCase());
     });
-  }, [sourceUsers, searchQuery]);
+  }, [users, searchQuery]);
 
-  const getInitials = (name: string) => {
+  const getInitials = (name?: string | null) => {
+    if (!name) return '?';
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   };
   
   const handleRoleChange = (uid: string, newRole: User['role']) => {
-    if (!newRole) return;
+    if (!newRole || !currentUser || currentUser.uid === uid) {
+      if(currentUser && currentUser.uid === uid) {
+        toast({ variant: 'destructive', title: "Action Not Allowed", description: "You cannot change your own role." });
+      }
+      return;
+    };
     
     try {
         updateUserRole(uid, newRole);
@@ -78,6 +71,12 @@ export default function UsersClient() {
   };
 
   const handleStatusChange = (uid: string, disabled: boolean) => {
+     if (!currentUser || currentUser.uid === uid) {
+        if(currentUser && currentUser.uid === uid) {
+            toast({ variant: 'destructive', title: "Action Not Allowed", description: "You cannot disable your own account." });
+        }
+        return;
+    };
     try {
         setUserDisabledStatus(uid, disabled);
         toast({ title: "Status Updated", description: `User status change initiated. The list will update shortly.` });
@@ -89,10 +88,7 @@ export default function UsersClient() {
   const getRoleVariant = (role?: User['role']) => {
     switch (role) {
       case 'admin': return 'destructive';
-      case 'distributor':
-      case 'premium_reseller':
-      case 'prime_member':
-         return 'secondary';
+      case 'staff': return 'secondary';
       case 'customer':
       default: return 'outline';
     }
@@ -110,7 +106,7 @@ export default function UsersClient() {
             <TableRow>
               <TableHead>User</TableHead>
               <TableHead>Role</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead className="text-center">Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -128,7 +124,7 @@ export default function UsersClient() {
                             </div>
                         </TableCell>
                         <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
-                        <TableCell><Skeleton className="h-6 w-16 rounded-full" /></TableCell>
+                        <TableCell className="text-center"><Skeleton className="h-6 w-16 rounded-full mx-auto" /></TableCell>
                         <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
                     </TableRow>
                 ))
@@ -139,7 +135,7 @@ export default function UsersClient() {
                         <div className="flex items-center gap-3">
                             <Avatar>
                                 <AvatarImage src={user.photoURL || undefined} />
-                                <AvatarFallback>{user.name ? getInitials(user.name) : '?'}</AvatarFallback>
+                                <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                             </Avatar>
                             <div>
                                 <div className="font-medium">{user.name || user.displayName}</div>
@@ -148,14 +144,24 @@ export default function UsersClient() {
                         </div>
                     </TableCell>
                     <TableCell>
-                    <Badge variant={getRoleVariant(user.role)} className="capitalize">
-                        {(user.role || 'N/A').replace(/_/g, ' ')}
-                    </Badge>
+                        <Select onValueChange={(value: User['role']) => handleRoleChange(user.uid, value)} defaultValue={user.role} disabled={currentUser?.uid === user.uid}>
+                            <SelectTrigger className="h-8 w-[110px]">
+                                <SelectValue placeholder="Select role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="customer">Customer</SelectItem>
+                                <SelectItem value="staff">Staff</SelectItem>
+                                <SelectItem value="admin">Admin</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </TableCell>
-                    <TableCell>
-                    <Badge variant={getStatusVariant(user.disabled)}>
-                        {user.disabled ? 'Inactive' : 'Active'}
-                    </Badge>
+                    <TableCell className="text-center">
+                        <Switch
+                          checked={!user.disabled}
+                          onCheckedChange={(checked) => handleStatusChange(user.uid, !checked)}
+                          aria-label={user.disabled ? 'Activate user' : 'Deactivate user'}
+                          disabled={currentUser?.uid === user.uid}
+                        />
                     </TableCell>
                     <TableCell className="text-right">
                         <DropdownMenu>
@@ -166,9 +172,9 @@ export default function UsersClient() {
                             </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuItem>Edit</DropdownMenuItem>
-                                <DropdownMenuItem>View Details</DropdownMenuItem>
-                                <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                                <DropdownMenuItem disabled>Edit</DropdownMenuItem>
+                                <DropdownMenuItem disabled>View Details</DropdownMenuItem>
+                                <DropdownMenuItem disabled className="text-destructive">Delete</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </TableCell>
@@ -193,9 +199,7 @@ export default function UsersClient() {
                 <TabsList>
                     <TabsTrigger value="all">All</TabsTrigger>
                     <TabsTrigger value="customer">Customer</TabsTrigger>
-                    <TabsTrigger value="distributor">Distributor</TabsTrigger>
-                    <TabsTrigger value="premium_reseller">Premium Reseller</TabsTrigger>
-                    <TabsTrigger value="prime_member">Prime Member</TabsTrigger>
+                    <TabsTrigger value="staff">Staff</TabsTrigger>
                     <TabsTrigger value="admin">Admin</TabsTrigger>
                 </TabsList>
                 <div className="w-full max-w-sm">
@@ -208,9 +212,7 @@ export default function UsersClient() {
             </div>
             <TabsContent value="all">{renderTable(filteredUsers)}</TabsContent>
             <TabsContent value="customer">{renderTable(filteredUsers.filter(u => u.role === 'customer'))}</TabsContent>
-            <TabsContent value="distributor">{renderTable(filteredUsers.filter(u => u.role === 'distributor'))}</TabsContent>
-            <TabsContent value="premium_reseller">{renderTable(filteredUsers.filter(u => u.role === 'premium_reseller'))}</TabsContent>
-            <TabsContent value="prime_member">{renderTable(filteredUsers.filter(u => u.role === 'prime_member'))}</TabsContent>
+            <TabsContent value="staff">{renderTable(filteredUsers.filter(u => u.role === 'staff'))}</TabsContent>
             <TabsContent value="admin">{renderTable(filteredUsers.filter(u => u.role === 'admin'))}</TabsContent>
         </Tabs>
     </div>

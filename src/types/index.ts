@@ -6,7 +6,7 @@ export interface User extends Omit<FirebaseUser, 'role'> {
   email?: string | null;
   name?: string | null;
   displayName?: string | null;
-  role?: 'admin' | 'staff' | 'customer' | 'distributor' | 'premium_reseller' | 'prime_member';
+  role?: 'admin' | 'staff' | 'customer';
   disabled?: boolean;
   phoneNumber?: string | null;
   photoURL?: string | null;

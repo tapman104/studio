@@ -78,10 +78,10 @@ function ActivityLogRow({ log }: { log: Activity }) {
             <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger>
-                        <span className="text-muted-foreground">{formatDistanceToNow(new Date(log.timestamp), { addSuffix: true })}</span>
+                        <span className="text-muted-foreground">{formatDistanceToNow(log.timestamp, { addSuffix: true })}</span>
                     </TooltipTrigger>
                     <TooltipContent>
-                        <p>{format(new Date(log.timestamp), 'PPpp')}</p>
+                        <p>{format(log.timestamp, 'PPpp')}</p>
                     </TooltipContent>
                 </Tooltip>
             </TooltipProvider>
@@ -154,13 +154,15 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const newLogs = querySnapshot.docs.map(doc => {
         const data = doc.data();
+        // Use server timestamp for consistency
+        const timestamp = data.timestamp?.toDate ? data.timestamp.toDate() : new Date();
         return {
           id: doc.id,
           ...data,
-          timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(), // Fallback for new entries
+          timestamp,
         } as Activity;
       });
-      // A real-time update might prepend rather than replace
+      
       setLogs(newLogs);
       setLastVisible(querySnapshot.docs[querySnapshot.docs.length -1]);
       setHasMore(querySnapshot.docs.length === LOG_PAGE_SIZE);
