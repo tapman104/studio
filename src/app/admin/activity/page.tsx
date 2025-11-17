@@ -3,7 +3,7 @@ import ActivityLogClient from '@/components/dashboard/ActivityLogClient';
 import { getActivityLogs } from '@/lib/firebase/firestore.server';
 
 export default async function AdminActivityLogPage() {
-  const initialLogs = await getActivityLogs();
+  const initialLogs = await getActivityLogs(25);
 
   return (
     <div className="space-y-6">

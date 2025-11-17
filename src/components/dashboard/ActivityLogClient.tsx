@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { Activity } from '@/types';
 import {
   Table,
@@ -12,14 +12,42 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { formatDistanceToNow } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { Badge } from '../ui/badge';
-import { collection, onSnapshot, query, orderBy, limit } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, limit, startAfter, getDocs, QueryDocumentSnapshot, DocumentData } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import { Skeleton } from '../ui/skeleton';
+import { Button } from '../ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '../ui/dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import { Input } from '../ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Eye, Loader2 } from 'lucide-react';
+
+const LOG_PAGE_SIZE = 25;
+
+function JsonViewer({ data }: { data: object }) {
+    return (
+        <Dialog>
+            <DialogTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <Eye className="h-4 w-4" />
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                    <DialogTitle>Log Details</DialogTitle>
+                </DialogHeader>
+                <pre className="mt-2 rounded-md bg-muted p-4 text-sm overflow-x-auto">
+                    {JSON.stringify(data, null, 2)}
+                </pre>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 function ActivityLogRow({ log }: { log: Activity }) {
-  const getStatusVariant = (status: Activity['status']) => {
+  const getStatusVariant = (status: Activity['status']): "default" | "destructive" | "secondary" => {
     switch (status) {
       case 'success': return 'default';
       case 'failure': return 'destructive';
@@ -28,16 +56,36 @@ function ActivityLogRow({ log }: { log: Activity }) {
     }
   };
 
+  const getActionBadgeVariant = (action: string): "default" | "destructive" | "secondary" | "outline" => {
+    if (action.includes('delete') || action.includes('remove')) return 'destructive';
+    if (action.includes('create') || action.includes('login') || action.includes('signup')) return 'default';
+    if (action.includes('update') || action.includes('change')) return 'secondary';
+    return 'outline';
+  }
+
   return (
     <TableRow>
-      <TableCell>{formatDistanceToNow(new Date(log.timestamp), { addSuffix: true })}</TableCell>
+        <TableCell>
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger>
+                        <span className="text-muted-foreground">{formatDistanceToNow(new Date(log.timestamp), { addSuffix: true })}</span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{format(new Date(log.timestamp), 'PPpp')}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        </TableCell>
       <TableCell className="font-medium">{log.user || 'System'}</TableCell>
-      <TableCell>{log.action}</TableCell>
+      <TableCell>
+        <Badge variant={getActionBadgeVariant(log.action)} className="capitalize">{log.action.replace(/-/g, ' ')}</Badge>
+      </TableCell>
       <TableCell>
         <Badge variant={getStatusVariant(log.status)} className="capitalize">{log.status}</Badge>
       </TableCell>
-      <TableCell className="font-mono text-xs">
-        {log.details ? JSON.stringify(log.details) : 'N/A'}
+      <TableCell className="text-center">
+        {log.details ? <JsonViewer data={log.details} /> : 'N/A'}
       </TableCell>
     </TableRow>
   );
@@ -45,11 +93,59 @@ function ActivityLogRow({ log }: { log: Activity }) {
 
 export default function ActivityLogClient({ initialLogs }: { initialLogs: Activity[] }) {
   const [logs, setLogs] = useState<Activity[]>(initialLogs);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [lastVisible, setLastVisible] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const [hasMore, setHasMore] = useState(initialLogs.length === LOG_PAGE_SIZE);
+
+  const [userFilter, setUserFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [actionFilter, setActionFilter] = useState('');
+
+  const allActions = useMemo(() => {
+    const actions = new Set(logs.map(log => log.action));
+    return Array.from(actions);
+  }, [logs]);
+
+  const filteredLogs = useMemo(() => {
+    return logs.filter(log => {
+      const userMatch = userFilter ? (log.user || '').toLowerCase().includes(userFilter.toLowerCase()) : true;
+      const statusMatch = statusFilter ? log.status === statusFilter : true;
+      const actionMatch = actionFilter ? log.action === actionFilter : true;
+      return userMatch && statusMatch && actionMatch;
+    });
+  }, [logs, userFilter, statusFilter, actionFilter]);
+
+  const fetchMoreLogs = async () => {
+    if (!lastVisible || !hasMore) return;
+    setLoading(true);
+
+    const nextQuery = query(
+        collection(db, 'activity'), 
+        orderBy('timestamp', 'desc'), 
+        startAfter(lastVisible),
+        limit(LOG_PAGE_SIZE)
+    );
+
+    const documentSnapshots = await getDocs(nextQuery);
+    
+    const newLogs = documentSnapshots.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          timestamp: data.timestamp?.toDate(),
+        } as Activity;
+    });
+
+    setLogs(prev => [...prev, ...newLogs]);
+    setLastVisible(documentSnapshots.docs[documentSnapshots.docs.length - 1]);
+    setHasMore(documentSnapshots.docs.length === LOG_PAGE_SIZE);
+    setLoading(false);
+  }
 
   useEffect(() => {
     setLoading(true);
-    const q = query(collection(db, 'activity'), orderBy('timestamp', 'desc'), limit(100));
+    const q = query(collection(db, 'activity'), orderBy('timestamp', 'desc'), limit(LOG_PAGE_SIZE));
     
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const newLogs = querySnapshot.docs.map(doc => {
@@ -57,10 +153,13 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
         return {
           id: doc.id,
           ...data,
-          timestamp: data.timestamp?.toDate(),
+          timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(), // Fallback for new entries
         } as Activity;
       });
+      // A real-time update might prepend rather than replace
       setLogs(newLogs);
+      setLastVisible(querySnapshot.docs[querySnapshot.docs.length -1]);
+      setHasMore(querySnapshot.docs.length === LOG_PAGE_SIZE);
       setLoading(false);
     }, (error) => {
       console.error("Error fetching real-time activity logs:", error);
@@ -74,9 +173,40 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
     <Card>
       <CardHeader>
         <CardTitle>Recent Events</CardTitle>
-        <CardDescription>Displaying the last 100 events, updated in real-time.</CardDescription>
+        <CardDescription>Displaying recent events, updated in real-time.</CardDescription>
       </CardHeader>
       <CardContent>
+        <div className="flex flex-col sm:flex-row gap-2 mb-4 p-4 border rounded-lg bg-card">
+            <Input 
+                placeholder="Filter by user email..."
+                value={userFilter}
+                onChange={(e) => setUserFilter(e.target.value)}
+                className="max-w-xs"
+            />
+            <Select value={actionFilter} onValueChange={setActionFilter}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                    <SelectValue placeholder="Filter by action" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="">All Actions</SelectItem>
+                    {allActions.map(action => (
+                        <SelectItem key={action} value={action}>{action.replace(/-/g, ' ')}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                    <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="">All Statuses</SelectItem>
+                    <SelectItem value="success">Success</SelectItem>
+                    <SelectItem value="failure">Failure</SelectItem>
+                    <SelectItem value="info">Info</SelectItem>
+                </SelectContent>
+            </Select>
+             <Button variant="outline" onClick={() => {setUserFilter(''); setStatusFilter(''); setActionFilter('');}}>Clear Filters</Button>
+        </div>
         <Table>
           <TableHeader>
             <TableRow>
@@ -84,31 +214,29 @@ export default function ActivityLogClient({ initialLogs }: { initialLogs: Activi
               <TableHead>User</TableHead>
               <TableHead>Action</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Details</TableHead>
+              <TableHead className="text-center">Details</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {loading ? (
-              [...Array(5)].map((_, i) => (
-                <TableRow key={i}>
-                  <TableCell><Skeleton className="h-5 w-[120px]" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-[150px]" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-[100px]" /></TableCell>
-                  <TableCell><Skeleton className="h-6 w-[70px] rounded-full" /></TableCell>
-                  <TableCell><Skeleton className="h-5 w-full" /></TableCell>
-                </TableRow>
-              ))
-            ) : logs.length > 0 ? (
-              logs.map(log => <ActivityLogRow key={log.id} log={log} />)
+            {filteredLogs.length > 0 ? (
+              filteredLogs.map(log => <ActivityLogRow key={log.id} log={log} />)
             ) : (
               <TableRow>
                 <TableCell colSpan={5} className="h-24 text-center">
-                  No activity logs found. Perform an action to see logs appear here.
+                  No activity logs found matching your filters.
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
+        {hasMore && (
+             <div className="mt-6 flex justify-center">
+                <Button onClick={fetchMoreLogs} disabled={loading}>
+                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Load More
+                </Button>
+            </div>
+        )}
       </CardContent>
     </Card>
   );

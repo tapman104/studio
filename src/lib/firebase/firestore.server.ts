@@ -65,9 +65,9 @@ export const getUsers = async (): Promise<User[]> => {
     return usersSnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as User));
 };
 
-export const getActivityLogs = async (): Promise<Activity[]> => {
+export const getActivityLogs = async (limitCount = 100): Promise<Activity[]> => {
     if (!adminDb) return [];
-    const activityCol = adminDb.collection('activity').orderBy('timestamp', 'desc').limit(100);
+    const activityCol = adminDb.collection('activity').orderBy('timestamp', 'desc').limit(limitCount);
     const activitySnapshot = await activityCol.get();
     return activitySnapshot.docs.map(doc => {
         const data = doc.data();
