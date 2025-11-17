@@ -10,9 +10,9 @@ import { FirestorePermissionError } from './errors';
 // Client-side function to log activities directly to Firestore
 export const logActivity = (logData: LogActivityData) => {
     const user = auth.currentUser;
+    // If no user, we can't write a log that passes security rules.
     if (!user) {
-        // Don't log if user is not signed in.
-        // Or handle anonymous logging if needed.
+        console.warn("LogActivity called without a signed-in user. Log was not sent.");
         return;
     }
 
@@ -26,6 +26,7 @@ export const logActivity = (logData: LogActivityData) => {
     };
 
     addDoc(activityCollection, activityPayload).catch(serverError => {
+        // Only emit a rich error if it's a permission issue.
         if (serverError.code === 'permission-denied') {
             const permissionError = new FirestorePermissionError({
                 path: activityCollection.path,
@@ -34,9 +35,10 @@ export const logActivity = (logData: LogActivityData) => {
             });
             errorEmitter.emit('permission-error', permissionError);
         }
-        // Re-throw the error to make it visible in the console during development.
-        // This helps diagnose issues without failing silently.
-        throw serverError;
+        // In development, it's helpful to see all errors in the console.
+        if (process.env.NODE_ENV === 'development') {
+            console.error("logActivity Error:", serverError);
+        }
     });
 };
 
