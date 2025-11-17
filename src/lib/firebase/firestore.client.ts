@@ -1,47 +1,11 @@
 
 'use client';
-import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query } from 'firebase/firestore';
 import { db, auth } from './config';
 import { updateProfile } from 'firebase/auth';
-import type { Service, Order, User, LedgerEntry, SiteFooterConfig, LegalContentConfig, LogActivityData } from '@/types';
+import type { Service, Order, User, LedgerEntry, SiteFooterConfig, LegalContentConfig } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
-
-// Client-side function to log activities directly to Firestore
-export const logActivity = (logData: LogActivityData) => {
-    const user = auth.currentUser;
-    // If no user, we can't write a log that passes security rules.
-    // This is not an error, just a condition where logging is not possible.
-    if (!user) {
-        console.warn("LogActivity called without a signed-in user. Log was not sent.");
-        return;
-    }
-
-    const activityCollection = collection(db, 'activity');
-    const activityPayload = {
-        userId: user.uid, // REQUIRED for security rules
-        userEmail: user.email,
-        timestamp: serverTimestamp(),
-        ipAddress: null, // Cannot reliably get IP from client
-        ...logData,
-    };
-
-    addDoc(activityCollection, activityPayload).catch(serverError => {
-        // Only emit a rich error if it's a permission issue.
-        if (serverError.code === 'permission-denied') {
-            const permissionError = new FirestorePermissionError({
-                path: activityCollection.path,
-                operation: 'create',
-                requestResourceData: activityPayload,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-        }
-        // In development, it's helpful to see all errors in the console.
-        if (process.env.NODE_ENV === 'development') {
-            console.error("logActivity Error:", serverError);
-        }
-    });
-};
 
 
 // This function is called from the client (Signup/Login forms)
@@ -63,13 +27,6 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
             
             // Use setDoc without merge to create the new document
             await setDoc(userDocRef, userData);
-            
-            // Log activity after successful creation
-            logActivity({
-                action: 'user-signup', 
-                status: 'success', 
-                details: { email: email, name: name }
-            });
 
         } else {
             // Document exists, only update non-sensitive info if needed, but preserve the role
@@ -131,11 +88,6 @@ export const updateUserProfile = (uid: string, profileData: Partial<User>) => {
   
     // Update Firestore document
     const userDocRef = doc(db, 'users', uid);
-    logActivity({
-        action: 'user-profile-update',
-        status: 'success',
-        details: { userId: uid, updatedFields: Object.keys(profileData) }
-    });
     setDoc(userDocRef, profileData, { merge: true }).catch(serverError => {
       const permissionError = new FirestorePermissionError({
         path: userDocRef.path,
@@ -159,11 +111,6 @@ export const addService = (service: Omit<Service, 'id'>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({
-        action: 'service-create',
-        status: 'success', 
-        details: { name: service.name, price: service.price }
-    });
 };
 
 // This function is called from the client
@@ -178,11 +125,6 @@ export const updateService = (id: string, service: Partial<Service>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({
-        action: 'service-update',
-        status: 'success',
-        details: { serviceId: id, updatedFields: Object.keys(service) }
-    });
 };
 
 // This function is called from the client
@@ -195,11 +137,6 @@ export const deleteService = (id: string) => {
         });
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
-    });
-    logActivity({
-        action: 'service-delete',
-        status: 'success', 
-        details: { serviceId: id }
     });
 };
 
@@ -220,11 +157,6 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({
-        action: 'order-create',
-        status: 'success',
-        details: { customerId: order.customerId, serviceId: order.serviceId }
-    });
 };
 
 // This function is called from the client
@@ -238,11 +170,6 @@ export const updateOrderStatus = (id: string, newStatus: Order['status'], oldSta
         });
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
-    });
-    logActivity({
-        action: 'order-status-update',
-        status: 'success',
-        details: { orderId: id, oldStatus: oldStatus, newStatus: newStatus }
     });
 };
 
@@ -258,11 +185,6 @@ export const updateUserRole = (uid: string, role: User['role']) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({
-        action: 'admin-role-change',
-        status: 'success',
-        details: { userId: uid, newRole: role }
-    });
 };
 
 // This function is called from the client to trigger server-side user status change
@@ -276,11 +198,6 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
         });
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
-    });
-    logActivity({
-        action: 'admin-user-status-change',
-        status: 'success',
-        details: { userId: uid, disabled: disabled }
     });
 };
 
@@ -377,11 +294,6 @@ export const createMissingUserDoc = (uid: string, email: string | null, name: st
         throw serverError;
     });
 
-    logActivity({
-        action: 'admin-create-missing-doc',
-        status: 'success', 
-        details: { userId: uid }
-    });
 }
 
 export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
@@ -399,20 +311,10 @@ export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
-    logActivity({
-        action: 'ledger-entry-create',
-        status: 'success',
-        details: { type: entry.type, amount: entry.amount, description: entry.description }
-    });
 };
 
 export const updateSiteFooterConfig = async (data: SiteFooterConfig) => {
     const footerDocRef = doc(db, 'siteConfig', 'footer');
-    logActivity({
-        action: 'settings-footer-update',
-        status: 'success',
-        details: { updatedFields: Object.keys(data) }
-    });
     return setDoc(footerDocRef, data, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: footerDocRef.path,
@@ -426,11 +328,6 @@ export const updateSiteFooterConfig = async (data: SiteFooterConfig) => {
 
 export const updateSiteLegalConfig = async (data: LegalContentConfig) => {
     const legalDocRef = doc(db, 'siteConfig', 'legal');
-    logActivity({
-        action: 'settings-legal-update',
-        status: 'success',
-        details: { updatedFields: Object.keys(data) }
-    });
     return setDoc(legalDocRef, data, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: legalDocRef.path,

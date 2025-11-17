@@ -36,29 +36,12 @@ export type Order = {
   createdAt: Date;
 };
 
-export interface Activity {
-  id: string;
-  userId: string;
-  userEmail?: string;
-  action: string;
-  timestamp: Date;
-  status: 'success' | 'failed' | 'info';
-  details: object;
-  ipAddress?: string;
-};
-
 export type LedgerEntry = {
     id: string;
     type: 'income' | 'expense';
     amount: number;
     description: string;
     date: Date;
-};
-
-export type LogActivityData = {
-    action: Activity['action'];
-    status: Activity['status'];
-    details: object;
 };
 
 export type SiteFooterConfig = {

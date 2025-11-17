@@ -8,7 +8,6 @@ import { useToast } from '@/hooks/use-toast';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
-import { logActivity } from '@/lib/firebase/firestore.client';
 
 export function LogoutButton() {
   const router = useRouter();
@@ -19,22 +18,12 @@ export function LogoutButton() {
     const userEmail = user?.email;
     try {
       await signOut(auth);
-      logActivity({
-        action: 'user-logout',
-        status: 'success', 
-        details: { email: userEmail }
-      });
       toast({
         title: 'Logged Out',
         description: 'You have been successfully logged out.',
       });
       router.push('/login');
     } catch (error: any) {
-        logActivity({
-          action: 'user-logout',
-          status: 'failed', 
-          details: { email: userEmail, error: error.message }
-        });
       toast({
         variant: 'destructive',
         title: 'Logout Failed',

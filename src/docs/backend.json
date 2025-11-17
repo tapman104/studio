@@ -50,20 +50,6 @@
       },
       "required": ["customerId", "serviceId", "status", "createdAt"]
     },
-    "Activity": {
-      "title": "Activity",
-      "description": "A detailed web activity log entry.",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string", "description": "The ID of the user (or 'anonymous')." },
-        "action": { "type": "string", "description": "The type of action performed (e.g., user-login, service-create)." },
-        "timestamp": { "type": "string", "format": "date-time", "description": "The ISO timestamp when the activity occurred." },
-        "details": { "type": "object", "description": "A JSON object containing relevant event data." },
-        "status": { "type": "string", "enum": ["success", "failed", "info"], "description": "The status of the action." },
-        "ipAddress": { "type": "string", "description": "The IP address of the user." }
-      },
-      "required": ["userId", "action", "timestamp", "status", "details"]
-    },
     "LedgerEntry": {
         "title": "Ledger Entry",
         "description": "A single entry in the financial ledger.",
@@ -121,10 +107,6 @@
     "/orders/{orderId}": {
       "schema": { "$ref": "#/entities/Order" },
       "description": "Stores customer repair orders."
-    },
-    "/activity/{activityId}": {
-      "schema": { "$ref": "#/entities/Activity" },
-      "description": "Stores application activity logs."
     },
     "/ledger/{ledgerEntryId}": {
         "schema": { "$ref": "#/entities/LedgerEntry" },

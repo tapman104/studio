@@ -8,7 +8,7 @@ import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebase/config';
-import { createUserInFirestore, logActivity } from '@/lib/firebase/firestore.client';
+import { createUserInFirestore } from '@/lib/firebase/firestore.client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -64,7 +64,6 @@ export default function SignupForm() {
     setIsLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-      // createUserInFirestore will now handle its own logging
       await createUserInFirestore(userCredential.user.uid, values.email, values.name);
       
       toast({
@@ -73,11 +72,6 @@ export default function SignupForm() {
       });
       router.push('/account');
     } catch (error: any) {
-      logActivity({
-        action: 'user-signup', 
-        status: 'failed', 
-        details: { method: 'email', email: values.email, error: error.message }
-      });
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
@@ -93,7 +87,6 @@ export default function SignupForm() {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
-      // createUserInFirestore will now handle its own logging
       await createUserInFirestore(result.user.uid, result.user.email || '', result.user.displayName || '');
       toast({
         title: 'Account Created',
@@ -103,11 +96,6 @@ export default function SignupForm() {
     } catch (error: any) {
         // Don't show an error toast if the user simply closed the popup
       if (error.code !== 'auth/popup-closed-by-user') {
-        logActivity({
-          action: 'user-signup', 
-          status: 'failed', 
-          details: { method: 'google', error: error.message }
-        });
         toast({
             variant: 'destructive',
             title: 'Google Sign-In Failed',
