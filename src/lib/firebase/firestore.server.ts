@@ -97,7 +97,7 @@ export const getLedgerEntries = async (): Promise<LedgerEntry[]> => {
 
 export const getSiteFooterConfig = async (): Promise<SiteFooterConfig> => {
     const defaultConfig: SiteFooterConfig = {
-        aboutTitle: 'About GalaxyUnlock',
+        aboutTitle: 'About 4u care',
         aboutDescription: 'Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.',
         contactTitle: 'Contact',
         contactAddress: '4u mobile kanjikode palakkad\nEmail: 4ucare@outlook.com',
@@ -108,7 +108,7 @@ export const getSiteFooterConfig = async (): Promise<SiteFooterConfig> => {
         legalPrivacyUrl: '/legal#privacy',
         legalTermsUrl: '/legal#terms',
         legalRefundUrl: '/legal#legal',
-        copyrightText: `© ${new Date().getFullYear()} GalaxyUnlock. All Rights Reserved.`
+        copyrightText: `© ${new Date().getFullYear()} 4u care. All Rights Reserved.`
     };
 
     if (!adminDb) return defaultConfig;

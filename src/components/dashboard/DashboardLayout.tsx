@@ -113,7 +113,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
           <Link href={`/${role}`} className="flex items-center gap-2 font-semibold font-headline">
             <Smartphone className="h-6 w-6 text-primary" />
-            <span className="">GalaxyUnlock</span>
+            <span className="">4u care</span>
           </Link>
         </div>
         <div className="flex-1 overflow-y-auto">

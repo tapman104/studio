@@ -120,7 +120,7 @@ function HomePageContent() {
         <div className="container h-14 flex items-center">
           <Link href="/" className="flex items-center gap-2 font-bold font-headline text-lg">
             <Smartphone className="h-6 w-6 text-primary" />
-            <span>GalaxyUnlock</span>
+            <span>4u care</span>
           </Link>
           <nav className="ml-auto hidden md:flex items-center gap-6 text-sm font-medium">
             <Link className="transition-colors hover:text-primary" href="#hero">Home</Link>
@@ -172,7 +172,7 @@ function HomePageContent() {
         <section id="hero" className="w-full py-12 md:py-16 lg:py-20 bg-background">
           <div className="container px-4 md:px-6">
             <div className="text-center">
-              <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">Welcome to GalaxyUnlock</h1>
+              <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">Welcome to 4u care</h1>
               <p className="mt-4 text-lg md:text-xl text-muted-foreground animate-fade-in-up">Your one-stop solution for all software &amp; hardware needs.</p>
               <div className="mt-8 animate-fade-in-up" style={{animationDelay: '0.5s'}}>
                 <Link href="/customer/new-order" className="inline-block bg-primary text-primary-foreground font-semibold px-8 py-3 rounded-lg shadow-lg hover:bg-primary/90 transition-transform transform hover:scale-105">
@@ -209,8 +209,8 @@ function HomePageContent() {
           <div className="absolute inset-0 bg-black/70"></div>
             <div className="container relative px-4 md:px-6 text-center text-white">
                 <div className="max-w-3xl mx-auto">
-                    <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">About GalaxyUnlock</h2>
-                    <p className="text-gray-300 mb-4">GalaxyUnlock is a trusted provider of software and hardware solutions, dedicated to delivering top-notch services to businesses and individuals in 4u mobile kanjikode palakkad and beyond.</p>
+                    <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">About 4u care</h2>
+                    <p className="text-gray-300 mb-4">4u care is a trusted provider of software and hardware solutions, dedicated to delivering top-notch services to businesses and individuals in 4u mobile kanjikode palakkad and beyond.</p>
                     <p className="text-gray-300 mb-4">Our team of certified experts ensures seamless technical support, innovative software development, and reliable hardware maintenance. We are committed to 100% customer satisfaction and strive to exceed expectations with every project, big or small.</p>
                     <p className="text-gray-300">With years of experience and a passion for technology, we've built a reputation for quality service and exceptional results. Our customer-centric approach ensures that your needs are always our top priority.</p>
                 </div>

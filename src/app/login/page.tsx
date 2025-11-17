@@ -11,7 +11,7 @@ function LoginPageContent() {
             <div className="container mx-auto flex justify-center items-center">
                 <Link href="/" className="flex items-center gap-2 font-semibold font-headline text-2xl">
                     <Smartphone className="h-8 w-8 text-primary" />
-                    <span className="">GalaxyUnlock</span>
+                    <span className="">4u care</span>
                 </Link>
             </div>
         </header>

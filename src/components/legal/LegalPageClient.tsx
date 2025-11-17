@@ -148,7 +148,7 @@ export default function LegalPageClient({ initialContent }: LegalPageClientProps
         <div className="container h-14 flex items-center">
           <Link href="/" className="flex items-center gap-2 font-bold font-headline text-lg">
             <Smartphone className="h-6 w-6 text-primary" />
-            <span>GalaxyUnlock</span>
+            <span>4u care</span>
           </Link>
            <nav className="ml-auto hidden md:flex items-center gap-6 text-sm font-medium">
             <Link className="transition-colors hover:text-primary" href="/">Home</Link>
