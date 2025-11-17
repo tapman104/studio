@@ -8,6 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
+import { logActivity } from '@/lib/firebase/firestore.client';
 
 export function LogoutButton() {
   const router = useRouter();
@@ -16,6 +17,7 @@ export function LogoutButton() {
 
   const handleLogout = async () => {
     const userEmail = user?.email;
+    logActivity({ action: 'user-logout', status: 'success', details: { email: userEmail } });
     try {
       await signOut(auth);
       toast({

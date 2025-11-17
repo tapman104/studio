@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
-import { createUserInFirestore } from '@/lib/firebase/firestore.client';
+import { createUserInFirestore, logActivity } from '@/lib/firebase/firestore.client';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -62,12 +62,14 @@ export default function LoginForm() {
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, values.email, values.password);
+      logActivity({ action: 'user-login', status: 'success', details: { method: 'email' } });
       toast({
         title: 'Login Successful',
         description: "You're being redirected to your account.",
       });
       router.push('/account');
     } catch (error: any) {
+      logActivity({ action: 'user-login', status: 'failure', details: { method: 'email', error: error.message } });
       toast({
         variant: 'destructive',
         title: 'Login Failed',
@@ -85,6 +87,7 @@ export default function LoginForm() {
       const result = await signInWithPopup(auth, provider);
       // Ensure user document exists before redirecting
       await createUserInFirestore(result.user.uid, result.user.email || '', result.user.displayName || '');
+      logActivity({ action: 'user-login', status: 'success', details: { method: 'google' } });
       toast({
         title: 'Login Successful',
         description: "You're being redirected to your account.",
@@ -93,6 +96,7 @@ export default function LoginForm() {
     } catch (error: any) {
       // Don't show an error toast if the user simply closed the popup
       if (error.code !== 'auth/popup-closed-by-user') {
+        logActivity({ action: 'user-login', status: 'failure', details: { method: 'google', error: error.message } });
         toast({
             variant: 'destructive',
             title: 'Google Sign-In Failed',

@@ -44,6 +44,17 @@ export type LedgerEntry = {
     date: Date;
 };
 
+export type Activity = {
+  id: string;
+  userId: string;
+  user?: string; // email
+  action: string;
+  status: 'success' | 'failure' | 'info';
+  details?: Record<string, any>;
+  ipAddress?: string | null;
+  timestamp: Date;
+};
+
 export type SiteFooterConfig = {
   aboutTitle?: string;
   aboutDescription?: string;

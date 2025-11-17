@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, Activity as ActivityIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -34,6 +34,7 @@ const navLinks: NavLink[] = [
   { href: '/admin/services', label: 'Services', icon: Package, roles: ['admin'], section: 'admin' },
   { href: '/admin/orders', label: 'All Orders', icon: FolderKanban, roles: ['admin'], section: 'admin' },
   { href: '/admin/users', label: 'Manage Users', icon: Users, roles: ['admin'], section: 'admin' },
+  { href: '/admin/activity', label: 'Activity Log', icon: ActivityIcon, roles: ['admin'], section: 'admin' },
   { href: '/admin/debug-user', label: 'User Debug', icon: Bug, roles: ['admin'], section: 'admin' },
   { href: '/admin/settings', label: 'Settings', icon: Settings, roles: ['admin'], section: 'admin' },
   
