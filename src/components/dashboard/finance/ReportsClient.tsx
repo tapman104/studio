@@ -1,26 +1,19 @@
 'use client';
 
-import { useState } from 'react';
 import type { Summary } from '@/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PageHeader } from './page-helpers';
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
 };
 
-const periodOrder = {
-    daily: 1,
-    weekly: 2,
-    monthly: 3,
-    yearly: 4,
-};
-
 function SummaryTable({ summaries, periodType }: { summaries: Summary[], periodType: Summary['periodType']}) {
     const filteredSummaries = summaries
         .filter(s => s.periodType === periodType)
-        .sort((a, b) => a.period.localeCompare(b.period) * -1); // Sort descending
+        .sort((a, b) => a.period.localeCompare(b.period) * -1);
 
     return (
          <Table>
@@ -60,10 +53,7 @@ export default function ReportsClient({ summaries }: { summaries: Summary[] }) {
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight font-headline">Financial Reports</h1>
-                <p className="text-muted-foreground">View aggregated financial summaries for different periods.</p>
-            </div>
+            <PageHeader title="Financial Reports" description="View aggregated financial summaries for different periods." />
             
             <Tabs defaultValue="daily">
                 <TabsList className="grid w-full grid-cols-4">
@@ -77,7 +67,6 @@ export default function ReportsClient({ summaries }: { summaries: Summary[] }) {
                     <Card>
                         <CardHeader>
                             <CardTitle>Daily Summaries</CardTitle>
-                            <CardDescription>A summary of financial activity for each day.</CardDescription>
                         </CardHeader>
                         <CardContent>
                            <SummaryTable summaries={summaries} periodType="daily" />
@@ -88,7 +77,6 @@ export default function ReportsClient({ summaries }: { summaries: Summary[] }) {
                      <Card>
                         <CardHeader>
                             <CardTitle>Weekly Summaries</CardTitle>
-                             <CardDescription>A summary of financial activity for each week.</CardDescription>
                         </CardHeader>
                         <CardContent>
                            <SummaryTable summaries={summaries} periodType="weekly" />
@@ -99,7 +87,6 @@ export default function ReportsClient({ summaries }: { summaries: Summary[] }) {
                      <Card>
                         <CardHeader>
                             <CardTitle>Monthly Summaries</CardTitle>
-                            <CardDescription>A summary of financial activity for each month.</CardDescription>
                         </CardHeader>
                         <CardContent>
                            <SummaryTable summaries={summaries} periodType="monthly" />
@@ -110,7 +97,6 @@ export default function ReportsClient({ summaries }: { summaries: Summary[] }) {
                      <Card>
                         <CardHeader>
                             <CardTitle>Yearly Summaries</CardTitle>
-                            <CardDescription>A summary of financial activity for each year.</CardDescription>
                         </CardHeader>
                         <CardContent>
                            <SummaryTable summaries={summaries} periodType="yearly" />

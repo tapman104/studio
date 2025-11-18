@@ -24,7 +24,7 @@ async function applyDeltasToAllPeriods(
     impact: Partial<Summary>,
 ) {
   const summaryRefs = periodIds.map((id) =>
-    db.collection(`staff/${staffId}/finance/summaries`).doc(id),
+    db.collection(`staff/${staffId}/summaries`).doc(id),
   );
   const summaryDocs = await transaction.getAll(...summaryRefs);
 
@@ -71,12 +71,12 @@ async function applyDeltasToAllPeriods(
  * Trigger for when a new ledger entry is created.
  */
 export const onLedgerEntryCreate = functions.firestore
-    .document("/staff/{staffId}/finance/ledger/{entryId}")
+    .document("/staff/{staffId}/ledger/{entryId}")
     .onCreate(async (snap, context) => {
       const { staffId, entryId } = context.params;
       const ledgerEntry = snap.data() as LedgerEntry;
 
-      const processedMarkerRef = db.doc(`staff/${staffId}/finance/processedLedger/entries/${entryId}`);
+      const processedMarkerRef = db.doc(`staff/${staffId}/processedLedger/entries/${entryId}`);
 
       // Run as a transaction to ensure idempotency.
       return db.runTransaction(async (transaction) => {
@@ -86,7 +86,7 @@ export const onLedgerEntryCreate = functions.firestore
           return; // Idempotency check
         }
 
-        const accounts = await db.collection(`staff/${staffId}/finance/accounts`).get();
+        const accounts = await db.collection(`staff/${staffId}/accounts`).get();
         const accountTypes = new Map(accounts.docs.map((doc) => [doc.id, doc.data().type]));
 
         const impact = computeEntryImpact(ledgerEntry, accountTypes);
@@ -104,7 +104,7 @@ export const onLedgerEntryCreate = functions.firestore
  * Trigger for when a ledger entry is updated.
  */
 export const onLedgerEntryUpdate = functions.firestore
-    .document("/staff/{staffId}/finance/ledger/{entryId}")
+    .document("/staff/{staffId}/ledger/{entryId}")
     .onUpdate(async (change, context) => {
       const { staffId } = context.params;
       const before = change.before.data() as LedgerEntry;
@@ -112,7 +112,7 @@ export const onLedgerEntryUpdate = functions.firestore
 
       // Run as a transaction for atomicity.
       return db.runTransaction(async (transaction) => {
-        const accounts = await db.collection(`staff/${staffId}/finance/accounts`).get();
+        const accounts = await db.collection(`staff/${staffId}/accounts`).get();
         const accountTypes = new Map(accounts.docs.map((doc) => [doc.id, doc.data().type]));
 
         const oldImpact = computeEntryImpact(before, accountTypes);
@@ -141,15 +141,15 @@ export const onLedgerEntryUpdate = functions.firestore
  * Trigger for when a ledger entry is deleted.
  */
 export const onLedgerEntryDelete = functions.firestore
-    .document("/staff/{staffId}/finance/ledger/{entryId}")
+    .document("/staff/{staffId}/ledger/{entryId}")
     .onDelete(async (snap, context) => {
       const { staffId, entryId } = context.params;
       const deletedEntry = snap.data() as LedgerEntry;
-      const processedMarkerRef = db.doc(`staff/${staffId}/finance/processedLedger/entries/${entryId}`);
+      const processedMarkerRef = db.doc(`staff/${staffId}/processedLedger/entries/${entryId}`);
 
       // Run as a transaction for atomicity.
       return db.runTransaction(async (transaction) => {
-        const accounts = await db.collection(`staff/${staffId}/finance/accounts`).get();
+        const accounts = await db.collection(`staff/${staffId}/accounts`).get();
         const accountTypes = new Map(accounts.docs.map((doc) => [doc.id, doc.data().type]));
 
         // Compute the original impact and then reverse it.

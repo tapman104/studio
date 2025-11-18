@@ -10,6 +10,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { AccountDialog } from './AccountDialog';
 import { deleteAccount } from '@/lib/firebase/firestore.client';
 import { useToast } from '@/hooks/use-toast';
+import { PageHeader } from './page-helpers';
 
 const ACCOUNT_TYPES_ORDER: AccountType[] = ["Assets", "Liabilities", "Equity", "Income", "Expenses"];
 
@@ -58,10 +59,7 @@ export default function AccountsClient({ accounts, staffId }: { accounts: Accoun
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight font-headline">Chart of Accounts</h1>
-                    <p className="text-muted-foreground">Manage the foundational accounts for your financial ledger.</p>
-                </div>
+                <PageHeader title="Chart of Accounts" description="Manage the foundational accounts for your financial ledger." />
                 <Button onClick={handleAddNew} size="sm" className="h-8 gap-1">
                     <PlusCircle className="h-3.5 w-3.5" />
                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Add Account</span>
@@ -73,7 +71,6 @@ export default function AccountsClient({ accounts, staffId }: { accounts: Accoun
                     <Card key={type}>
                         <CardHeader>
                             <CardTitle>{type}</CardTitle>
-                            <CardDescription>Accounts classified under {type}.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <Table>

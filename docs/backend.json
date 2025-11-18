@@ -204,15 +204,15 @@
         "schema": { "$ref": "#/entities/SiteConfig" },
         "description": "Stores all dynamic content for the public website. Expects a single document with ID 'content'."
     },
-    "/staff/{staffId}/finance/accounts/{accountId}": {
+    "/staff/{staffId}/accounts/{accountId}": {
       "schema": { "$ref": "#/entities/Account" },
       "description": "Chart of accounts for a specific staff member/branch."
     },
-    "/staff/{staffId}/finance/ledger/{entryId}": {
+    "/staff/{staffId}/ledger/{entryId}": {
       "schema": { "$ref": "#/entities/LedgerEntry" },
       "description": "Ledger entries for a specific staff member/branch."
     },
-    "/staff/{staffId}/finance/summaries/{summaryId}": {
+    "/staff/{staffId}/summaries/{summaryId}": {
       "schema": { "$ref": "#/entities/Summary" },
       "description": "Aggregated financial summaries for a specific staff member/branch."
     }

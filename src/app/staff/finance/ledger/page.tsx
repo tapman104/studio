@@ -3,37 +3,42 @@
 import LedgerClient from '@/components/dashboard/finance/LedgerClient';
 import { useAccounts, useLedger } from '@/hooks/use-finance';
 import { useAuth } from '@/hooks/use-auth';
-import { Skeleton } from '@/components/ui/skeleton';
-
-function LedgerSkeleton() {
-    return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                 <div className="space-y-2">
-                    <Skeleton className="h-8 w-48" />
-                    <Skeleton className="h-4 w-72" />
-                </div>
-                <Skeleton className="h-10 w-28" />
-            </div>
-            <div className="flex gap-2">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-24" />
-            </div>
-            <Skeleton className="h-96 w-full" />
-        </div>
-    )
-}
+import { PageHeader, PageSkeleton, NotLoggedIn, EmptyState } from '@/components/dashboard/finance/page-helpers';
 
 export default function LedgerPage() {
-    const { user } = useAuth();
-    const staffId = user?.uid;
-    const { entries, loading: ledgerLoading } = useLedger(staffId);
-    const { accounts, loading: accountsLoading } = useAccounts(staffId);
+    const { user, loading: authLoading } = useAuth();
+    // Conditionally call hooks only when user.uid is available
+    const { entries, loading: ledgerLoading, error: ledgerError } = useLedger(user?.uid);
+    const { accounts, loading: accountsLoading, error: accountsError } = useAccounts(user?.uid);
 
-    if (ledgerLoading || accountsLoading) {
-        return <LedgerSkeleton />;
+    const dataLoading = ledgerLoading || accountsLoading;
+    const error = ledgerError || accountsError;
+
+    if (authLoading) {
+        return (
+            <>
+                <PageHeader title="General Ledger" description="View, add, and manage all financial transactions." />
+                <PageSkeleton />
+            </>
+        );
+    }
+
+    if (!user) {
+        return <NotLoggedIn />;
     }
     
-    return <LedgerClient initialEntries={entries} accounts={accounts} staffId={staffId!} />;
+    if (dataLoading) {
+        return (
+             <>
+                <PageHeader title="General Ledger" description="View, add, and manage all financial transactions." />
+                <PageSkeleton />
+            </>
+        )
+    }
+
+    if (error) {
+        return <p>Error: {error.message}</p>
+    }
+    
+    return <LedgerClient initialEntries={entries} accounts={accounts} staffId={user.uid} />;
 }

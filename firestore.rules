@@ -74,9 +74,6 @@ service cloud.firestore {
 
     // --- ACCOUNTING SYSTEM RULES ---
     match /staff/{staffId} {
-        // This rule only allows access to the staff document itself, not subcollections.
-        allow get: if isStaffOwner(staffId);
-
         // --- Finance Subcollections ---
         match /accounts/{accountId} {
             allow read, write: if isStaffOwner(staffId);

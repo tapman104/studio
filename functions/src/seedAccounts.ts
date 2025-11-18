@@ -47,7 +47,7 @@ const defaultAccounts: Omit<Account, 'id' | 'createdAt' | 'updatedAt'>[] = [
 
 // --- SEEDING FUNCTION ---
 async function seedAccounts() {
-  const accountsCollection = db.collection(`staff/${staffId}/finance/accounts`);
+  const accountsCollection = db.collection(`staff/${staffId}/accounts`);
   
   console.log(`Starting to seed accounts for staff member: ${staffId}...`);
 

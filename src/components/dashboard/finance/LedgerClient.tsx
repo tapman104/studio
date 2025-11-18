@@ -25,12 +25,12 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import type { DateRange } from 'react-day-picker';
 import { download, generateCsv, mkConfig } from 'export-to-csv';
+import { PageHeader } from './page-helpers';
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
 };
 
-// This is a simplified CSV export config. 
 const csvConfig = mkConfig({ 
     fieldSeparator: ',',
     decimalSeparator: '.',
@@ -38,7 +38,6 @@ const csvConfig = mkConfig({
 });
 
 export default function LedgerClient({ initialEntries, accounts, staffId }: { initialEntries: LedgerEntry[], accounts: Account[], staffId: string }) {
-    const [entries, setEntries] = useState(initialEntries);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedEntry, setSelectedEntry] = useState<LedgerEntry | undefined>(undefined);
     const [dateRange, setDateRange] = useState<DateRange | undefined>();
@@ -48,7 +47,7 @@ export default function LedgerClient({ initialEntries, accounts, staffId }: { in
     const accountMap = useMemo(() => new Map(accounts.map(acc => [acc.id, acc])), [accounts]);
 
     const filteredEntries = useMemo(() => {
-        return entries.filter(entry => {
+        return initialEntries.filter(entry => {
             const entryDate = new Date(entry.date);
             const inDateRange = !dateRange || (
                 (!dateRange.from || entryDate >= dateRange.from) &&
@@ -63,13 +62,11 @@ export default function LedgerClient({ initialEntries, accounts, staffId }: { in
 
             return inDateRange && inSearch;
         });
-    }, [entries, dateRange, search, accountMap]);
+    }, [initialEntries, dateRange, search, accountMap]);
 
 
     const handleEdit = (entry: LedgerEntry) => {
         toast({ variant: 'destructive', title: "Not Implemented", description: "Editing requires a reversal flow which is not yet implemented." });
-        // setSelectedEntry(entry);
-        // setIsDialogOpen(true);
     };
 
     const handleDelete = async (entry: LedgerEntry) => {
@@ -110,10 +107,7 @@ export default function LedgerClient({ initialEntries, accounts, staffId }: { in
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight font-headline">General Ledger</h1>
-                    <p className="text-muted-foreground">View, add, and manage all financial transactions.</p>
-                </div>
+                <PageHeader title="General Ledger" description="View, add, and manage all financial transactions." />
                 <div className="flex gap-2">
                      <Button onClick={handleExport} variant="outline" size="sm" className="h-8">Export to CSV</Button>
                      <Button onClick={handleAddNew} size="sm" className="h-8 gap-1">
@@ -126,7 +120,6 @@ export default function LedgerClient({ initialEntries, accounts, staffId }: { in
             <Card>
                 <CardHeader>
                     <CardTitle>Filters</CardTitle>
-                    <CardDescription>Refine the entries shown in the table below.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="flex flex-col md:flex-row gap-4">
@@ -177,7 +170,7 @@ export default function LedgerClient({ initialEntries, accounts, staffId }: { in
             </Card>
 
             <Card>
-                <CardContent>
+                <CardContent className="p-0">
                     <Table>
                         <TableHeader>
                             <TableRow>

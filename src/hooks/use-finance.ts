@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,12 +11,14 @@ import { FirestorePermissionError } from '@/lib/firebase/errors';
 export function useAccounts(staffId?: string) {
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<Error | null>(null);
 
     useEffect(() => {
         if (!staffId) {
             setLoading(false);
             return;
         }
+        setLoading(true);
 
         const accountsColRef = collection(db, `staff/${staffId}/accounts`);
         const q = query(accountsColRef, orderBy('name'));
@@ -29,20 +30,20 @@ export function useAccounts(staffId?: string) {
             } as Account));
             setAccounts(accountsData);
             setLoading(false);
-        }, (error) => {
+        }, (err) => {
             const permissionError = new FirestorePermissionError({
                 path: accountsColRef.path,
                 operation: 'list',
             });
             errorEmitter.emit('permission-error', permissionError);
-            console.error("Error fetching accounts: ", error);
+            setError(err);
             setLoading(false);
         });
 
         return () => unsubscribe();
     }, [staffId]);
 
-    return { accounts, loading };
+    return { accounts, loading, error };
 }
 
 
@@ -50,12 +51,14 @@ export function useAccounts(staffId?: string) {
 export function useLedger(staffId?: string) {
     const [entries, setEntries] = useState<LedgerEntry[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<Error | null>(null);
 
     useEffect(() => {
         if (!staffId) {
             setLoading(false);
             return;
         }
+        setLoading(true);
 
         const ledgerColRef = collection(db, `staff/${staffId}/ledger`);
         const q = query(ledgerColRef, orderBy('date', 'desc'));
@@ -66,20 +69,21 @@ export function useLedger(staffId?: string) {
                 return {
                     id: doc.id,
                     ...data,
-                    date: (data.date as any).toDate ? (data.date as any).toDate().toISOString() : data.date,
+                    // Ensure date fields are correctly transformed
+                    date: (data.date as any)?.toDate ? (data.date as any).toDate().toISOString() : data.date,
                     createdAt: (data.createdAt as any)?.toDate(),
                     updatedAt: (data.updatedAt as any)?.toDate(),
                 } as LedgerEntry;
             });
             setEntries(ledgerData);
             setLoading(false);
-        }, (error) => {
+        }, (err) => {
              const permissionError = new FirestorePermissionError({
                 path: ledgerColRef.path,
                 operation: 'list',
             });
             errorEmitter.emit('permission-error', permissionError);
-            console.error("Error fetching ledger entries: ", error);
+            setError(err);
             setLoading(false);
         });
 
@@ -87,19 +91,21 @@ export function useLedger(staffId?: string) {
 
     }, [staffId]);
 
-    return { entries, loading };
+    return { entries, loading, error };
 }
 
 // Hook to get financial summaries
 export function useSummaries(staffId?: string) {
     const [summaries, setSummaries] = useState<Summary[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<Error | null>(null);
 
     useEffect(() => {
         if (!staffId) {
             setLoading(false);
             return;
         }
+        setLoading(true);
 
         const summariesColRef = collection(db, `staff/${staffId}/summaries`);
         
@@ -110,18 +116,18 @@ export function useSummaries(staffId?: string) {
             } as Summary));
             setSummaries(summaryData);
             setLoading(false);
-        }, (error) => {
+        }, (err) => {
             const permissionError = new FirestorePermissionError({
                 path: summariesColRef.path,
                 operation: 'list',
             });
             errorEmitter.emit('permission-error', permissionError);
-            console.error("Error fetching summaries: ", error);
+            setError(err);
             setLoading(false);
         });
         
         return () => unsubscribe();
     }, [staffId]);
     
-    return { summaries, loading };
+    return { summaries, loading, error };
 }
