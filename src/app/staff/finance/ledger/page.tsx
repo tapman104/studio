@@ -9,8 +9,8 @@ export default function LedgerPage() {
     const { user, loading: authLoading } = useAuth();
     
     // Conditionally call hooks only when user.uid is available
-    const { entries, loading: ledgerLoading, error: ledgerError } = useLedger(user?.uid);
-    const { accounts, loading: accountsLoading, error: accountsError } = useAccounts(user?.uid);
+    const { entries, loading: ledgerLoading, error: ledgerError } = useLedger(authLoading ? undefined : user?.uid);
+    const { accounts, loading: accountsLoading, error: accountsError } = useAccounts(authLoading ? undefined : user?.uid);
 
     if (authLoading) {
         return (
@@ -49,4 +49,3 @@ export default function LedgerPage() {
     // Pass the user.uid safely to the client component
     return <LedgerClient initialEntries={entries} accounts={accounts} staffId={user.uid} />;
 }
-    

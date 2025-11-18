@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import type { LedgerEntry, Account } from '@/types';
 import {
     Table,
@@ -10,221 +10,144 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { LedgerEntryDialog } from './LedgerEntryDialog';
-import { useToast } from '@/hooks/use-toast';
-import { deleteLedgerEntry } from '@/lib/firebase/firestore.client';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { format } from 'date-fns';
-import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { CalendarIcon } from 'lucide-react';
-import { Calendar } from '@/components/ui/calendar';
-import { cn } from '@/lib/utils';
-import type { DateRange } from 'react-day-picker';
-import { download, generateCsv, mkConfig } from 'export-to-csv';
-import { PageHeader } from './page-helpers';
+import { PageHeader, PageSkeleton, NotLoggedIn, EmptyState, ErrorState } from '@/components/dashboard/finance/page-helpers';
+import StatCard from '@/components/finance/StatCard';
+import { useAuth } from '@/hooks/use-auth';
+import { useLedger } from '@/hooks/use-finance';
+import { Button } from '@/components/ui/button';
+import { LedgerEntryDialog } from './LedgerEntryDialog';
+import { PlusCircle } from 'lucide-react';
+
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
 };
 
-const csvConfig = mkConfig({ 
-    fieldSeparator: ',',
-    decimalSeparator: '.',
-    useKeysAsHeaders: true,
-});
 
 export default function LedgerClient({ initialEntries, accounts, staffId }: { initialEntries: LedgerEntry[], accounts: Account[], staffId: string }) {
+    
+    const [entries, setEntries] = useState(initialEntries);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
-    const [selectedEntry, setSelectedEntry] = useState<LedgerEntry | undefined>(undefined);
-    const [dateRange, setDateRange] = useState<DateRange | undefined>();
-    const [search, setSearch] = useState('');
-    const { toast } = useToast();
 
-    const accountMap = useMemo(() => new Map(accounts.map(acc => [acc.id, acc])), [accounts]);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-    const filteredEntries = useMemo(() => {
-        return initialEntries.filter(entry => {
-            const entryDate = new Date(entry.date);
-            const inDateRange = !dateRange || (
-                (!dateRange.from || entryDate >= dateRange.from) &&
-                (!dateRange.to || entryDate <= dateRange.to)
-            );
+    const todayEntries = entries.filter(e => new Date(e.date) >= today);
+    const oldEntries = entries.filter(e => new Date(e.date) < today);
 
-            const searchLower = search.toLowerCase();
-            const inSearch = !search || 
-                entry.narration.toLowerCase().includes(searchLower) ||
-                accountMap.get(entry.debitAccountId)?.name.toLowerCase().includes(searchLower) ||
-                accountMap.get(entry.creditAccountId)?.name.toLowerCase().includes(searchLower);
-
-            return inDateRange && inSearch;
-        });
-    }, [initialEntries, dateRange, search, accountMap]);
-
-
-    const handleEdit = (entry: LedgerEntry) => {
-        setSelectedEntry(entry);
-        setIsDialogOpen(true);
+    // This is a simplified calculation for the UI layer.
+    // The true double-entry logic is handled by backend summaries.
+     const calculateSimplifiedBalance = (entries: LedgerEntry[]) => {
+        return entries.reduce((acc, entry) => {
+            // Simplified logic: income increases balance, expense decreases it.
+            if (entry.simpleEntryType === 'income') {
+                return acc + entry.amount;
+            } else if (entry.simpleEntryType === 'expense') {
+                return acc - entry.amount;
+            }
+            return acc; // For journal entries, etc., no change in this simple view
+        }, 0);
     };
 
-    const handleDelete = async (entry: LedgerEntry) => {
-        if (!confirm('Are you sure you want to delete this ledger entry? This will reverse the transaction and affect summaries.')) return;
-        try {
-            await deleteLedgerEntry(staffId, entry.id);
-            toast({ title: "Ledger Entry Deleted", description: "The entry has been successfully deleted and its financial impact reversed." });
-        } catch (error: any) {
-            toast({ variant: 'destructive', title: "Error", description: error.message || "Failed to delete entry." });
-        }
-    };
+    const oldBalance = calculateSimplifiedBalance(oldEntries);
     
-    const handleAddNew = () => {
-        setSelectedEntry(undefined);
-        setIsDialogOpen(true);
-    };
+    const todayIncome = todayEntries
+        .filter(e => e.simpleEntryType === 'income')
+        .reduce((sum, e) => sum + e.amount, 0);
+        
+    const todayExpense = todayEntries
+        .filter(e => e.simpleEntryType === 'expense')
+        .reduce((sum, e) => sum + e.amount, 0);
 
-    const handleExport = () => {
-        if (filteredEntries.length === 0) {
-            toast({ variant: 'destructive', title: "No Data", description: "There is no data to export."});
-            return;
-        }
+    const totalBalance = oldBalance + todayIncome - todayExpense;
 
-        const dataToExport = filteredEntries.map(e => ({
-            date: e.date,
-            narration: e.narration,
-            amount: e.amount,
-            debitAccount: accountMap.get(e.debitAccountId)?.name,
-            creditAccount: accountMap.get(e.creditAccountId)?.name,
-            type: e.type,
-            isReversed: e.isReversed,
-        }));
-
-        const csv = generateCsv(csvConfig)(dataToExport);
-        download(csvConfig)(csv);
-    };
-    
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
-                <PageHeader title="General Ledger" description="View, add, and manage all financial transactions." />
-                <div className="flex gap-2">
-                     <Button onClick={handleExport} variant="outline" size="sm" className="h-8">Export to CSV</Button>
-                     <Button onClick={handleAddNew} size="sm" className="h-8 gap-1">
-                        <PlusCircle className="h-3.5 w-3.5" />
-                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Add Entry</span>
-                    </Button>
-                </div>
+                <PageHeader title="Daily Finance" description="A simplified view of your daily financial activity." />
+                 <Button onClick={() => setIsDialogOpen(true)} size="sm" className="h-8 gap-1">
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">Add Entry</span>
+                </Button>
+            </div>
+            
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard 
+                    title="Today's Profit"
+                    value={todayIncome}
+                    variant="positive"
+                />
+                <StatCard 
+                    title="Today's Expense"
+                    value={todayExpense}
+                    variant="negative"
+                />
+                 <StatCard 
+                    title="Old Balance"
+                    value={oldBalance}
+                    variant="balance"
+                />
+                <StatCard 
+                    title="Closing Balance"
+                    value={totalBalance}
+                    variant="balance"
+                />
             </div>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Filters</CardTitle>
+                    <CardTitle>Today's Transactions</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div className="flex flex-col md:flex-row gap-4">
-                        <Input 
-                            placeholder="Search by narration or account..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
-                         <Popover>
-                            <PopoverTrigger asChild>
-                            <Button
-                                id="date"
-                                variant={"outline"}
-                                className={cn(
-                                "w-full md:w-[300px] justify-start text-left font-normal",
-                                !dateRange && "text-muted-foreground"
-                                )}
-                            >
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {dateRange?.from ? (
-                                dateRange.to ? (
-                                    <>
-                                    {format(dateRange.from, "LLL dd, y")} -{" "}
-                                    {format(dateRange.to, "LLL dd, y")}
-                                    </>
-                                ) : (
-                                    format(dateRange.from, "LLL dd, y")
-                                )
-                                ) : (
-                                <span>Pick a date range</span>
-                                )}
-                            </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                                initialFocus
-                                mode="range"
-                                defaultMonth={dateRange?.from}
-                                selected={dateRange}
-                                onSelect={setDateRange}
-                                numberOfMonths={2}
-                            />
-                            </PopoverContent>
-                        </Popover>
-                         <Button variant="ghost" onClick={() => { setSearch(''); setDateRange(undefined);}}>Clear</Button>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardContent className="p-0">
                     <Table>
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Date</TableHead>
-                                <TableHead>Narration</TableHead>
-                                <TableHead>Debit Account</TableHead>
-                                <TableHead>Credit Account</TableHead>
+                                <TableHead>Description</TableHead>
+                                <TableHead>Type</TableHead>
                                 <TableHead className="text-right">Amount</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {filteredEntries.length > 0 ? filteredEntries.map(entry => (
-                                <TableRow key={entry.id} className={entry.isReversed ? 'bg-destructive/10' : ''}>
-                                    <TableCell>{format(new Date(entry.date), 'dd MMM yyyy')}</TableCell>
+                            {todayEntries.length > 0 ? todayEntries.map(entry => (
+                                <TableRow key={entry.id}>
+                                    <TableCell>{format(new Date(entry.date), 'PP')}</TableCell>
+                                    <TableCell>{entry.narration}</TableCell>
                                     <TableCell>
-                                        <p className="font-medium">{entry.narration}</p>
-                                        <p className="text-xs text-muted-foreground capitalize">{entry.type}</p>
+                                        <span className={`capitalize px-2 py-1 text-xs rounded-full ${
+                                            entry.simpleEntryType === 'income'
+                                            ? 'bg-positive/10 text-positive-foreground'
+                                            : 'bg-negative/10 text-negative-foreground'
+                                        }`}>
+                                            {entry.simpleEntryType}
+                                        </span>
                                     </TableCell>
-                                    <TableCell>{accountMap.get(entry.debitAccountId)?.name || 'N/A'}</TableCell>
-                                    <TableCell>{accountMap.get(entry.creditAccountId)?.name || 'N/A'}</TableCell>
-                                    <TableCell className="text-right">{formatCurrency(entry.amount)}</TableCell>
-                                    <TableCell className="text-right">
-                                         <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" className="h-8 w-8 p-0">
-                                                    <span className="sr-only">Open menu</span>
-                                                    <MoreHorizontal className="h-4 w-4" />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
-                                                <DropdownMenuItem onClick={() => handleEdit(entry)}>Edit</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => handleDelete(entry)} className="text-destructive">Delete</DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
+                                    <TableCell className={`text-right font-medium ${
+                                        entry.simpleEntryType === 'income' ? 'text-positive' : 'text-negative'
+                                    }`}>
+                                        {entry.simpleEntryType === 'income' ? '+' : '-'} {formatCurrency(Math.abs(entry.amount))}
                                     </TableCell>
                                 </TableRow>
                             )) : (
-                                 <TableRow>
-                                    <TableCell colSpan={6} className="text-center h-48 text-muted-foreground">No ledger entries found for the selected filters.</TableCell>
+                                <TableRow>
+                                    <TableCell colSpan={4} className="h-24 text-center">
+                                        No transactions recorded for today.
+                                    </TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
                     </Table>
                 </CardContent>
             </Card>
-            
-            <LedgerEntryDialog
+             <LedgerEntryDialog
                 isOpen={isDialogOpen}
                 setIsOpen={setIsDialogOpen}
-                entry={selectedEntry}
                 staffId={staffId}
                 accounts={accounts}
             />
+
         </div>
-    );
+    )
+}
