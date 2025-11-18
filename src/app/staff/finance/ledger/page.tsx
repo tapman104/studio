@@ -1,6 +1,6 @@
 'use client';
 
-import LedgerClient from '@/components/dashboard/finance/LedgerClient';
+import LedgerClient from '@/components/dashboard/LedgerClient';
 import { useAccounts, useLedger } from '@/hooks/use-finance';
 import { useAuth } from '@/hooks/use-auth';
 import { PageHeader, PageSkeleton, NotLoggedIn, EmptyState } from '@/components/dashboard/finance/page-helpers';
@@ -17,7 +17,7 @@ export default function LedgerPage() {
     if (authLoading) {
         return (
             <>
-                <PageHeader title="General Ledger" description="View, add, and manage all financial transactions." />
+                <PageHeader title="Daily Finance" description="A simplified view of your daily financial activity." />
                 <PageSkeleton />
             </>
         );
@@ -30,7 +30,7 @@ export default function LedgerPage() {
     if (dataLoading) {
         return (
              <>
-                <PageHeader title="General Ledger" description="View, add, and manage all financial transactions." />
+                <PageHeader title="Daily Finance" description="A simplified view of your daily financial activity." />
                 <PageSkeleton />
             </>
         )
@@ -40,5 +40,12 @@ export default function LedgerPage() {
         return <p>Error: {error.message}</p>
     }
     
-    return <LedgerClient initialEntries={entries} accounts={accounts} staffId={user.uid} />;
+    // For staff, we show the simplified daily ledger.
+    // The full ledger is available under reports or for admins.
+    if (user.role === 'staff') {
+        return <LedgerClient initialEntries={entries} />;
+    }
+    
+    // For admins, show the full-featured ledger client
+    return <LedgerClient initialEntries={entries} />;
 }

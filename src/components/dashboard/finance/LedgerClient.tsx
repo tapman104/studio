@@ -66,7 +66,8 @@ export default function LedgerClient({ initialEntries, accounts, staffId }: { in
 
 
     const handleEdit = (entry: LedgerEntry) => {
-        toast({ variant: 'destructive', title: "Not Implemented", description: "Editing requires a reversal flow which is not yet implemented." });
+        setSelectedEntry(entry);
+        setIsDialogOpen(true);
     };
 
     const handleDelete = async (entry: LedgerEntry) => {
@@ -202,8 +203,8 @@ export default function LedgerClient({ initialEntries, accounts, staffId }: { in
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent align="end">
-                                                <DropdownMenuItem onClick={() => handleEdit(entry)}>Edit (Reverse)</DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => handleDelete(entry)} className="text-destructive">Delete (Reverse)</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => handleEdit(entry)}>Edit</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => handleDelete(entry)} className="text-destructive">Delete</DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>
