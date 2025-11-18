@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -18,7 +19,7 @@ export function useAccounts(staffId?: string) {
             return;
         }
 
-        const accountsColRef = collection(db, `staff/${staffId}/finance/accounts`);
+        const accountsColRef = collection(db, `staff/${staffId}/accounts`);
         const q = query(accountsColRef, orderBy('name'));
         
         const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -56,7 +57,7 @@ export function useLedger(staffId?: string) {
             return;
         }
 
-        const ledgerColRef = collection(db, `staff/${staffId}/finance/ledger`);
+        const ledgerColRef = collection(db, `staff/${staffId}/ledger`);
         const q = query(ledgerColRef, orderBy('date', 'desc'));
 
         const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -100,7 +101,7 @@ export function useSummaries(staffId?: string) {
             return;
         }
 
-        const summariesColRef = collection(db, `staff/${staffId}/finance/summaries`);
+        const summariesColRef = collection(db, `staff/${staffId}/summaries`);
         
         const unsubscribe = onSnapshot(summariesColRef, (snapshot) => {
             const summaryData = snapshot.docs.map(doc => ({
