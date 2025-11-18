@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import type { Summary } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getPeriodIdsForDate } from '@/functions/src/accounting';
+import { getPeriodIdsForDate } from '@/lib/accounting-utils';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { format, parse } from 'date-fns';

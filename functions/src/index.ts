@@ -1,7 +1,8 @@
 
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
-import { getPeriodIdsForDate, computeEntryImpact, multiplyImpact } from "./accounting";
+import { computeEntryImpact, multiplyImpact } from "./accounting";
+import { getPeriodIdsForDate } from "../../src/lib/accounting-utils";
 import type { LedgerEntry, Summary } from "../../src/types";
 
 admin.initializeApp();
