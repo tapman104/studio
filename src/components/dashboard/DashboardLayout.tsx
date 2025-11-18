@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, Activity as ActivityIcon } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, Activity as ActivityIcon, LineChart, Banknote } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -26,7 +26,7 @@ type NavLink = {
   label: string;
   icon: React.ElementType;
   roles: ('admin' | 'staff' | 'customer')[];
-  section: 'admin' | 'staff' | 'customer' | 'common';
+  section: 'admin' | 'staff' | 'customer' | 'common' | 'finance';
 };
 
 const navLinks: NavLink[] = [
@@ -40,7 +40,13 @@ const navLinks: NavLink[] = [
   
   // Staff
   { href: '/staff', label: 'Staff Dashboard', icon: LayoutDashboard, roles: ['staff'], section: 'staff' },
-  { href: '/staff/finance/ledger', label: 'Ledger', icon: BookCopy, roles: ['staff', 'admin'], section: 'staff' },
+
+  // Finance (Staff & Admin)
+  { href: '/staff/finance', label: 'Finance Dashboard', icon: LayoutDashboard, roles: ['staff', 'admin'], section: 'finance' },
+  { href: '/staff/finance/accounts', label: 'Accounts', icon: Banknote, roles: ['staff', 'admin'], section: 'finance' },
+  { href: '/staff/finance/ledger', label: 'Ledger', icon: BookCopy, roles: ['staff', 'admin'], section: 'finance' },
+  { href: '/staff/finance/reports', label: 'Reports', icon: LineChart, roles: ['staff', 'admin'], section: 'finance' },
+
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
@@ -54,22 +60,29 @@ const navLinks: NavLink[] = [
 ];
 
 const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
-  if (!role) return { admin: [], staff: [], customer: [], main: [] };
+  if (!role) return {};
 
+  const links = {
+    main: navLinks.filter(link => link.roles.includes(role) && link.section === role),
+    common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
+  };
+  
   if (role === 'admin') {
     return {
-      admin: navLinks.filter(l => l.section === 'admin'),
-      staff: navLinks.filter(l => l.section === 'staff'),
-      customer: [],
-      main: [],
+        ...links,
+        admin: navLinks.filter(l => l.section === 'admin'),
+        staff: navLinks.filter(l => l.section === 'staff' && !l.roles.includes('admin')), // show specific staff links
+        finance: navLinks.filter(l => l.section === 'finance')
     };
   }
+   if (role === 'staff') {
+    return {
+        ...links,
+        finance: navLinks.filter(l => l.section === 'finance')
+    }
+   }
   
-  const mainLinks = navLinks.filter(link => link.roles.includes(role) && (link.section === role || link.section === 'common'));
-
-  return {
-    main: mainLinks,
-  };
+  return links;
 };
 
 
@@ -81,7 +94,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
   };
 
-  const NavContent = ({links, title}: {links: NavLink[], title?: string}) => (
+  const NavContent = ({links, title}: {links?: NavLink[], title?: string}) => {
+    if (!links || links.length === 0) return null;
+    return (
     <>
         {title && <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-4 mb-2">{title}</p>}
         {links.map(link => {
@@ -100,7 +115,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )
         })}
     </>
-  );
+  )};
 
   const SidebarContent = () => {
     const role = user?.role;
@@ -118,15 +133,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
         <div className="flex-1 overflow-y-auto">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            {role === 'admin' ? (
+            <NavContent links={visibleLinks.main} />
+            {role === 'admin' && (
                 <>
-                    <NavContent links={visibleLinks.admin!} title="Admin" />
                     <Separator className="my-4" />
-                    <NavContent links={visibleLinks.staff!} title="Staff View" />
+                    <NavContent links={visibleLinks.admin} title="Admin" />
                 </>
-            ) : (
-                <NavContent links={visibleLinks.main!} />
             )}
+             {(role === 'staff' || role === 'admin') && (
+                 <>
+                    <Separator className="my-4" />
+                    <NavContent links={visibleLinks.finance} title="Finance" />
+                </>
+            )}
+             <NavContent links={visibleLinks.common} />
           </nav>
         </div>
         <div className="mt-auto p-4">

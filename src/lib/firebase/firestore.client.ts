@@ -3,7 +3,7 @@
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from './config';
 import { updateProfile } from 'firebase/auth';
-import type { Service, Order, User, LedgerEntry, SiteConfig, Activity } from '@/types';
+import type { Service, Order, User, LedgerEntry, SiteConfig, Activity, Account } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 
@@ -334,23 +334,6 @@ export const createMissingUserDoc = (uid: string, email: string | null, name: st
     logActivity({ action: 'admin-create-user-doc', status: 'success', details: { createdUid: uid } });
 }
 
-export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
-    const ledgerCollection = collection(db, 'finance/ledger');
-    const ledgerData = {
-        ...entry,
-        date: Timestamp.now(),
-    };
-    addDoc(ledgerCollection, ledgerData).catch(serverError => {
-        const permissionError = new FirestorePermissionError({
-            path: ledgerCollection.path,
-            operation: 'create',
-            requestResourceData: ledgerData,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        throw serverError;
-    });
-};
-
 export const updateSiteContentConfig = async (data: SiteConfig) => {
     const contentDocRef = doc(db, 'siteConfig', 'content');
     const updateData = {
@@ -367,3 +350,89 @@ export const updateSiteContentConfig = async (data: SiteConfig) => {
         throw serverError;
     });
 };
+
+
+// --- ACCOUNTING SYSTEM ---
+
+// ACCOUNTS
+export const addAccount = async (staffId: string, data: Omit<Account, 'id' | 'createdAt' | 'updatedAt'>) => {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Authentication required.");
+    const accountsColRef = collection(db, `staff/${staffId}/finance/accounts`);
+    const accountData = {
+        ...data,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+    };
+    return addDoc(accountsColRef, accountData).catch(serverError => {
+        const permissionError = new FirestorePermissionError({ path: accountsColRef.path, operation: 'create', requestResourceData: accountData });
+        errorEmitter.emit('permission-error', permissionError); throw serverError;
+    });
+}
+
+export const updateAccount = async (staffId: string, accountId: string, data: Partial<Omit<Account, 'id'>>) => {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Authentication required.");
+    const accountDocRef = doc(db, `staff/${staffId}/finance/accounts`, accountId);
+    const accountData = {
+        ...data,
+        updatedAt: serverTimestamp(),
+    };
+    return updateDoc(accountDocRef, accountData).catch(serverError => {
+        const permissionError = new FirestorePermissionError({ path: accountDocRef.path, operation: 'update', requestResourceData: accountData });
+        errorEmitter.emit('permission-error', permissionError); throw serverError;
+    });
+}
+
+export const deleteAccount = async (staffId: string, accountId: string) => {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Authentication required.");
+    const accountDocRef = doc(db, `staff/${staffId}/finance/accounts`, accountId);
+    return deleteDoc(accountDocRef).catch(serverError => {
+        const permissionError = new FirestorePermissionError({ path: accountDocRef.path, operation: 'delete' });
+        errorEmitter.emit('permission-error', permissionError); throw serverError;
+    });
+}
+
+
+// LEDGER
+export const addLedgerEntry = async (staffId: string, data: Omit<LedgerEntry, 'id' | 'createdAt' | 'updatedAt' | 'isReversed' | 'userId'>) => {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Authentication required.");
+    const ledgerColRef = collection(db, `staff/${staffId}/finance/ledger`);
+    const entryData = {
+        ...data,
+        isReversed: false,
+        userId: user.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+    };
+    return addDoc(ledgerColRef, entryData).catch(serverError => {
+        const permissionError = new FirestorePermissionError({ path: ledgerColRef.path, operation: 'create', requestResourceData: entryData });
+        errorEmitter.emit('permission-error', permissionError); throw serverError;
+    });
+}
+
+export const updateLedgerEntry = async (staffId: string, entryId: string, data: Partial<Omit<LedgerEntry, 'id'>>) => {
+     const user = auth.currentUser;
+    if (!user) throw new Error("Authentication required.");
+    const entryDocRef = doc(db, `staff/${staffId}/finance/ledger`, entryId);
+    const entryData = {
+        ...data,
+        updatedAt: serverTimestamp(),
+    };
+    return updateDoc(entryDocRef, entryData).catch(serverError => {
+        const permissionError = new FirestorePermissionError({ path: entryDocRef.path, operation: 'update', requestResourceData: entryData });
+        errorEmitter.emit('permission-error', permissionError); throw serverError;
+    });
+}
+
+export const deleteLedgerEntry = async (staffId: string, entryId: string) => {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Authentication required.");
+    const entryDocRef = doc(db, `staff/${staffId}/finance/ledger`, entryId);
+    return deleteDoc(entryDocRef).catch(serverError => {
+        const permissionError = new FirestorePermissionError({ path: entryDocRef.path, operation: 'delete' });
+        errorEmitter.emit('permission-error', permissionError); throw serverError;
+    });
+}
