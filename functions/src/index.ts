@@ -2,21 +2,87 @@ import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 import { computeEntryImpact, multiplyImpact } from "./accounting";
 import { getPeriodIdsForDate } from "../../src/lib/accounting-utils";
-import type { LedgerEntry, Summary } from "../../src/types";
+import type { LedgerEntry, Summary, SimpleDailySummary } from "../../src/types";
+import { format, subDays } from 'date-fns';
+
 
 admin.initializeApp();
 const db = admin.firestore();
 
-// --- ACCOUNTING FUNCTIONS ---
+/**
+ * Main trigger function that orchestrates updates for both advanced summaries
+ * and simple daily summaries whenever a ledger entry is written (created, updated, or deleted).
+ */
+export const onLedgerEntryWrite = functions.firestore
+    .document("/staff/{staffId}/ledger/{entryId}")
+    .onWrite(async (change, context) => {
+        const { staffId } = context.params;
+
+        // Use a transaction to ensure all updates are atomic
+        await db.runTransaction(async (transaction) => {
+            const accountsSnapshot = await db.collection(`staff/${staffId}/accounts`).get();
+            const accountTypes = new Map(accountsSnapshot.docs.map((doc) => [doc.id, doc.data().type]));
+
+            const before = change.before.data() as LedgerEntry | undefined;
+            const after = change.after.data() as LedgerEntry | undefined;
+
+            // --- 1. Update Advanced Accounting Summaries ---
+            const delta = calculateImpactDelta(before, after, accountTypes);
+            const dateForUpdate = new Date((after?.date || before?.date)!);
+            const allPeriodIds = Object.values(getPeriodIdsForDate(dateForUpdate));
+            
+            await applyDeltasToSummaries(transaction, staffId, allPeriodIds, delta);
+
+            // --- 2. Update Simple Daily Summary ---
+            await updateSimpleDailySummary(transaction, staffId, dateForUpdate, accountTypes);
+            
+            // If an entry date was changed, we also need to update the summary for the *old* date
+            if (before && after && before.date !== after.date) {
+                 await updateSimpleDailySummary(transaction, staffId, new Date(before.date), accountTypes);
+            }
+        });
+    });
 
 /**
- * Applies deltas to summary documents within a transaction.
+ * Calculates the change in financial impact between two ledger entry states.
+ * @param {LedgerEntry} before - The state of the entry before the change.
+ * 'undefined' if the entry was created.
+ * @param {LedgerEntry} after - The state of the entry after the change.
+ * 'undefined' if the entry was deleted.
+ * @param {Map<string, any>} accountTypes - Map of account IDs to their types.
+ * @return {Partial<Summary>} The calculated delta.
+ */
+function calculateImpactDelta(
+    before: LedgerEntry | undefined,
+    after: LedgerEntry | undefined,
+    accountTypes: Map<string, any>
+): Partial<Summary> {
+    const oldImpact = before ? computeEntryImpact(before, accountTypes) : {};
+    const newImpact = after ? computeEntryImpact(after, accountTypes) : {};
+    
+    // If deleted, the delta is the negation of the old impact.
+    if (!after) {
+        return multiplyImpact(oldImpact, -1);
+    }
+
+    const delta: Partial<Summary> = {};
+    const allKeys = new Set([...Object.keys(oldImpact), ...Object.keys(newImpact)]);
+    allKeys.forEach((key) => {
+        const beforeVal = (oldImpact as any)[key] ?? 0;
+        const afterVal = (newImpact as any)[key] ?? 0;
+        (delta as any)[key] = afterVal - beforeVal;
+    });
+    return delta;
+}
+
+/**
+ * Applies deltas to advanced summary documents within a transaction.
  * @param {admin.firestore.Transaction} transaction The Firestore transaction.
  * @param {string} staffId The ID of the staff member.
  * @param {string[]} periodIds Array of summary document IDs.
  * @param {Summary} impact The deltas to apply.
  */
-async function applyDeltasToAllPeriods(
+async function applyDeltasToSummaries(
     transaction: admin.firestore.Transaction,
     staffId: string,
     periodIds: string[],
@@ -34,7 +100,6 @@ async function applyDeltasToAllPeriods(
     const periodId = periodIds[i];
 
     if (!doc.exists) {
-      // If summary doc doesn't exist, create it with the impact.
       const newSummary: Summary = {
         id: periodId,
         period: periodId.split("-").slice(1).join("-"),
@@ -52,12 +117,9 @@ async function applyDeltasToAllPeriods(
       };
       transaction.set(doc.ref, newSummary);
     } else {
-      // If it exists, increment the values.
-      const updateData: { [key: string]: admin.firestore.FieldValue } = {
-        updatedAt: serverTimestamp,
-      };
+      const updateData: { [key: string]: admin.firestore.FieldValue } = { updatedAt: serverTimestamp };
       for (const key in impact) {
-        if (key in impact) {
+        if (key in impact && (impact as any)[key] !== 0) {
           updateData[key] = admin.firestore.FieldValue.increment((impact as any)[key]);
         }
       }
@@ -67,101 +129,63 @@ async function applyDeltasToAllPeriods(
 }
 
 /**
- * Trigger for when a new ledger entry is created.
+ * Recalculates and updates the SimpleDailySummary for a given date.
+ * @param {admin.firestore.Transaction} transaction - The Firestore transaction.
+ * @param {string} staffId - The ID of the staff member.
+ * @param {Date} date - The date for which to update the summary.
+ * @param {Map<string, any>} accountTypes - Map of account IDs to their types.
  */
-export const onLedgerEntryCreate = functions.firestore
-    .document("/staff/{staffId}/ledger/{entryId}")
-    .onCreate(async (snap, context) => {
-      const { staffId, entryId } = context.params;
-      const ledgerEntry = snap.data() as LedgerEntry;
+async function updateSimpleDailySummary(
+    transaction: admin.firestore.Transaction,
+    staffId: string,
+    date: Date,
+    accountTypes: Map<string, any>
+) {
+    const dateStr = format(date, 'yyyy-MM-dd');
+    const yesterdayStr = format(subDays(date, 1), 'yyyy-MM-dd');
 
-      const processedMarkerRef = db.doc(`staff/${staffId}/processedLedger/${entryId}`);
-
-      // Run as a transaction to ensure idempotency.
-      return db.runTransaction(async (transaction) => {
-        const processedMarker = await transaction.get(processedMarkerRef);
-        if (processedMarker.exists) {
-          functions.logger.log(`Entry ${entryId} already processed.`);
-          return; // Idempotency check
-        }
-
-        const accounts = await db.collection(`staff/${staffId}/accounts`).get();
-        const accountTypes = new Map(accounts.docs.map((doc) => [doc.id, doc.data().type]));
-
-        const impact = computeEntryImpact(ledgerEntry, accountTypes);
-        const periodIds = getPeriodIdsForDate(new Date(ledgerEntry.date));
-        const allPeriodIds = Object.values(periodIds);
-
-        await applyDeltasToAllPeriods(transaction, staffId, allPeriodIds, impact);
-
-        // Mark this entry as processed.
-        transaction.set(processedMarkerRef, { processedAt: admin.firestore.FieldValue.serverTimestamp() });
-      });
-    });
-
-/**
- * Trigger for when a ledger entry is updated.
- */
-export const onLedgerEntryUpdate = functions.firestore
-    .document("/staff/{staffId}/ledger/{entryId}")
-    .onUpdate(async (change, context) => {
-      const { staffId } = context.params;
-      const before = change.before.data() as LedgerEntry;
-      const after = change.after.data() as LedgerEntry;
-
-      // Run as a transaction for atomicity.
-      return db.runTransaction(async (transaction) => {
-        const accounts = await db.collection(`staff/${staffId}/accounts`).get();
-        const accountTypes = new Map(accounts.docs.map((doc) => [doc.id, doc.data().type]));
-
-        const oldImpact = computeEntryImpact(before, accountTypes);
-        const newImpact = computeEntryImpact(after, accountTypes);
-
-        // Calculate the delta (difference) between the new and old impact.
-        const delta: Partial<Summary> = {};
-        const allKeys = new Set([...Object.keys(oldImpact), ...Object.keys(newImpact)]);
-        allKeys.forEach((key) => {
-          const beforeVal = (oldImpact as any)[key] ?? 0;
-          const afterVal = (newImpact as any)[key] ?? 0;
-          (delta as any)[key] = afterVal - beforeVal;
-        });
-
-        const periodIds = getPeriodIdsForDate(new Date(after.date)); // Assume date doesn't change, or handle that too
-        const allPeriodIds = Object.values(periodIds);
-
-        await applyDeltasToAllPeriods(transaction, staffId, allPeriodIds, delta);
-
-        transaction.update(change.after.ref, { updatedAt: admin.firestore.FieldValue.serverTimestamp() });
-      });
-    });
-
-
-/**
- * Trigger for when a ledger entry is deleted.
- */
-export const onLedgerEntryDelete = functions.firestore
-    .document("/staff/{staffId}/ledger/{entryId}")
-    .onDelete(async (snap, context) => {
-      const { staffId, entryId } = context.params;
-      const deletedEntry = snap.data() as LedgerEntry;
-      const processedMarkerRef = db.doc(`staff/${staffId}/processedLedger/${entryId}`);
-
-      // Run as a transaction for atomicity.
-      return db.runTransaction(async (transaction) => {
-        const accounts = await db.collection(`staff/${staffId}/accounts`).get();
-        const accountTypes = new Map(accounts.docs.map((doc) => [doc.id, doc.data().type]));
-
-        // Compute the original impact and then reverse it.
-        const originalImpact = computeEntryImpact(deletedEntry, accountTypes);
-        const reversedImpact = multiplyImpact(originalImpact, -1);
-
-        const periodIds = getPeriodIdsForDate(new Date(deletedEntry.date));
-        const allPeriodIds = Object.values(periodIds);
-
-        await applyDeltasToAllPeriods(transaction, staffId, allPeriodIds, reversedImpact);
-
-        // Remove the processed marker to allow reprocessing if the entry is re-added.
-        transaction.delete(processedMarkerRef);
-      });
-    });
+    const dailySummaryRef = db.doc(`staff/${staffId}/finance/daily/${dateStr}`);
+    const yesterdaySummaryRef = db.doc(`staff/${staffId}/finance/daily/${yesterdayStr}`);
     
+    // Get yesterday's summary to find the opening balance
+    const yesterdaySummaryDoc = await transaction.get(yesterdaySummaryRef);
+    const oldBalance = (yesterdaySummaryDoc.data() as SimpleDailySummary)?.closingBalance ?? 0;
+
+    // Get all ledger entries for the given day
+    const ledgerQuery = db.collection(`staff/${staffId}/ledger`).where('date', '==', dateStr);
+    const ledgerSnapshot = await transaction.get(ledgerQuery);
+    
+    let profit = 0;
+    let expense = 0;
+
+    ledgerSnapshot.docs.forEach(doc => {
+        const entry = doc.data() as LedgerEntry;
+        const creditAccountType = accountTypes.get(entry.creditAccountId);
+        const debitAccountType = accountTypes.get(entry.debitAccountId);
+
+        if (creditAccountType === 'Income') {
+            profit += entry.amount;
+        }
+        if (debitAccountType === 'Expenses') {
+            expense += entry.amount;
+        }
+    });
+
+    const todaysBalance = profit - expense;
+    const closingBalance = oldBalance + todaysBalance;
+    
+    const summaryData: SimpleDailySummary = {
+        id: dateStr,
+        oldBalance,
+        profit,
+        expense,
+        todaysBalance,
+        netBalance: closingBalance, // netBalance and closingBalance are the same in this simple model
+        closingBalance,
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    };
+    
+    // Set the data, merging to preserve createdAt on subsequent updates
+    transaction.set(dailySummaryRef, summaryData, { merge: true });
+}

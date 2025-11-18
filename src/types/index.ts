@@ -1,4 +1,3 @@
-
 import type { User as FirebaseUser } from 'firebase/auth';
 
 export interface User extends Omit<FirebaseUser, 'role'> {
@@ -137,6 +136,8 @@ export interface Account {
 }
 
 export type LedgerEntryType = "journal" | "payment" | "receipt" | "contra" | "sales" | "purchase" | "reversal";
+export type SimpleEntryType = "income" | "expense";
+
 
 export interface LedgerEntry {
     id: string;
@@ -146,6 +147,7 @@ export interface LedgerEntry {
     debitAccountId: string;
     creditAccountId: string;
     type: LedgerEntryType;
+    simpleEntryType?: SimpleEntryType;
     customerId?: string;
     paymentChannel?: string;
     isReversed: boolean;
@@ -172,4 +174,15 @@ export interface Summary {
     createdAt: any; // serverTimestamp
     updatedAt: any; // serverTimestamp
 }
-    
+
+export interface SimpleDailySummary {
+  id: string; // YYYY-MM-DD
+  oldBalance: number;
+  profit: number;
+  expense: number;
+  todaysBalance: number;
+  netBalance: number;
+  closingBalance: number;
+  createdAt: any;
+  updatedAt: any;
+}

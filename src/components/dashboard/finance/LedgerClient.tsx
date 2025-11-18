@@ -228,4 +228,3 @@ export default function LedgerClient({ initialEntries, accounts, staffId }: { in
             />
         </div>
     );
-    
