@@ -87,7 +87,7 @@ export default function SettingsClient({ initialFooterConfig, initialLegalConfig
                     </CardHeader>
                     <CardContent className="space-y-8">
                         <div className="text-center text-muted-foreground p-8 border-2 border-dashed rounded-lg">
-                            This section is under construction.
+                            MAKE IT
                         </div>
                     </CardContent>
                 </Card>
@@ -230,4 +230,3 @@ export default function SettingsClient({ initialFooterConfig, initialLegalConfig
     </div>
   );
 }
-
