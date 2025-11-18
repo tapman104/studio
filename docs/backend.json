@@ -64,18 +64,6 @@
       },
       "required": ["userId", "action", "timestamp", "status", "details"]
     },
-    "LedgerEntry": {
-        "title": "Ledger Entry",
-        "description": "A single entry in the financial ledger.",
-        "type": "object",
-        "properties": {
-            "type": { "type": "string", "enum": ["income", "expense"], "description": "The type of the entry." },
-            "amount": { "type": "number", "description": "The amount of the entry." },
-            "description": { "type": "string", "description": "A description of the entry." },
-            "date": { "type": "string", "format": "date-time", "description": "The date of the entry." }
-        },
-        "required": ["type", "amount", "date"]
-    },
     "SiteConfig": {
         "title": "Site Configuration",
         "description": "Stores all dynamic content for the public-facing website.",
@@ -133,6 +121,63 @@
                 }
             }
         }
+    },
+    "Account": {
+      "title": "Account",
+      "description": "A financial account in the chart of accounts.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["Assets", "Liabilities", "Equity", "Income", "Expenses"] },
+        "openingBalance": { "type": "number" },
+        "openingBalanceType": { "type": "string", "enum": ["debit", "credit"] },
+        "isControlAccount": { "type": "boolean" },
+        "isReconciliationAccount": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "openingBalance", "openingBalanceType"]
+    },
+    "LedgerEntry": {
+      "title": "Ledger Entry",
+      "description": "A double-entry bookkeeping transaction.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "narration": { "type": "string" },
+        "amount": { "type": "number" },
+        "debitAccountId": { "type": "string" },
+        "creditAccountId": { "type": "string" },
+        "type": { "type": "string", "enum": ["journal", "payment", "receipt", "contra", "sales", "purchase", "reversal"] },
+        "customerId": { "type": "string" },
+        "paymentChannel": { "type": "string" },
+        "isReversed": { "type": "boolean" },
+        "reversesEntryId": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "narration", "amount", "debitAccountId", "creditAccountId", "type", "userId"]
+    },
+    "Summary": {
+      "title": "Summary",
+      "description": "Aggregated financial summary for a specific period.",
+      "type": "object",
+      "properties": {
+        "period": { "type": "string" },
+        "periodType": { "type": "string", "enum": ["daily", "weekly", "monthly", "yearly"] },
+        "totalDebits": { "type": "number" },
+        "totalCredits": { "type": "number" },
+        "income": { "type": "number" },
+        "expense": { "type": "number" },
+        "net": { "type": "number" },
+        "assets": { "type": "number" },
+        "liabilities": { "type": "number" },
+        "equity": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["period", "periodType"]
     }
   },
   "auth": {
@@ -155,15 +200,21 @@
       "schema": { "$ref": "#/entities/Activity" },
       "description": "Stores application activity logs."
     },
-    "/ledger/{ledgerEntryId}": {
-        "schema": { "$ref": "#/entities/LedgerEntry" },
-        "description": "Stores financial ledger entries."
-    },
     "/siteConfig/content": {
         "schema": { "$ref": "#/entities/SiteConfig" },
         "description": "Stores all dynamic content for the public website. Expects a single document with ID 'content'."
+    },
+    "/staff/{staffId}/finance/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/Account" },
+      "description": "Chart of accounts for a specific staff member/branch."
+    },
+    "/staff/{staffId}/finance/ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Ledger entries for a specific staff member/branch."
+    },
+    "/staff/{staffId}/finance/summaries/{summaryId}": {
+      "schema": { "$ref": "#/entities/Summary" },
+      "description": "Aggregated financial summaries for a specific staff member/branch."
     }
   }
 }
-
-    

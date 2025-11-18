@@ -26,6 +26,10 @@ service cloud.firestore {
       // An admin is also considered staff
       return isSignedIn() && getUserRole(request.auth.uid) in ['staff', 'admin'];
     }
+    
+    function isStaffOwner(staffId) {
+        return isStaff() && request.auth.uid == staffId;
+    }
 
     match /users/{userId} {
       // READ: Admins and Staff can get any user. Regular users can only get their own document.
@@ -56,20 +60,10 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     
-    // Activity log is readable by admins/staff. Writable by any signed-in user for their own actions.
     match /activity/{activityId} {
       allow get, list: if isStaff();
-      // Allow users to create log entries for their own actions.
-      // Validate that the userId in the document matches the authenticated user's UID.
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      // No one can update or delete logs from the client.
       allow update, delete: if false;
-    }
-
-    // Ledger is read-only for admins and staff. Writable only by admins.
-    match /ledger/{ledgerEntryId} {
-        allow get, list: if isStaff();
-        allow create, update, delete: if isAdmin();
     }
 
     // Site component configuration is publicly readable but only writable by admins.
@@ -77,7 +71,27 @@ service cloud.firestore {
       allow get: if true;
       allow create, update, delete: if isAdmin();
     }
+
+    // --- ACCOUNTING SYSTEM RULES ---
+    match /staff/{staffId}/finance/{document=**} {
+        allow read, write: if isStaffOwner(staffId);
+    }
+
+    match /staff/{staffId}/finance/ledger/{entryId} {
+        allow read, write: if isStaffOwner(staffId);
+        // Additional validation for ledger entries
+        allow create, update: if isStaffOwner(staffId) 
+                            && request.resource.data.debitAccountId != request.resource.data.creditAccountId;
+    }
+
+    // Summaries and processed ledger entries are managed by Cloud Functions, not clients.
+    match /staff/{staffId}/finance/summaries/{summaryId} {
+        allow read: if isStaffOwner(staffId);
+        allow write: if false; // Only backend can write
+    }
+
+    match /staff/{staffId}/finance/processedLedger/{path=**} {
+        allow read, write: if false; // Only backend can access
+    }
   }
 }
-
-    

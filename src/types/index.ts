@@ -36,7 +36,7 @@ export type Order = {
   createdAt: Date;
 };
 
-export type LedgerEntry = {
+export type LedgerEntryOld = {
     id: string;
     type: 'income' | 'expense';
     amount: number;
@@ -120,4 +120,56 @@ export type SiteConfig = {
   }
 }
 
+// Accounting System Types
+export type AccountType = "Assets" | "Liabilities" | "Equity" | "Income" | "Expenses";
+export type BalanceType = "debit" | "credit";
+
+export interface Account {
+    id: string;
+    name: string;
+    type: AccountType;
+    openingBalance: number;
+    openingBalanceType: BalanceType;
+    isControlAccount: boolean;
+    isReconciliationAccount: boolean;
+    createdAt: any; // serverTimestamp
+    updatedAt: any; // serverTimestamp
+}
+
+export type LedgerEntryType = "journal" | "payment" | "receipt" | "contra" | "sales" | "purchase" | "reversal";
+
+export interface LedgerEntry {
+    id: string;
+    date: string; // YYYY-MM-DD
+    narration: string;
+    amount: number;
+    debitAccountId: string;
+    creditAccountId: string;
+    type: LedgerEntryType;
+    customerId?: string;
+    paymentChannel?: string;
+    isReversed: boolean;
+    reversesEntryId?: string;
+    userId: string;
+    createdAt: any; // serverTimestamp
+    updatedAt: any; // serverTimestamp
+}
+
+export type SummaryPeriod = "daily" | "weekly" | "monthly" | "yearly";
+
+export interface Summary {
+    id: string;
+    period: string; // YYYY-MM-DD, YYYY-WW, YYYY-MM, YYYY
+    periodType: SummaryPeriod;
+    totalDebits: number;
+    totalCredits: number;
+    income: number;
+    expense: number;
+    net: number;
+    assets: number;
+    liabilities: number;
+    equity: number;
+    createdAt: any; // serverTimestamp
+    updatedAt: any; // serverTimestamp
+}
     
