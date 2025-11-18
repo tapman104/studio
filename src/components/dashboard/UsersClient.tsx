@@ -94,7 +94,7 @@ export default function UsersClient() {
     }
   }
 
-  const getStatusVariant = (disabled?: boolean) => {
+  const getStatusVariant = (disabled?: boolean): 'default' | 'secondary' => {
     return disabled ? 'secondary' : 'default';
   }
 
@@ -156,7 +156,7 @@ export default function UsersClient() {
                         </Select>
                     </TableCell>
                     <TableCell className="text-center">
-                       <Badge variant={user.disabled ? 'secondary' : 'default'} className="capitalize">
+                       <Badge variant={getStatusVariant(user.disabled)}>
                             {user.disabled ? 'Inactive' : 'Active'}
                         </Badge>
                     </TableCell>
