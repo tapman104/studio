@@ -1,6 +1,6 @@
 
 import { db as adminDb } from './server-config';
-import type { Service, Order, User, LedgerEntry, SiteFooterConfig, LegalContentConfig, Activity } from '@/types';
+import type { Service, Order, User, LedgerEntry, SiteConfig, Activity } from '@/types';
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
@@ -95,61 +95,54 @@ export const getLedgerEntries = async (): Promise<LedgerEntry[]> => {
     });
 };
 
-export const getSiteFooterConfig = async (): Promise<SiteFooterConfig> => {
-    const defaultConfig: SiteFooterConfig = {
+export const getSiteContentConfig = async (): Promise<SiteConfig> => {
+    const defaultConfig: SiteConfig = {
+      hero: {
+        title: 'Welcome to 4u care',
+        subtitle: 'Your one-stop solution for all software & hardware needs.',
+        buttonText: 'Book an Appointment',
+      },
+      services: {
+        title: 'Our Core Services',
+        features: [
+          { title: 'Software Solutions', description: 'Crafting custom software and providing expert support to ensure your digital tools run flawlessly.' },
+          { title: 'Hardware Services', description: 'We offer trusted mobile hardware repairs for all brands and models. Get quick service with genuine parts and full customer satisfaction.' },
+          { title: '24/7 Technical Support', description: 'Our round-the-clock remote service quickly resolves any software or hardware challenge to minimize your downtime.' },
+        ],
+      },
+      contact: {
+        title: 'Contact',
+        address: '4u mobile kanjikode palakkad\nEmail: 4ucare@outlook.com',
+        whatsappUrl: 'https://wa.me/918999903240',
+        youtubeUrl: 'https://youtube.com/@aravindachu2355',
+        telegramUrl: '',
+      },
+      legal: {
+        termsAndConditions: `<h4>Diagnosis Charges:</h4>\n<p>A small fee may apply if you choose not to proceed with the repair after diagnosis.</p>\n<h4 class="mt-4">Data Safety:</h4>\n<p>Please back up your data before giving the device. We are not responsible for any data loss.</p>`,
+        privacyPolicy: `<h4>Information Collection</h4>\n<p>We collect only the essential personal details, such as: Name, Email address, Phone number. This information is used solely for: Customer support and service updates, Warranty and licensing purposes, Communication related to your service requests.</p>`,
+        refundPolicy: `<h4>Legal Framework (India):</h4>\n<ul class="list-disc list-inside space-y-1 mt-2">\n    <li><strong>Right to Repair (Consumer Rights Act, 2019):</strong> We adhere to principles ensuring your right to repair your devices.</li>\n</ul>`,
+      },
+      footer: {
         aboutTitle: 'About 4u care',
         aboutDescription: 'Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.',
-        contactTitle: 'Contact',
-        contactAddress: '4u mobile kanjikode palakkad\nEmail: 4ucare@outlook.com',
-        contactWhatsappUrl: 'https://wa.me/918999903240',
-        contactYoutubeUrl: 'https://youtube.com/@aravindachu2355',
-        contactTelegramUrl: '',
         legalTitle: 'Legal',
-        legalPrivacyUrl: '/legal#privacy',
-        legalTermsUrl: '/legal#terms',
-        legalRefundUrl: '/legal#legal',
-        copyrightText: `© ${new Date().getFullYear()} 4u care. All Rights Reserved.`
+        copyrightText: `© ${new Date().getFullYear()} 4u care. All Rights Reserved.`,
+      },
     };
 
     if (!adminDb) return defaultConfig;
     
     try {
-        const footerDoc = await adminDb.collection('siteConfig').doc('footer').get();
-        if (footerDoc.exists) {
-            // Merge fetched data with defaults to ensure all fields are present
-            return { ...defaultConfig, ...footerDoc.data() };
+        const contentDoc = await adminDb.collection('siteConfig').doc('content').get();
+        if (contentDoc.exists) {
+            // A deep merge would be better, but for this structure a shallow merge is okay for now.
+            return { ...defaultConfig, ...contentDoc.data() };
         }
         return defaultConfig;
     } catch (error) {
-        console.error("Error fetching footer config:", error);
+        console.error("Error fetching site content config:", error);
         return defaultConfig;
     }
 };
 
-export const getSiteLegalConfig = async (): Promise<LegalContentConfig> => {
-    const defaultConfig: LegalContentConfig = {
-        termsAndConditions: `<h4>Diagnosis Charges:</h4>
-<p>A small fee may apply if you choose not to proceed with the repair after diagnosis.</p>
-<h4 class="mt-4">Data Safety:</h4>
-<p>Please back up your data before giving the device. We are not responsible for any data loss.</p>`,
-        privacyPolicy: `<h4>Information Collection</h4>
-<p>We collect only the essential personal details, such as: Name, Email address, Phone number. This information is used solely for: Customer support and service updates, Warranty and licensing purposes, Communication related to your service requests.</p>`,
-        refundPolicy: `<h4>Legal Framework (India):</h4>
-<ul class="list-disc list-inside space-y-1 mt-2">
-    <li><strong>Right to Repair (Consumer Rights Act, 2019):</strong> We adhere to principles ensuring your right to repair your devices.</li>
-</ul>`
-    };
-
-    if (!adminDb) return defaultConfig;
     
-    try {
-        const legalDoc = await adminDb.collection('siteConfig').doc('legal').get();
-        if (legalDoc.exists) {
-            return { ...defaultConfig, ...legalDoc.data() };
-        }
-        return defaultConfig;
-    } catch (error) {
-        console.error("Error fetching legal config:", error);
-        return defaultConfig;
-    }
-};

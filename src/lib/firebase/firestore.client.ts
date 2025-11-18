@@ -3,7 +3,7 @@
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from './config';
 import { updateProfile } from 'firebase/auth';
-import type { Service, Order, User, LedgerEntry, SiteFooterConfig, LegalContentConfig, Activity } from '@/types';
+import type { Service, Order, User, LedgerEntry, SiteConfig, Activity } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 
@@ -351,28 +351,21 @@ export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
     });
 };
 
-export const updateSiteFooterConfig = async (data: SiteFooterConfig) => {
-    const footerDocRef = doc(db, 'siteConfig', 'footer');
-    return setDoc(footerDocRef, data, { merge: true }).catch(serverError => {
+export const updateSiteContentConfig = async (data: SiteConfig) => {
+    const contentDocRef = doc(db, 'siteConfig', 'content');
+    const updateData = {
+        ...data,
+        updatedAt: serverTimestamp(),
+    }
+    return setDoc(contentDocRef, updateData, { merge: true }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
-            path: footerDocRef.path,
+            path: contentDocRef.path,
             operation: 'update',
-            requestResourceData: data,
+            requestResourceData: updateData,
         });
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
     });
 };
 
-export const updateSiteLegalConfig = async (data: LegalContentConfig) => {
-    const legalDocRef = doc(db, 'siteConfig', 'legal');
-    return setDoc(legalDocRef, data, { merge: true }).catch(serverError => {
-        const permissionError = new FirestorePermissionError({
-            path: legalDocRef.path,
-            operation: 'update',
-            requestResourceData: data,
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        throw serverError;
-    });
-};
+    

@@ -76,33 +76,62 @@
         },
         "required": ["type", "amount", "date"]
     },
-    "SiteFooterConfig": {
-        "title": "Site Footer Configuration",
-        "description": "Stores the dynamic fields for the website footer.",
+    "SiteConfig": {
+        "title": "Site Configuration",
+        "description": "Stores all dynamic content for the public-facing website.",
         "type": "object",
         "properties": {
-            "aboutTitle": { "type": "string" },
-            "aboutDescription": { "type": "string" },
-            "contactTitle": { "type": "string" },
-            "contactAddress": { "type": "string" },
-            "contactWhatsappUrl": { "type": "string", "format": "uri" },
-            "contactYoutubeUrl": { "type": "string", "format": "uri" },
-            "contactTelegramUrl": { "type": "string", "format": "uri" },
-            "legalTitle": { "type": "string" },
-            "legalPrivacyUrl": { "type": "string", "format": "uri" },
-            "legalTermsUrl": { "type": "string", "format": "uri" },
-            "legalRefundUrl": { "type": "string", "format": "uri" },
-            "copyrightText": { "type": "string" }
-        }
-    },
-    "LegalContentConfig": {
-        "title": "Legal Content Configuration",
-        "description": "Stores the content for the legal pages.",
-        "type": "object",
-        "properties": {
-            "privacyPolicy": { "type": "string" },
-            "termsAndConditions": { "type": "string" },
-            "refundPolicy": { "type": "string" }
+            "hero": {
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "subtitle": { "type": "string" },
+                    "buttonText": { "type": "string" }
+                }
+            },
+            "services": {
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "features": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": { "type": "string" },
+                                "description": { "type": "string" }
+                            }
+                        }
+                    }
+                }
+            },
+            "contact": {
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "address": { "type": "string" },
+                    "whatsappUrl": { "type": "string", "format": "uri" },
+                    "youtubeUrl": { "type": "string", "format": "uri" },
+                    "telegramUrl": { "type": "string", "format": "uri" }
+                }
+            },
+            "legal": {
+                "type": "object",
+                "properties": {
+                    "termsAndConditions": { "type": "string" },
+                    "privacyPolicy": { "type": "string" },
+                    "refundPolicy": { "type": "string" }
+                }
+            },
+            "footer": {
+                "type": "object",
+                "properties": {
+                    "aboutTitle": { "type": "string" },
+                    "aboutDescription": { "type": "string" },
+                    "legalTitle": { "type": "string" },
+                    "copyrightText": { "type": "string" }
+                }
+            }
         }
     }
   },
@@ -130,13 +159,11 @@
         "schema": { "$ref": "#/entities/LedgerEntry" },
         "description": "Stores financial ledger entries."
     },
-    "/siteConfig/footer": {
-        "schema": { "$ref": "#/entities/SiteFooterConfig" },
-        "description": "Stores site-wide component configurations. Expects a single document with ID 'footer'."
-    },
-    "/siteConfig/legal": {
-        "schema": { "$ref": "#/entities/LegalContentConfig" },
-        "description": "Stores the content for the legal pages."
+    "/siteConfig/content": {
+        "schema": { "$ref": "#/entities/SiteConfig" },
+        "description": "Stores all dynamic content for the public website. Expects a single document with ID 'content'."
     }
   }
 }
+
+    

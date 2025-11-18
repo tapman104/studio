@@ -87,23 +87,37 @@ export type Activity = {
   timestamp: Date;
 };
 
-export type SiteFooterConfig = {
-  aboutTitle?: string;
-  aboutDescription?: string;
-  contactTitle?: string;
-  contactAddress?: string;
-  contactWhatsappUrl?: string;
-  contactYoutubeUrl?: string;
-  contactTelegramUrl?: string;
-  legalTitle?: string;
-  legalPrivacyUrl?: string;
-  legalTermsUrl?: string;
-  legalRefundUrl?: string;
-  copyrightText?: string;
+export type SiteConfig = {
+  hero?: {
+    title?: string;
+    subtitle?: string;
+    buttonText?: string;
+  },
+  services?: {
+    title?: string;
+    features?: {
+      title: string;
+      description: string;
+    }[];
+  },
+  contact?: {
+    title?: string;
+    address?: string;
+    whatsappUrl?: string;
+    youtubeUrl?: string;
+    telegramUrl?: string;
+  },
+  legal?: {
+    termsAndConditions?: string;
+    privacyPolicy?: string;
+    refundPolicy?: string;
+  },
+  footer?: {
+    aboutTitle?: string;
+    aboutDescription?: string;
+    legalTitle?: string;
+    copyrightText?: string;
+  }
 }
 
-export type LegalContentConfig = {
-    privacyPolicy?: string;
-    termsAndConditions?: string;
-    refundPolicy?: string;
-}
+    
