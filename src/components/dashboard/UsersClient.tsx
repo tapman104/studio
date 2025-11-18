@@ -5,14 +5,6 @@ import { useState, useMemo } from 'react';
 import type { User } from '@/types';
 import { useUsers } from '@/hooks/use-users';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import {
     Select,
     SelectContent,
     SelectItem,
@@ -29,30 +21,128 @@ import { Skeleton } from '../ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { MoreHorizontal } from 'lucide-react';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { MoreVertical, User as UserIcon, Shield, Briefcase, Search, Settings, Trash2 } from 'lucide-react';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Button } from '../ui/button';
+
+const roleIcons: { [key: string]: React.ElementType } = {
+  admin: Shield,
+  staff: Briefcase,
+  customer: UserIcon,
+};
+
+function UserCardSkeleton() {
+    return (
+        <Card className="p-4">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                    <Skeleton className="h-12 w-12 rounded-full" />
+                    <div className="space-y-1">
+                        <Skeleton className="h-5 w-24" />
+                        <Skeleton className="h-4 w-32" />
+                    </div>
+                </div>
+                <div className="flex items-center gap-4">
+                    <Skeleton className="h-6 w-20 rounded-full" />
+                    <Skeleton className="h-6 w-16 rounded-full" />
+                    <Skeleton className="h-8 w-8 rounded-md" />
+                </div>
+            </div>
+        </Card>
+    );
+}
+
+function UserCard({ user, currentUser, onRoleChange, onStatusChange }: { user: User, currentUser: User | null, onRoleChange: (uid: string, role: User['role']) => void, onStatusChange: (uid: string, disabled: boolean) => void }) {
+    
+    const getInitials = (name?: string | null) => {
+        if (!name) return '?';
+        return name.split(' ').map(n => n[0]).join('').toUpperCase();
+    };
+
+    const RoleIcon = roleIcons[user.role || 'customer'] || UserIcon;
+
+    return (
+        <Card className="p-4 transition-all hover:shadow-md animate-fade-in-up">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                    <Avatar className="h-12 w-12">
+                        <AvatarImage src={user.photoURL || undefined} />
+                        <AvatarFallback className="bg-gradient-to-br from-primary/20 to-accent/50 font-semibold">
+                            {getInitials(user.name || user.displayName)}
+                        </AvatarFallback>
+                    </Avatar>
+                    <div>
+                        <p className="font-semibold text-card-foreground">{user.name || user.displayName}</p>
+                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                    </div>
+                </div>
+                <div className="flex items-center gap-4 ml-auto sm:ml-0">
+                    <Badge variant={user.role === 'admin' ? 'destructive' : user.role === 'staff' ? 'secondary' : 'outline'} className="flex items-center gap-1.5 capitalize">
+                        <RoleIcon className="h-3.5 w-3.5" />
+                        {user.role}
+                    </Badge>
+                     <Badge variant={user.disabled ? 'outline' : 'default'} className="relative flex items-center gap-1.5">
+                        {!user.disabled && <span className="absolute -left-1 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-green-500 animate-pulse-slow"></span>}
+                        {user.disabled ? 'Inactive' : 'Active'}
+                    </Badge>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <MoreVertical className="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                             <DropdownMenuItem disabled={!currentUser || currentUser.uid === user.uid}>
+                                <div className="flex items-center justify-between w-full">
+                                    <span>{user.disabled ? 'Enable' : 'Disable'} User</span>
+                                     <Switch
+                                        className="h-5 w-9"
+                                        checked={!user.disabled}
+                                        onCheckedChange={(checked) => onStatusChange(user.uid, !checked)}
+                                        disabled={!currentUser || currentUser.uid === user.uid}
+                                    />
+                                </div>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem disabled>
+                                <Settings className="mr-2" /> Change Role
+                            </DropdownMenuItem>
+                             <DropdownMenuItem disabled>
+                                <Trash2 className="mr-2 text-destructive" /> <span className="text-destructive">Delete User</span>
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </div>
+        </Card>
+    );
+}
 
 export default function UsersClient() {
   const { user: currentUser } = useAuth();
   const { users, loading } = useUsers();
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeTab, setActiveTab] = useState('all');
   
   const filteredUsers = useMemo(() => {
-    if (!searchQuery) return users;
-    return users.filter(user => {
-      const name = user.name || user.displayName || '';
-      const email = user.email || '';
-      return name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-             email.toLowerCase().includes(searchQuery.toLowerCase());
-    });
-  }, [users, searchQuery]);
+    let filtered = users;
 
-  const getInitials = (name?: string | null) => {
-    if (!name) return '?';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  };
+    if (activeTab !== 'all') {
+        filtered = filtered.filter(user => user.role === activeTab);
+    }
+    
+    if (searchQuery) {
+      filtered = filtered.filter(user => {
+        const name = user.name || user.displayName || '';
+        const email = user.email || '';
+        return name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+               email.toLowerCase().includes(searchQuery.toLowerCase());
+      });
+    }
+    return filtered;
+  }, [users, searchQuery, activeTab]);
+
   
   const handleRoleChange = (uid: string, newRole: User['role']) => {
     if (!newRole || !currentUser || currentUser.uid === uid) {
@@ -85,142 +175,46 @@ export default function UsersClient() {
     }
   };
 
-  const getRoleVariant = (role?: User['role']) => {
-    switch (role) {
-      case 'admin': return 'destructive';
-      case 'staff': return 'secondary';
-      case 'customer':
-      default: return 'outline';
-    }
-  }
-
-  const getStatusVariant = (disabled?: boolean): 'default' | 'secondary' => {
-    return disabled ? 'secondary' : 'default';
-  }
-
-  const renderTable = (userList: User[]) => (
-    <Card>
-      <CardContent className="p-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>User</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead className="text-center">Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-                [...Array(5)].map((_, i) => (
-                    <TableRow key={i}>
-                        <TableCell>
-                            <div className="flex items-center gap-3">
-                                <Skeleton className="h-10 w-10 rounded-full" />
-                                <div className="space-y-1">
-                                    <Skeleton className="h-4 w-24" />
-                                    <Skeleton className="h-3 w-32" />
-                                </div>
-                            </div>
-                        </TableCell>
-                        <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
-                        <TableCell className="text-center"><Skeleton className="h-6 w-16 rounded-full mx-auto" /></TableCell>
-                        <TableCell className="text-right"><Skeleton className="h-8 w-8 ml-auto" /></TableCell>
-                    </TableRow>
-                ))
-            ) : (
-                userList.map((user) => (
-                <TableRow key={user.uid}>
-                    <TableCell>
-                        <div className="flex items-center gap-3">
-                            <Avatar>
-                                <AvatarImage src={user.photoURL || undefined} />
-                                <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <div className="font-medium">{user.name || user.displayName}</div>
-                                <div className="text-sm text-muted-foreground">{user.email}</div>
-                            </div>
-                        </div>
-                    </TableCell>
-                    <TableCell>
-                        <Select onValueChange={(value: User['role']) => handleRoleChange(user.uid, value)} defaultValue={user.role} disabled={currentUser?.uid === user.uid}>
-                            <SelectTrigger className="h-8 w-[110px]">
-                                <SelectValue placeholder="Select role" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="customer">Customer</SelectItem>
-                                <SelectItem value="staff">Staff</SelectItem>
-                                <SelectItem value="admin">Admin</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </TableCell>
-                    <TableCell className="text-center">
-                       <Badge variant={getStatusVariant(user.disabled)}>
-                            {user.disabled ? 'Inactive' : 'Active'}
-                        </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                                <span className="sr-only">Open menu</span>
-                                <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem disabled>Edit</DropdownMenuItem>
-                                <DropdownMenuItem disabled>View Details</DropdownMenuItem>
-                                <DropdownMenuItem>
-                                     <Switch
-                                        id={`status-switch-${user.uid}`}
-                                        className="mr-2"
-                                        checked={!user.disabled}
-                                        onCheckedChange={(checked) => handleStatusChange(user.uid, !checked)}
-                                        disabled={currentUser?.uid === user.uid}
-                                    />
-                                    <label htmlFor={`status-switch-${user.uid}`}>{user.disabled ? 'Activate' : 'Deactivate'}</label>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem disabled className="text-destructive">Delete</DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    </TableCell>
-                </TableRow>
-                ))
-            )}
-          </TableBody>
-        </Table>
-        {!loading && userList.length === 0 && (
-          <div className="text-center p-8 text-muted-foreground">
-              No users found for this filter.
-          </div>
-      )}
-      </CardContent>
-    </Card>
-  );
-
   return (
-    <div className="space-y-4">
-        <Tabs defaultValue="all">
-            <div className="flex items-center justify-between">
-                <TabsList>
+    <div className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+                <TabsList className="grid grid-cols-3 sm:grid-cols-5 w-full sm:w-auto">
                     <TabsTrigger value="all">All</TabsTrigger>
                     <TabsTrigger value="customer">Customer</TabsTrigger>
                     <TabsTrigger value="staff">Staff</TabsTrigger>
                     <TabsTrigger value="admin">Admin</TabsTrigger>
                 </TabsList>
-                <div className="w-full max-w-sm">
+                <div className="relative w-full sm:max-w-xs">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input 
                       placeholder="Search by name or email…"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
                     />
                 </div>
             </div>
-            <TabsContent value="all">{renderTable(filteredUsers)}</TabsContent>
-            <TabsContent value="customer">{renderTable(filteredUsers.filter(u => u.role === 'customer'))}</TabsContent>
-            <TabsContent value="staff">{renderTable(filteredUsers.filter(u => u.role === 'staff'))}</TabsContent>
-            <TabsContent value="admin">{renderTable(filteredUsers.filter(u => u.role === 'admin'))}</TabsContent>
+            
+            <div className="space-y-4">
+                {loading ? (
+                    [...Array(5)].map((_, i) => <UserCardSkeleton key={i} />)
+                ) : filteredUsers.length > 0 ? (
+                    filteredUsers.map((user) => (
+                        <UserCard 
+                            key={user.uid} 
+                            user={user} 
+                            currentUser={currentUser} 
+                            onRoleChange={handleRoleChange} 
+                            onStatusChange={handleStatusChange} 
+                        />
+                    ))
+                ) : (
+                    <div className="text-center py-16 text-muted-foreground">
+                        <p>No users found matching your criteria.</p>
+                    </div>
+                )}
+            </div>
         </Tabs>
     </div>
   );
