@@ -73,25 +73,32 @@ service cloud.firestore {
     }
 
     // --- ACCOUNTING SYSTEM RULES ---
-    match /staff/{staffId}/finance/{document=**} {
-        allow read, write: if isStaffOwner(staffId);
-    }
+    match /staff/{staffId} {
+        // This rule only allows access to the staff document itself, not subcollections.
+        allow get: if isStaffOwner(staffId);
 
-    match /staff/{staffId}/finance/ledger/{entryId} {
-        allow read, write: if isStaffOwner(staffId);
-        // Additional validation for ledger entries
-        allow create, update: if isStaffOwner(staffId) 
-                            && request.resource.data.debitAccountId != request.resource.data.creditAccountId;
-    }
+        // --- Finance Subcollections ---
+        match /accounts/{accountId} {
+            allow read, write: if isStaffOwner(staffId);
+        }
 
-    // Summaries and processed ledger entries are managed by Cloud Functions, not clients.
-    match /staff/{staffId}/finance/summaries/{summaryId} {
-        allow read: if isStaffOwner(staffId);
-        allow write: if false; // Only backend can write
-    }
+        match /ledger/{entryId} {
+            allow read, write: if isStaffOwner(staffId);
+            // Additional validation for ledger entries
+            allow create, update: if isStaffOwner(staffId) 
+                                && request.resource.data.debitAccountId != request.resource.data.creditAccountId;
+        }
 
-    match /staff/{staffId}/finance/processedLedger/{path=**} {
-        allow read, write: if false; // Only backend can access
+        // Summaries are managed by Cloud Functions, clients can only read.
+        match /summaries/{summaryId} {
+            allow get, list: if isStaffOwner(staffId);
+            allow write: if false; // Only backend can write
+        }
+
+        // Processed ledger entries are internal to the backend.
+        match /processedLedger/{path=**} {
+            allow read, write: if false; // Only backend can access
+        }
     }
   }
 }
