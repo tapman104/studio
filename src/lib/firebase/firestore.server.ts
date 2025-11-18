@@ -82,7 +82,7 @@ export const getActivityLogs = async (limitCount = 100): Promise<Activity[]> => 
 
 export const getLedgerEntries = async (): Promise<LedgerEntry[]> => {
     if (!adminDb) return [];
-    const ledgerCol = adminDb.collection('ledger').orderBy('date', 'desc');
+    const ledgerCol = adminDb.collection('finance/ledger').orderBy('date', 'desc');
     const ledgerSnapshot = await ledgerCol.get();
     return ledgerSnapshot.docs.map(doc => {
         const data = doc.data();
@@ -144,5 +144,3 @@ export const getSiteContentConfig = async (): Promise<SiteConfig> => {
         return defaultConfig;
     }
 };
-
-    

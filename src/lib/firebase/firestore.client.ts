@@ -335,7 +335,7 @@ export const createMissingUserDoc = (uid: string, email: string | null, name: st
 }
 
 export const addLedgerEntry = (entry: Omit<LedgerEntry, 'id' | 'date'>) => {
-    const ledgerCollection = collection(db, 'ledger');
+    const ledgerCollection = collection(db, 'finance/ledger');
     const ledgerData = {
         ...entry,
         date: Timestamp.now(),
@@ -367,5 +367,3 @@ export const updateSiteContentConfig = async (data: SiteConfig) => {
         throw serverError;
     });
 };
-
-    

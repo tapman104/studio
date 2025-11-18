@@ -40,7 +40,7 @@ const navLinks: NavLink[] = [
   
   // Staff
   { href: '/staff', label: 'Staff Dashboard', icon: LayoutDashboard, roles: ['staff'], section: 'staff' },
-  { href: '/staff/ledger', label: 'Ledger', icon: BookCopy, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/finance/ledger', label: 'Ledger', icon: BookCopy, roles: ['staff', 'admin'], section: 'staff' },
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
