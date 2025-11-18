@@ -62,19 +62,20 @@ const navLinks: NavLink[] = [
 const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
   if (!role) return {};
 
+  if (role === 'admin') {
+    return {
+        main: [], // Admin main dashboard redirects, so no primary links needed here.
+        admin: navLinks.filter(l => l.section === 'admin'),
+        finance: navLinks.filter(l => l.section === 'finance'),
+        common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
+    };
+  }
+
   const links = {
     main: navLinks.filter(link => link.roles.includes(role) && link.section === role),
     common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
   };
   
-  if (role === 'admin') {
-    return {
-        ...links,
-        admin: navLinks.filter(l => l.section === 'admin'),
-        staff: navLinks.filter(l => l.section === 'staff' && !l.roles.includes('admin')), // show specific staff links
-        finance: navLinks.filter(l => l.section === 'finance')
-    };
-  }
    if (role === 'staff') {
     return {
         ...links,
@@ -133,17 +134,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
         <div className="flex-1 overflow-y-auto">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            <NavContent links={visibleLinks.main} />
-            {role === 'admin' && (
-                <>
-                    <Separator className="my-4" />
-                    <NavContent links={visibleLinks.admin} title="Admin" />
-                </>
-            )}
-             {(role === 'staff' || role === 'admin') && (
+            {role === 'admin' ? (
                  <>
+                    <NavContent links={visibleLinks.admin} title="Admin" />
                     <Separator className="my-4" />
                     <NavContent links={visibleLinks.finance} title="Finance" />
+                </>
+            ) : (
+                <>
+                    <NavContent links={visibleLinks.main} />
+                    {visibleLinks.finance && (
+                        <>
+                            <Separator className="my-4" />
+                            <NavContent links={visibleLinks.finance} title="Finance" />
+                        </>
+                    )}
                 </>
             )}
              <NavContent links={visibleLinks.common} />
