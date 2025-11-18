@@ -3,7 +3,7 @@
 import { useAuth } from '@/hooks/use-auth';
 import { useSummaries } from '@/hooks/use-finance';
 import FinanceDashboard from '@/components/dashboard/finance/FinanceDashboard';
-import { PageHeader, PageSkeleton, NotLoggedIn, EmptyState } from '@/components/dashboard/finance/page-helpers';
+import { PageHeader, PageSkeleton, NotLoggedIn, EmptyState, ErrorState } from '@/components/dashboard/finance/page-helpers';
 
 export default function FinancePage() {
     const { user, loading: authLoading } = useAuth();
@@ -32,8 +32,7 @@ export default function FinancePage() {
     }
 
     if (error) {
-        // This is a placeholder, you can create a more specific error component
-        return <p>Error loading summaries: {error.message}</p>
+        return <ErrorState message={error.message} />;
     }
 
     if (!summaries || summaries.length === 0) {
@@ -52,3 +51,4 @@ export default function FinancePage() {
         </div>
     );
 }
+    

@@ -1,4 +1,3 @@
-
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from './config';
@@ -436,3 +435,4 @@ export const deleteLedgerEntry = async (staffId: string, entryId: string) => {
         errorEmitter.emit('permission-error', permissionError); throw serverError;
     });
 }
+    

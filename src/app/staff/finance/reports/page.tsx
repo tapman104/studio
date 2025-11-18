@@ -3,7 +3,7 @@
 import ReportsClient from '@/components/dashboard/finance/ReportsClient';
 import { useSummaries } from '@/hooks/use-finance';
 import { useAuth } from '@/hooks/use-auth';
-import { PageHeader, PageSkeleton, NotLoggedIn, EmptyState } from '@/components/dashboard/finance/page-helpers';
+import { PageHeader, PageSkeleton, NotLoggedIn, EmptyState, ErrorState } from '@/components/dashboard/finance/page-helpers';
 
 export default function ReportsPage() {
     const { user, loading: authLoading } = useAuth();
@@ -32,7 +32,7 @@ export default function ReportsPage() {
     }
 
     if (error) {
-        return <p>Error: {error.message}</p>
+        return <ErrorState message={error.message} />;
     }
 
     if (!summaries || summaries.length === 0) {
@@ -46,3 +46,4 @@ export default function ReportsPage() {
 
     return <ReportsClient summaries={summaries} />;
 }
+    

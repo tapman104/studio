@@ -1,4 +1,3 @@
-
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 import { computeEntryImpact, multiplyImpact } from "./accounting";
@@ -76,7 +75,7 @@ export const onLedgerEntryCreate = functions.firestore
       const { staffId, entryId } = context.params;
       const ledgerEntry = snap.data() as LedgerEntry;
 
-      const processedMarkerRef = db.doc(`staff/${staffId}/processedLedger/entries/${entryId}`);
+      const processedMarkerRef = db.doc(`staff/${staffId}/processedLedger/${entryId}`);
 
       // Run as a transaction to ensure idempotency.
       return db.runTransaction(async (transaction) => {
@@ -145,7 +144,7 @@ export const onLedgerEntryDelete = functions.firestore
     .onDelete(async (snap, context) => {
       const { staffId, entryId } = context.params;
       const deletedEntry = snap.data() as LedgerEntry;
-      const processedMarkerRef = db.doc(`staff/${staffId}/processedLedger/entries/${entryId}`);
+      const processedMarkerRef = db.doc(`staff/${staffId}/processedLedger/${entryId}`);
 
       // Run as a transaction for atomicity.
       return db.runTransaction(async (transaction) => {
@@ -165,3 +164,4 @@ export const onLedgerEntryDelete = functions.firestore
         transaction.delete(processedMarkerRef);
       });
     });
+    
