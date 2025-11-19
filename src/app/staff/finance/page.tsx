@@ -8,7 +8,7 @@ import { QuickEntry } from '@/components/finance/QuickEntry';
 import { StatCard } from '@/components/finance/StatCard';
 import { DailyCharts } from '@/components/finance/charts/DailyCharts';
 import { LedgerTable } from '@/components/finance/LedgerTable';
-import { QuickLinks } from '@/components/finance/QuickLinks';
+import { DayClose } from '@/components/finance/DayClose';
 import { Button } from '@/components/ui/button';
 import { Loader2, AlertTriangle, Printer, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/utils';
@@ -17,22 +17,14 @@ import { format } from 'date-fns';
 const PageSkeleton = () => (
     <div className="space-y-6 animate-pulse">
         <div className="h-8 w-48 bg-card rounded"></div>
-        <div className="h-10 w-full bg-card rounded-lg"></div>
-        <div className="h-16 w-full bg-card rounded-lg"></div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="h-32 bg-card rounded-xl"></div>
-            <div className="h-32 bg-card rounded-xl"></div>
-            <div className="h-32 bg-card rounded-xl"></div>
-        </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="h-24 bg-card rounded-xl"></div>
-            <div className="h-24 bg-card rounded-xl"></div>
-            <div className="h-24 bg-card rounded-xl"></div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
+            {[...Array(6)].map((_, i) => <div key={i} className="h-28 bg-card rounded-xl"></div>)}
         </div>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2 h-80 bg-card rounded-xl"></div>
             <div className="h-80 bg-card rounded-xl"></div>
         </div>
+        <div className="h-12 w-full bg-card rounded-xl"></div>
     </div>
 );
 
@@ -69,50 +61,42 @@ export default function FinanceDashboard() {
         exportToCsv(data, `ledger-${format(today, 'yyyy-MM-dd')}`);
     }
 
-    const handlePrint = () => {
-        if (!summary) return;
-        // This will be handled by a dedicated component and CSS
-        window.print();
-    };
-
     if (isLoading) return <PageSkeleton />;
     if (error) return <ErrorState message={error.message} />;
     if (!user) return <ErrorState message="You must be logged in to view this page." />;
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight font-headline">Finance Dashboard</h1>
                     <p className="text-muted-foreground">
                         Today's financial overview for {format(today, 'MMMM do, yyyy')}
                     </p>
                 </div>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" size="sm" onClick={handleExport} disabled={!entries || entries.length === 0}>
+                        <Download className="h-4 w-4 mr-2" />
+                        Export CSV
+                    </Button>
+                    {summary && <DayClose staffId={staffId!} summary={summary} />}
+                </div>
             </div>
 
-            <QuickLinks 
-                staffId={staffId!} 
-                onExport={handleExport} 
-                onPrint={handlePrint}
-                summary={summary}
-            />
-            
             <QuickEntry staffId={staffId!} />
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                <StatCard label="Closing Balance" value={summary?.closingBalance} color="balance" className="lg:col-span-3 text-3xl" />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+                <StatCard label="Closing Balance" value={summary?.closingBalance} color="balance" className="xl:col-span-2" />
                 <StatCard label="Today's Profit" value={summary?.profit} color="profit" />
                 <StatCard label="Today's Expense" value={summary?.expense} color="expense" />
+                <StatCard label="Online" value={summary?.onlineTotal} color="online" />
+                <StatCard label="Cash" value={summary?.offlineTotal} color="offline" />
                 <StatCard label="Today's Net" value={summary?.todaysBalance} color="balance" />
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                <StatCard label="Cash" value={summary?.offlineTotal} color="offline" />
-                <StatCard label="Online" value={summary?.onlineTotal} color="online" />
-                 <StatCard label="Old Balance" value={summary?.oldBalance} color="balance" />
-            </div>
-
             <DailyCharts summary={summary} />
+
+            <LedgerTable entries={entries || []} staffId={staffId!} isDayClosed={summary?.isClosed || false} />
         </div>
     );
 }

@@ -20,7 +20,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
-import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, Activity as ActivityIcon, LineChart, Banknote, ChevronRight, Notebook, FileText, BookUser, BookUp, Landmark } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, Activity as ActivityIcon, LineChart, Banknote, ChevronRight } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -48,21 +48,7 @@ const navLinks: NavLink[] = [
   
   // Staff
   { href: '/staff/orders', label: 'Manage Orders', icon: FolderKanban, roles: ['staff', 'admin'], section: 'staff' },
-  { 
-    href: '/staff/finance', 
-    label: 'Finance', 
-    icon: Banknote, 
-    roles: ['staff', 'admin'], 
-    section: 'finance',
-    subLinks: [
-      { href: '/staff/finance', label: 'Dashboard', icon: LayoutDashboard, roles: ['staff', 'admin'], section: 'finance' },
-      { href: '/staff/finance/ledger', label: 'Ledger', icon: Notebook, roles: ['staff', 'admin'], section: 'finance' },
-      { href: '/staff/finance/reports', label: 'Reports', icon: FileText, roles: ['staff', 'admin'], section: 'finance' },
-      { href: '/staff/finance/transactions', label: 'Transactions Log', icon: History, roles: ['staff', 'admin'], section: 'finance' },
-      { href: '/staff/finance/credit-book', label: 'Credit Book', icon: BookUser, roles: ['staff', 'admin'], section: 'finance' },
-      { href: '/staff/finance/supplier-dues', label: 'Supplier Dues', icon: Landmark, roles: ['staff', 'admin'], section: 'finance' },
-    ]
-  },
+  { href: '/staff/finance', label: 'Finance', icon: Banknote, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/profile', label: 'Profile', icon: User, roles: ['staff'], section: 'common' },
 
   // Customer
@@ -153,8 +139,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if (!role) return null;
 
     const visibleLinks = getVisibleLinks(role);
-    const financeLinks = visibleLinks.staff?.filter(l => l.section === 'finance');
-    const otherStaffLinks = visibleLinks.staff?.filter(l => l.section !== 'finance');
 
     return (
       <div className="flex h-full max-h-screen flex-col gap-2">
@@ -166,18 +150,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
         <div className="flex-1 overflow-y-auto">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            {role === 'admin' && <NavContent links={visibleLinks.admin} title="Admin Menu" />}
-            
-            {(role === 'admin' || role ==='staff') && (
+            {role === 'admin' && (
               <>
-                 <NavContent links={otherStaffLinks} title="Staff Menu" />
-                 {financeLinks && financeLinks.length > 0 && (
-                  <>
-                    <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-4 mb-2">Finance</p>
-                    {financeLinks.map(link => <NavLinkItem key={link.href} link={link} />)}
-                  </>
-                 )}
+                <NavContent links={visibleLinks.admin} title="Admin Menu" />
+                <NavContent links={visibleLinks.staff} title="Staff Menu" />
               </>
+            )}
+            
+            {role ==='staff' && (
+               <NavContent links={visibleLinks.staff} title="Staff Menu" />
             )}
 
             {role === 'customer' && <NavContent links={visibleLinks.customer} title="Customer Menu" />}
