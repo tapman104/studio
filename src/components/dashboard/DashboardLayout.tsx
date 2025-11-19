@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -20,7 +19,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
-import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, Activity as ActivityIcon, LineChart, Banknote, ChevronRight } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, Activity as ActivityIcon, LineChart, Banknote, ChevronRight, BookText } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -32,7 +31,7 @@ type NavLink = {
   label: string;
   icon: React.ElementType;
   roles: ('admin' | 'staff' | 'customer')[];
-  section: 'admin' | 'staff' | 'customer' | 'common' | 'finance';
+  section: 'admin' | 'staff' | 'customer' | 'common' | 'finance' | 'finance-reports';
   subLinks?: NavLink[];
 };
 
@@ -47,8 +46,22 @@ const navLinks: NavLink[] = [
   { href: '/admin/profile', label: 'Profile', icon: User, roles: ['admin'], section: 'admin' },
   
   // Staff
-  { href: '/staff/orders', label: 'Manage Orders', icon: FolderKanban, roles: ['staff', 'admin'], section: 'staff' },
-  { href: '/staff/finance', label: 'Finance', icon: Banknote, roles: ['staff', 'admin'], section: 'staff' },
+  { 
+    href: '/staff/finance', 
+    label: 'Finance', 
+    icon: Banknote, 
+    roles: ['staff', 'admin'], 
+    section: 'staff',
+    subLinks: [
+      { href: '/staff/finance', label: 'Dashboard', icon: LayoutDashboard, roles: ['staff', 'admin'], section: 'finance' },
+      { href: '/staff/finance/ledger', label: 'Ledger', icon: BookText, roles: ['staff', 'admin'], section: 'finance' },
+      { href: '/staff/finance/reports', label: 'Reports', icon: LineChart, roles: ['staff', 'admin'], section: 'finance' },
+      { href: '/staff/finance/transactions', label: 'Transactions Log', icon: History, roles: ['staff', 'admin'], section: 'finance' },
+      { href: '/staff/finance/credit-book', label: 'Credit Book', icon: BookCopy, roles: ['staff', 'admin'], section: 'finance' },
+      { href: '/staff/finance/supplier-dues', label: 'Supplier Dues', icon: Package, roles: ['staff', 'admin'], section: 'finance' },
+    ]
+  },
+  { href: '/staff/orders', label: 'All Orders', icon: FolderKanban, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/profile', label: 'Profile', icon: User, roles: ['staff'], section: 'common' },
 
   // Customer
@@ -65,7 +78,7 @@ const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
   
   const links = {
     customer: role === 'customer' ? navLinks.filter(l => l.section === 'customer') : [],
-    staff: (role === 'staff' || role === 'admin') ? navLinks.filter(l => l.section === 'staff' || l.section === 'finance') : [],
+    staff: (role === 'staff' || role === 'admin') ? navLinks.filter(l => l.section === 'staff') : [],
     admin: role === 'admin' ? navLinks.filter(l => l.section === 'admin') : [],
     common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
   };
