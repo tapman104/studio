@@ -46,14 +46,14 @@ const navLinks: NavLink[] = [
   { href: '/admin/settings', label: 'Settings', icon: Settings, roles: ['admin'], section: 'admin' },
   { href: '/admin/profile', label: 'Profile', icon: User, roles: ['admin'], section: 'admin' },
   
-  // Staff
+  // Staff Menu
   { href: '/staff/finance', label: 'Finance Dashboard', icon: Banknote, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/finance/ledger', label: 'Ledger', icon: BookText, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/finance/reports', label: 'Reports', icon: LineChart, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/finance/transactions', label: 'Transactions', icon: History, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/finance/credit-book', label: 'Credit Book', icon: BookCopy, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/finance/supplier-dues', label: 'Supplier Dues', icon: Package, roles: ['staff', 'admin'], section: 'staff' },
-  { href: '/staff/orders', label: 'All Orders', icon: FolderKanban, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/orders', label: 'Manage Orders', icon: FolderKanban, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/profile', label: 'Profile', icon: User, roles: ['staff'], section: 'common' },
 
   // Customer
@@ -90,32 +90,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const NavLinkItem = ({ link }: { link: NavLink }) => {
     // Special handling for profile link to route to correct sub-path
     const actualPath = link.href.endsWith('/profile') ? `/${user?.role}/profile` : link.href;
-    const isActive = pathname.startsWith(actualPath) && (actualPath !== '/staff/finance' || pathname === '/staff/finance');
-    const isFinanceRootActive = pathname.startsWith('/staff/finance');
-
-    if (link.subLinks) {
-      return (
-        <Collapsible defaultOpen={isFinanceRootActive}>
-          <CollapsibleTrigger className="w-full">
-            <div className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary w-full',
-                isFinanceRootActive ? 'text-primary' : 'text-muted-foreground'
-            )}>
-              <link.icon className="h-4 w-4" />
-              {link.label}
-              <ChevronRight className="ml-auto h-4 w-4 transition-transform [&[data-state=open]]:rotate-90" />
-            </div>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <div className="pl-8 border-l border-dashed border-muted-foreground/30 ml-5 flex flex-col gap-1 py-1">
-              {link.subLinks.map(subLink => (
-                <NavLinkItem key={subLink.href} link={subLink} />
-              ))}
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-      );
-    }
+    // Exact match for the dashboard, startsWith for sub-pages
+    const isActive = pathname === actualPath || (pathname.startsWith(actualPath) && actualPath !== '/staff/finance');
     
     return (
       <Link
