@@ -47,7 +47,12 @@ const navLinks: NavLink[] = [
   { href: '/admin/profile', label: 'Profile', icon: User, roles: ['admin'], section: 'admin' },
   
   // Staff
-  { href: '/staff/finance', label: 'Finance', icon: Banknote, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/finance', label: 'Finance Dashboard', icon: Banknote, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/finance/ledger', label: 'Ledger', icon: BookText, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/finance/reports', label: 'Reports', icon: LineChart, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/finance/transactions', label: 'Transactions', icon: History, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/finance/credit-book', label: 'Credit Book', icon: BookCopy, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/finance/supplier-dues', label: 'Supplier Dues', icon: Package, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/orders', label: 'All Orders', icon: FolderKanban, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/profile', label: 'Profile', icon: User, roles: ['staff'], section: 'common' },
 
