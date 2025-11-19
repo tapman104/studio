@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -44,7 +43,8 @@ const navLinks: NavLink[] = [
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
-  { href: '/customer/orders', label: 'Order History', icon: Package, roles: ['customer'], section: 'customer' },
+  { href: '/customer/new-order', label: 'New Order', icon: Package, roles: ['customer'], section: 'customer' },
+  { href: '/customer/orders', label: 'Order History', icon: History, roles: ['customer'], section: 'customer' },
   { href: '/customer/transactions', label: 'Transactions', icon: History, roles: ['customer'], section: 'customer' },
   { href: '/customer/credits', label: 'Credits', icon: CreditCard, roles: ['customer'], section: 'customer' },
 
@@ -54,15 +54,16 @@ const navLinks: NavLink[] = [
 ];
 
 const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
-    if (!role) return {};
+  if (!role) return {};
+
+  const links = {
+    customer: role === 'customer' ? navLinks.filter(l => l.section === 'customer') : [],
+    staff: role === 'staff' || role === 'admin' ? navLinks.filter(l => l.section === 'staff') : [],
+    admin: role === 'admin' ? navLinks.filter(l => l.section === 'admin') : [],
+    common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
+  };
   
-    const links = {
-      main: navLinks.filter(link => link.roles.includes(role) && link.section === role),
-      admin: role === 'admin' ? navLinks.filter(l => l.section === 'admin') : [],
-      common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
-    };
-    
-    return links;
+  return links;
 };
 
 
@@ -80,6 +81,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <>
         {title && <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-4 mb-2">{title}</p>}
         {links.map(link => {
+          // Special handling for profile link to route to correct sub-path
           const actualPath = link.href === '/profile' ? `/${user?.role}/profile` : link.href;
           return (
             <Link
@@ -113,8 +115,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
         <div className="flex-1 overflow-y-auto">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            <NavContent links={visibleLinks.main} title={role === 'staff' ? 'Staff Menu' : 'Customer'} />
-            {role === 'admin' && <NavContent links={visibleLinks.admin} title="Admin" />}
+            {role === 'admin' && <NavContent links={visibleLinks.admin} title="Admin Menu" />}
+            <NavContent links={visibleLinks.staff} title="Staff Menu" />
+            <NavContent links={visibleLinks.customer} title="Customer Menu" />
             <NavContent links={visibleLinks.common} />
           </nav>
         </div>
