@@ -83,80 +83,6 @@
             "legal": { "type": "object", "properties": { "termsAndConditions": { "type": "string" }, "privacyPolicy": { "type": "string" }, "refundPolicy": { "type": "string" } } },
             "footer": { "type": "object", "properties": { "aboutTitle": { "type": "string" }, "aboutDescription": { "type": "string" }, "legalTitle": { "type": "string" }, "copyrightText": { "type": "string" } } }
         }
-    },
-    "Account": {
-      "title": "Account",
-      "description": "A financial account in the chart of accounts.",
-      "type": "object",
-      "properties": {
-        "name": { "type": "string" },
-        "type": { "type": "string", "enum": ["Assets", "Liabilities", "Equity", "Income", "Expenses"] },
-        "openingBalance": { "type": "number" },
-        "openingBalanceType": { "type": "string", "enum": ["debit", "credit"] },
-        "isControlAccount": { "type": "boolean" },
-        "isReconciliationAccount": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["name", "type", "openingBalance", "openingBalanceType"]
-    },
-    "LedgerEntry": {
-      "title": "Ledger Entry",
-      "description": "A double-entry bookkeeping transaction.",
-      "type": "object",
-      "properties": {
-        "date": { "type": "string", "format": "date" },
-        "narration": { "type": "string" },
-        "amount": { "type": "number" },
-        "debitAccountId": { "type": "string" },
-        "creditAccountId": { "type": "string" },
-        "type": { "type": "string", "enum": ["journal", "payment", "receipt", "contra", "sales", "purchase", "reversal"] },
-        "simpleEntryType": { "type": "string", "enum": ["income", "expense"] },
-        "customerId": { "type": "string" },
-        "paymentChannel": { "type": "string" },
-        "isReversed": { "type": "boolean" },
-        "reversesEntryId": { "type": "string" },
-        "userId": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["date", "narration", "amount", "debitAccountId", "creditAccountId", "type", "userId"]
-    },
-    "Summary": {
-      "title": "Summary",
-      "description": "Aggregated financial summary for a specific period.",
-      "type": "object",
-      "properties": {
-        "period": { "type": "string" },
-        "periodType": { "type": "string", "enum": ["daily", "weekly", "monthly", "yearly"] },
-        "totalDebits": { "type": "number" },
-        "totalCredits": { "type": "number" },
-        "income": { "type": "number" },
-        "expense": { "type": "number" },
-        "net": { "type": "number" },
-        "assets": { "type": "number" },
-        "liabilities": { "type": "number" },
-        "equity": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["period", "periodType"]
-    },
-    "SimpleDailySummary": {
-      "title": "Simple Daily Summary",
-      "description": "A simplified financial summary for daily operational view.",
-      "type": "object",
-      "properties": {
-        "oldBalance": { "type": "number" },
-        "profit": { "type": "number" },
-        "expense": { "type": "number" },
-        "todaysBalance": { "type": "number" },
-        "netBalance": { "type": "number" },
-        "closingBalance": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["oldBalance", "profit", "expense", "closingBalance"]
     }
   },
   "auth": { "providers": ["password", "google.com"] },
@@ -165,10 +91,6 @@
     "/services/{serviceId}": { "schema": { "$ref": "#/entities/Service" }, "description": "Stores available repair services." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores customer repair orders." },
     "/activity/{activityId}": { "schema": { "$ref": "#/entities/Activity" }, "description": "Stores application activity logs." },
-    "/siteConfig/content": { "schema": { "$ref": "#/entities/SiteConfig" }, "description": "Stores all dynamic content for the public website. Expects a single document with ID 'content'." },
-    "/staff/{staffId}/accounts/{accountId}": { "schema": { "$ref": "#/entities/Account" }, "description": "Chart of accounts for a specific staff member/branch." },
-    "/staff/{staffId}/ledger/{entryId}": { "schema": { "$ref": "#/entities/LedgerEntry" }, "description": "Ledger entries for a specific staff member/branch." },
-    "/staff/{staffId}/summaries/{summaryId}": { "schema": { "$ref": "#/entities/Summary" }, "description": "Aggregated financial summaries for a specific staff member/branch." },
-    "/staff/{staffId}/finance/daily/{dailySummaryId}": { "schema": { "$ref": "#/entities/SimpleDailySummary" }, "description": "Simplified daily financial summary for a staff member." }
+    "/siteConfig/content": { "schema": { "$ref": "#/entities/SiteConfig" }, "description": "Stores all dynamic content for the public website. Expects a single document with ID 'content'." }
   }
 }

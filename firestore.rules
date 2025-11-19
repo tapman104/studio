@@ -58,37 +58,5 @@ service cloud.firestore {
       allow get: if true;
       allow create, update, delete: if isAdmin();
     }
-
-    // --- ACCOUNTING SYSTEM RULES ---
-    match /staff/{staffId} {
-        
-        match /accounts/{accountId} {
-            allow read, write: if isStaffOwner(staffId);
-        }
-
-        match /ledger/{entryId} {
-            allow read, write: if isStaffOwner(staffId);
-            allow create, update: if isStaffOwner(staffId) && request.resource.data.debitAccountId != request.resource.data.creditAccountId;
-        }
-        
-        // --- FINANCE SUBCOLLECTIONS (Backend-Managed) ---
-        
-        // Summaries are managed by Cloud Functions, clients can only read.
-        match /summaries/{summaryId} {
-            allow get, list: if isStaffOwner(staffId);
-            allow write: if false; // Only backend can write
-        }
-
-        // Simple daily summaries are also backend-managed.
-        match /finance/daily/{dailySummaryId} {
-            allow get, list: if isStaffOwner(staffId);
-            allow write: if false;
-        }
-
-        // Processed ledger markers are internal to the backend.
-        match /processedLedger/{path=**} {
-            allow read, write: if false; // Only backend can access
-        }
-    }
   }
 }

@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -26,7 +25,7 @@ type NavLink = {
   label: string;
   icon: React.ElementType;
   roles: ('admin' | 'staff' | 'customer')[];
-  section: 'admin' | 'staff' | 'customer' | 'common' | 'finance';
+  section: 'admin' | 'staff' | 'customer' | 'common';
 };
 
 const navLinks: NavLink[] = [
@@ -40,13 +39,6 @@ const navLinks: NavLink[] = [
   
   // Staff
   { href: '/staff', label: 'Staff Dashboard', icon: LayoutDashboard, roles: ['staff'], section: 'staff' },
-
-  // Finance (Staff & Admin)
-  { href: '/staff/finance', label: 'Finance Dashboard', icon: LayoutDashboard, roles: ['staff', 'admin'], section: 'finance' },
-  { href: '/staff/finance/accounts', label: 'Accounts', icon: Banknote, roles: ['staff', 'admin'], section: 'finance' },
-  { href: '/staff/finance/ledger', label: 'Ledger', icon: BookCopy, roles: ['staff', 'admin'], section: 'finance' },
-  { href: '/staff/finance/reports', label: 'Reports', icon: LineChart, roles: ['staff', 'admin'], section: 'finance' },
-
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
@@ -66,7 +58,6 @@ const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
     return {
         main: [], // Admin main dashboard redirects, so no primary links needed here.
         admin: navLinks.filter(l => l.section === 'admin'),
-        finance: navLinks.filter(l => l.section === 'finance'),
         common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
     };
   }
@@ -75,13 +66,6 @@ const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
     main: navLinks.filter(link => link.roles.includes(role) && link.section === role),
     common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
   };
-  
-   if (role === 'staff') {
-    return {
-        ...links,
-        finance: navLinks.filter(l => l.section === 'finance')
-    }
-   }
   
   return links;
 };
@@ -137,18 +121,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {role === 'admin' ? (
                  <>
                     <NavContent links={visibleLinks.admin} title="Admin" />
-                    <Separator className="my-4" />
-                    <NavContent links={visibleLinks.finance} title="Finance" />
                 </>
             ) : (
                 <>
                     <NavContent links={visibleLinks.main} />
-                    {visibleLinks.finance && (
-                        <>
-                            <Separator className="my-4" />
-                            <NavContent links={visibleLinks.finance} title="Finance" />
-                        </>
-                    )}
                 </>
             )}
              <NavContent links={visibleLinks.common} />
