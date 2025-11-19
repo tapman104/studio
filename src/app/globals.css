@@ -1,4 +1,3 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -19,7 +18,7 @@
     --muted-foreground: 220 9% 45%;
     --accent: 220 13% 91%;
     --accent-foreground: 222 47% 11%;
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 51%; /* #dc2626 - red */
     --destructive-foreground: 0 0% 100%;
     --border: 220 13% 89%;
     --input: 220 13% 89%;
@@ -53,7 +52,7 @@
     --foreground: 210 20% 98%;
     --card: 222 24% 9%; /* #111827 */
     --card-foreground: 210 20% 98%;
-    --popover: 224 25% 6%;
+    --popover: 222 24% 9%;
     --popover-foreground: 210 20% 98%;
     --primary: 217 91% 60%;
     --primary-foreground: 210 20% 98%;
@@ -70,17 +69,17 @@
     --ring: 217 91% 60%;
 
     /* Custom Finance Colors Dark */
-    --profit: 145 63% 42%;
+    --profit: 145 63% 42%; /* #16A34A */
     --profit-foreground: 210 20% 98%;
-    --expense: 0 72% 51%;
+    --expense: 0 72% 51%; /* #DC2626 */
     --expense-foreground: 210 20% 98%;
-    --balance: 243 75% 65%;
+    --balance: 243 75% 65%; /* #4F46E5 */
     --balance-foreground: 210 20% 98%;
-    --online: 200 80% 50%;
+    --online: 200 80% 50%; /* #0284C7 */
     --online-foreground: 210 20% 98%;
-    --offline: 38 92% 55%;
+    --offline: 38 92% 55%; /* #F59E0B */
     --offline-foreground: 210 20% 98%;
-    --credit: 333 79% 55%;
+    --credit: 333 79% 55%; /* #BE185D */
     --credit-foreground: 210 20% 98%;
   }
 }
