@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -10,9 +9,10 @@ import { DailyCharts } from '@/components/finance/charts/DailyCharts';
 import { LedgerTable } from '@/components/finance/LedgerTable';
 import { DayClose } from '@/components/finance/DayClose';
 import { Button } from '@/components/ui/button';
-import { Loader2, AlertTriangle, Printer, Download } from 'lucide-react';
+import { Loader2, AlertTriangle, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/utils';
 import { format } from 'date-fns';
+import { QuickLinks } from '@/components/finance/QuickLinks';
 
 const PageSkeleton = () => (
     <div className="space-y-6 animate-pulse">
@@ -60,6 +60,21 @@ export default function FinanceDashboard() {
         }));
         exportToCsv(data, `ledger-${format(today, 'yyyy-MM-dd')}`);
     }
+    
+    const handlePrint = () => {
+        // This function will be called by the QuickLinks component
+        const printArea = document.querySelector('.print-area');
+        if (printArea) {
+            // A small timeout helps ensure the DOM is ready for printing
+            // This is a bit of a hack, but often necessary.
+            (printArea as HTMLElement).style.display = 'block';
+            setTimeout(() => {
+                window.print();
+                (printArea as HTMLElement).style.display = 'none';
+            }, 100);
+        }
+    }
+
 
     if (isLoading) return <PageSkeleton />;
     if (error) return <ErrorState message={error.message} />;
@@ -75,13 +90,11 @@ export default function FinanceDashboard() {
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" onClick={handleExport} disabled={!entries || entries.length === 0}>
-                        <Download className="h-4 w-4 mr-2" />
-                        Export CSV
-                    </Button>
                     {summary && <DayClose staffId={staffId!} summary={summary} />}
                 </div>
             </div>
+            
+            <QuickLinks staffId={staffId!} onExport={handleExport} onPrint={handlePrint} />
 
             <QuickEntry staffId={staffId!} />
 
