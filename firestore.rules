@@ -29,7 +29,7 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow get: if isStaff() || isOwner(userId);
+      allow get: if isOwner(userId) || isStaff();
       allow list: if isStaff();
       allow create, update: if isOwner(userId) || isAdmin();
       allow delete: if isAdmin();
