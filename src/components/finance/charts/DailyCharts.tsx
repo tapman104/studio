@@ -1,0 +1,81 @@
+
+'use client';
+import { DailySummary } from '@/types';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+} from '@/components/ui/chart';
+import { Bar, BarChart, Pie, PieChart, Cell } from 'recharts';
+import { useTheme } from 'next-themes';
+
+type DailyChartsProps = {
+  summary: DailySummary | null;
+};
+
+const CHART_CONFIG_PROFIT_EXPENSE = {
+  profit: { label: 'Profit', color: 'hsl(var(--chart-2))' },
+  expense: { label: 'Expense', color: 'hsl(var(--chart-3))' },
+};
+
+const CHART_CONFIG_PAYMENT = {
+    online: { label: 'Online', color: 'hsl(var(--chart-1))' },
+    offline: { label: 'Cash', color: 'hsl(var(--chart-4))' },
+    credit: { label: 'Credit', color: 'hsl(var(--chart-5))' },
+};
+
+export function DailyCharts({ summary }: DailyChartsProps) {
+  const { theme } = useTheme();
+
+  const profitExpenseData = [
+    { name: 'Today', profit: summary?.profit || 0, expense: summary?.expense || 0 },
+  ];
+  
+  const paymentData = [
+    { name: 'online', value: summary?.onlineTotal || 0, fill: 'hsl(var(--chart-1))' },
+    { name: 'offline', value: summary?.offlineTotal || 0, fill: 'hsl(var(--chart-4))' },
+    { name: 'credit', value: summary?.creditGiven || 0, fill: 'hsl(var(--chart-5))' },
+  ].filter(item => item.value > 0); // Filter out zero values for pie chart
+
+  return (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <Card className="lg:col-span-2">
+        <CardHeader>
+          <CardTitle>Profit vs Expense</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer config={CHART_CONFIG_PROFIT_EXPENSE} className="h-64 w-full">
+            <BarChart accessibilityLayer data={profitExpenseData}>
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <ChartLegend content={<ChartLegendContent />} />
+              <Bar dataKey="profit" fill="var(--color-profit)" radius={4} />
+              <Bar dataKey="expense" fill="var(--color-expense)" radius={4} />
+            </BarChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Payment Methods</CardTitle>
+          <CardDescription>Breakdown of incoming payments</CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center justify-center">
+            <ChartContainer config={CHART_CONFIG_PAYMENT} className="h-64 w-full">
+                <PieChart>
+                <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
+                <Pie data={paymentData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                     {paymentData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                    ))}
+                </Pie>
+                <ChartLegend content={<ChartLegendContent nameKey="name" />} />
+                </PieChart>
+            </ChartContainer>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

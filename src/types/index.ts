@@ -1,4 +1,6 @@
+
 import type { User as FirebaseUser } from 'firebase/auth';
+import type { Timestamp } from 'firebase/firestore';
 
 export interface User extends Omit<FirebaseUser, 'role'> {
   uid: string;
@@ -36,41 +38,17 @@ export type Order = {
 };
 
 export type ActivityAction = 
-  // User auth
-  | 'user-login'
-  | 'user-logout'
-  | 'user-signup' // alias for user-created
-  | 'user-created'
-  | 'user-deleted'
-  | 'email-verified'
-  | 'password-reset-requested'
-  | 'password-reset-completed'
-  // User profile
-  | 'user-profile-update'
-  // User status by admin
-  | 'admin-user-role-change'
-  | 'admin-user-status-change' // general status
-  | 'user-promoted'
-  | 'user-demoted'
-  | 'user-banned'
-  | 'user-unbanned'
-  | 'user-suspended'
-  | 'user-unsuspended'
-  | 'admin-create-user-doc'
-  // Service management
-  | 'service-create'
-  | 'service-update'
-  | 'service-delete'
-  // Order management
-  | 'order-create'
-  | 'order-status-update'
-  // System events
+  | 'user-login' | 'user-logout' | 'user-signup' | 'user-created' | 'user-deleted' | 'email-verified' 
+  | 'password-reset-requested' | 'password-reset-completed' | 'user-profile-update' 
+  | 'admin-user-role-change' | 'admin-user-status-change' | 'user-promoted' | 'user-demoted' 
+  | 'user-banned' | 'user-unbanned' | 'user-suspended' | 'user-unsuspended' | 'admin-create-user-doc'
+  | 'service-create' | 'service-update' | 'service-delete' | 'order-create' | 'order-status-update'
   | 'system-event'
 
 export type Activity = {
   id: string;
   userId: string;
-  user?: string; // email
+  user?: string;
   action: ActivityAction;
   status: 'success' | 'failure' | 'info';
   details?: Record<string, any>;
@@ -79,34 +57,82 @@ export type Activity = {
 };
 
 export type SiteConfig = {
-  hero?: {
-    title?: string;
-    subtitle?: string;
-    buttonText?: string;
-  },
-  services?: {
-    title?: string;
-    features?: {
-      title: string;
-      description: string;
-    }[];
-  },
-  contact?: {
-    title?: string;
-    address?: string;
-    whatsappUrl?: string;
-    youtubeUrl?: string;
-    telegramUrl?: string;
-  },
-  legal?: {
-    termsAndConditions?: string;
-    privacyPolicy?: string;
-    refundPolicy?: string;
-  },
-  footer?: {
-    aboutTitle?: string;
-    aboutDescription?: string;
-    legalTitle?: string;
-    copyrightText?: string;
-  }
+  hero?: { title?: string; subtitle?: string; buttonText?: string; };
+  services?: { title?: string; features?: { title: string; description: string; }[]; };
+  contact?: { title?: string; address?: string; whatsappUrl?: string; youtubeUrl?: string; telegramUrl?: string; };
+  legal?: { termsAndConditions?: string; privacyPolicy?: string; refundPolicy?: string; };
+  footer?: { aboutTitle?: string; aboutDescription?: string; legalTitle?: string; copyrightText?: string; }
+}
+
+// --- FINANCE SYSTEM TYPES ---
+
+export type PaymentType = "online" | "offline" | "credit";
+export type PaymentMethod = "cash" | "upi" | "wallet" | "card" | "bank-transfer" | "customer-credit" | "supplier-credit";
+
+export type LedgerEntry = {
+    id: string;
+    amount: number;
+    type: "profit" | "expense";
+    category: string;
+    note?: string;
+    paymentType: PaymentType;
+    paymentMethod: PaymentMethod;
+    customerId?: string;
+    supplierId?: string;
+    recordedBy: string; // staffId
+    date: Timestamp;
+    dayClosed: boolean;
+    createdAt: Timestamp;
+    updatedAt: Timestamp;
+};
+
+export type Transaction = {
+    id: string;
+    originalLedgerId: string;
+    operation: "CREATE" | "UPDATE" | "DELETE";
+    data: LedgerEntry | { before: LedgerEntry; after: LedgerEntry };
+    timestamp: Timestamp;
+};
+
+export type CashierBreakdown = {
+    [staffId: string]: {
+        profit: number;
+        expense: number;
+        online: number;
+        offline: number;
+    }
+};
+
+export type DailySummary = {
+    id: string; // YYYY-MM-DD
+    date: Date;
+    oldBalance: number;
+    profit: number;
+    expense: number;
+    onlineTotal: number;
+    offlineTotal: number;
+    creditReceived: number;
+    creditGiven: number;
+    todaysBalance: number;
+    closingBalance: number;
+    cashierBreakdown: CashierBreakdown;
+    isClosed: boolean;
+    createdAt: Timestamp;
+    updatedAt: Timestamp;
+};
+
+export type AggregatedSummary = {
+    id: string; // YYYY-WW or YYYY-MM or YYYY
+    startDate: Timestamp;
+    endDate: Timestamp;
+    profit: number;
+    expense: number;
+    netBalance: number;
+    onlineTotal: number;
+    offlineTotal: number;
+    creditReceived: number;
+    creditGiven: number;
+    closingBalance: number;
+    createdAt: Timestamp;
+    updatedAt: Timestamp;
 }

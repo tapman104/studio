@@ -1,0 +1,133 @@
+
+'use client';
+import { useState } from 'react';
+import { format } from 'date-fns';
+import { LedgerEntry } from '@/types';
+import { useLedgerActions } from '@/hooks/use-finance';
+import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { MoreHorizontal, Undo, Trash2 } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { LedgerEntryDialog } from './LedgerEntryDialog';
+
+type LedgerTableProps = {
+  entries: LedgerEntry[];
+  staffId: string;
+  isDayClosed: boolean;
+};
+
+export function LedgerTable({ entries, staffId, isDayClosed }: LedgerTableProps) {
+  const [selectedEntry, setSelectedEntry] = useState<LedgerEntry | null>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { removeEntry, loading } = useLedgerActions(staffId);
+
+  const handleEdit = (entry: LedgerEntry) => {
+    setSelectedEntry(entry);
+    setIsDialogOpen(true);
+  };
+  
+  const handleDialogChange = (open: boolean) => {
+    setIsDialogOpen(open);
+    if (!open) {
+      setSelectedEntry(null);
+    }
+  }
+
+  return (
+    <>
+      <div className="p-4 bg-card rounded-xl shadow-md">
+        <h3 className="text-lg font-semibold mb-4">Today's Transactions</h3>
+        <div className="overflow-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Time</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Narration</TableHead>
+                <TableHead>Payment</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead><span className="sr-only">Actions</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {entries.length > 0 ? (
+                entries.map((entry) => (
+                  <TableRow key={entry.id}>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {format(entry.date.toDate(), 'p')}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{entry.category}</Badge>
+                    </TableCell>
+                    <TableCell>{entry.note}</TableCell>
+                    <TableCell>
+                      <Badge variant={entry.paymentType === 'online' ? 'secondary' : 'default'} className="capitalize">
+                        {entry.paymentMethod.replace(/-/g, ' ')}
+                      </Badge>
+                    </TableCell>
+                    <TableCell
+                      className={`text-right font-medium ${
+                        entry.type === 'profit' ? 'text-profit' : 'text-expense'
+                      }`}
+                    >
+                      {entry.type === 'profit' ? '+' : '-'} ₹{entry.amount.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                       {!isDayClosed && (
+                         <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => removeEntry(entry.id)}>
+                                    <Undo className="h-4 w-4 mr-2" />
+                                    Undo Entry
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => alert("This will permanently delete the entry and cannot be undone.")}>
+                                    <Trash2 className="h-4 w-4 mr-2 text-destructive" />
+                                    <span className="text-destructive">Delete Permanently</span>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                       )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center h-24 text-muted-foreground">
+                    No transactions recorded for today.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+
+      {isDialogOpen && (
+        <LedgerEntryDialog
+            staffId={staffId}
+            entry={selectedEntry}
+            open={isDialogOpen}
+            onOpenChange={handleDialogChange}
+        />
+      )}
+    </>
+  );
+}

@@ -1,3 +1,4 @@
+
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -11,15 +12,9 @@ export default {
     extend: {
       fontFamily: {
         sans: ['var(--font-body)', 'sans-serif'],
-        serif: ['var(--font-headline)', 'sans-serif'],
-        code: ['monospace'],
+        headline: ['var(--font-headline)', 'sans-serif'],
       },
       colors: {
-        'brand-dark-blue': '#1A1A1A',
-        'brand-slate-blue': '#00BFA6',
-        'brand-steel-blue': '#009688',
-        'brand-light-gray': '#F5F5F5',
-        'brand-white': '#FFFFFF',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -53,17 +48,30 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        positive: {
-          DEFAULT: 'hsl(var(--positive))',
-          foreground: 'hsl(var(--positive-foreground))',
+        // Custom Finance Colors
+        profit: {
+          DEFAULT: 'hsl(var(--profit))',
+          foreground: 'hsl(var(--profit-foreground))',
         },
-        negative: {
-          DEFAULT: 'hsl(var(--negative))',
-          foreground: 'hsl(var(--negative-foreground))',
+        expense: {
+          DEFAULT: 'hsl(var(--expense))',
+          foreground: 'hsl(var(--expense-foreground))',
         },
         balance: {
           DEFAULT: 'hsl(var(--balance))',
           foreground: 'hsl(var(--balance-foreground))',
+        },
+        online: {
+          DEFAULT: 'hsl(var(--online))',
+          foreground: 'hsl(var(--online-foreground))',
+        },
+        offline: {
+            DEFAULT: 'hsl(var(--offline))',
+            foreground: 'hsl(var(--offline-foreground))',
+        },
+        credit: {
+            DEFAULT: 'hsl(var(--credit))',
+            foreground: 'hsl(var(--credit-foreground))',
         },
         chart: {
           '1': 'hsl(var(--chart-1))',
@@ -71,19 +79,6 @@ export default {
           '3': 'hsl(var(--chart-3))',
           '4': 'hsl(var(--chart-4))',
           '5': 'hsl(var(--chart-5))',
-          primary: 'hsl(var(--chart-primary))',
-          positive: 'hsl(var(--chart-positive))',
-          negative: 'hsl(var(--chart-negative))',
-        },
-        sidebar: {
-          DEFAULT: 'hsl(var(--sidebar-background))',
-          foreground: 'hsl(var(--sidebar-foreground))',
-          primary: 'hsl(var(--sidebar-primary))',
-          'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-          accent: 'hsl(var(--sidebar-accent))',
-          'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-          border: 'hsl(var(--sidebar-border))',
-          ring: 'hsl(var(--sidebar-ring))',
         },
       },
       borderRadius: {
@@ -100,36 +95,10 @@ export default {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: '0' },
         },
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        fadeInUp: {
-            '0%': { opacity: '0', transform: 'translateY(20px)' },
-            '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        fadeInDown: {
-            '0%': { opacity: '0', transform: 'translateY(-20px)' },
-            '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        slideInLeft: {
-            '0%': { opacity: '0', transform: 'translateX(-30px)' },
-            '100%': { opacity: '1', transform: 'translateX(0)' },
-        },
-        slideInRight: {
-            '0%': { opacity: '0', transform: 'translateX(30px)' },
-            '100%': { opacity: '1', transform: 'translateX(0)' },
-        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'fade-in': 'fadeIn 1s ease-out',
-        'fade-in-up': 'fadeInUp 0.5s ease-out',
-        'fade-in-down': 'fadeInDown 1s ease-out',
-        'slide-in-left': 'slideInLeft 0.8s ease-out',
-        'slide-in-right': 'slideInRight 0.8s ease-out',
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
     },
   },

@@ -1,33 +1,7 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-body {
-  font-family: sans-serif;
-  background: #e0e1dd;
-  color: #0d1b2a;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: sans-serif;
-}
-
-.section {
-  padding: 2rem;
-  margin-bottom: 1rem;
-  background: #fff;
-  border-radius: 1rem;
-  box-shadow: 0 2px 4px #0001;
-  overflow: hidden; /* Prevent animation overflows */
-}
-
-.footer {
-  background: #0d1b2a;
-  color: #e0e1dd;
-  padding: 2rem;
-  border-radius: 1rem 1rem 0 0;
-}
-
 
 @layer base {
   :root {
@@ -52,40 +26,34 @@ h1, h2, h3, h4, h5, h6 {
     --ring: 221 83% 53%;
     --radius: 0.5rem;
 
-    /* Custom Colors */
-    --positive: 145 72% 45%; /* #16a34a - green */
-    --positive-foreground: 210 20% 98%;
-    --negative: 0 72% 51%; /* #dc2626 - red */
-    --negative-foreground: 210 20% 98%;
+    /* Custom Finance Colors */
+    --profit: 145 72% 35%; /* #16a34a - green */
+    --profit-foreground: 210 20% 98%;
+    --expense: 0 72% 51%; /* #dc2626 - red */
+    --expense-foreground: 210 20% 98%;
     --balance: 243 75% 59%; /* #4f46e5 - indigo */
     --balance-foreground: 210 20% 98%;
+    --online: 200 98% 39%; /* #0284c7 - sky */
+    --online-foreground: 210 20% 98%;
+    --offline: 38 92% 50%; /* #f59e0b - amber */
+    --offline-foreground: 210 20% 98%;
+    --credit: 333 79% 45%; /* #be185d - pink */
+    --credit-foreground: 210 20% 98%;
 
     /* Chart Colors */
-    --chart-primary: 221 83% 53%;
-    --chart-positive: 145 72% 45%;
-    --chart-negative: 0 72% 51%;
     --chart-1: 221 83% 53%;
-    --chart-2: 145 72% 45%;
+    --chart-2: 145 72% 35%;
     --chart-3: 0 72% 51%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 89% 61%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 217 33% 17%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 33% 17%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --chart-4: 243 75% 59%;
+    --chart-5: 38 92% 50%;
   }
 
   .dark {
-    --background: 223 23% 7%; /* #0A0F1F */
+    --background: 224 25% 6%; /* #0A0F1F */
     --foreground: 210 20% 98%;
     --card: 222 24% 9%; /* #111827 */
     --card-foreground: 210 20% 98%;
-    --popover: 224 28% 13%;
+    --popover: 224 25% 6%;
     --popover-foreground: 210 20% 98%;
     --primary: 217 91% 60%;
     --primary-foreground: 210 20% 98%;
@@ -97,17 +65,23 @@ h1, h2, h3, h4, h5, h6 {
     --accent-foreground: 210 20% 98%;
     --destructive: 0 63% 40%;
     --destructive-foreground: 210 20% 98%;
-    --border: 215 20% 20%; /* Slightly lighter for subtle borders */
+    --border: 215 20% 20%;
     --input: 215 28% 15%;
     --ring: 217 91% 60%;
 
-    /* Custom Colors Dark */
-    --positive: 145 60% 45%; /* #16a34a */
-    --positive-foreground: 210 20% 98%;
-    --negative: 0 72% 51%; /* #dc2626 */
-    --negative-foreground: 210 20% 98%;
-    --balance: 243 75% 65%; /* #4f46e5 */
+    /* Custom Finance Colors Dark */
+    --profit: 145 63% 42%;
+    --profit-foreground: 210 20% 98%;
+    --expense: 0 72% 51%;
+    --expense-foreground: 210 20% 98%;
+    --balance: 243 75% 65%;
     --balance-foreground: 210 20% 98%;
+    --online: 200 80% 50%;
+    --online-foreground: 210 20% 98%;
+    --offline: 38 92% 55%;
+    --offline-foreground: 210 20% 98%;
+    --credit: 333 79% 55%;
+    --credit-foreground: 210 20% 98%;
   }
 }
 
@@ -117,5 +91,26 @@ h1, h2, h3, h4, h5, h6 {
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@media print {
+  @page {
+    size: 80mm auto; /* Thermal printer paper width */
+    margin: 2mm;
+  }
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: #fff !important;
+    color: #000 !important;
+    font-family: monospace;
+    font-size: 10pt;
+  }
+  .no-print {
+    display: none;
+  }
+  .print-area {
+    display: block !important;
   }
 }

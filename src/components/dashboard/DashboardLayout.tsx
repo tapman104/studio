@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -38,8 +39,8 @@ const navLinks: NavLink[] = [
   { href: '/admin/settings', label: 'Settings', icon: Settings, roles: ['admin'], section: 'admin' },
   
   // Staff
-  { href: '/staff', label: 'Dashboard', icon: LayoutDashboard, roles: ['staff'], section: 'staff' },
-  { href: '/staff/orders', label: 'All Orders', icon: FolderKanban, roles: ['staff'], section: 'staff' },
+  { href: '/staff/orders', label: 'Manage Orders', icon: FolderKanban, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/finance', label: 'Finance', icon: Banknote, roles: ['staff', 'admin'], section: 'staff' },
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
@@ -53,22 +54,15 @@ const navLinks: NavLink[] = [
 ];
 
 const getVisibleLinks = (role?: 'admin' | 'staff' | 'customer') => {
-  if (!role) return {};
-
-  if (role === 'admin') {
-    return {
-        main: [], // Admin main dashboard redirects, so no primary links needed here.
-        admin: navLinks.filter(l => l.section === 'admin'),
-        common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
-    };
-  }
-
-  const links = {
-    main: navLinks.filter(link => link.roles.includes(role) && link.section === role),
-    common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
-  };
+    if (!role) return {};
   
-  return links;
+    const links = {
+      main: navLinks.filter(link => link.roles.includes(role) && link.section === role),
+      admin: role === 'admin' ? navLinks.filter(l => l.section === 'admin') : [],
+      common: navLinks.filter(link => link.roles.includes(role) && link.section === 'common'),
+    };
+    
+    return links;
 };
 
 
@@ -92,7 +86,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               key={link.href}
               href={actualPath}
               className={`flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary ${
-                pathname === actualPath ? 'bg-muted text-primary' : 'text-muted-foreground'
+                pathname.startsWith(actualPath) ? 'bg-muted text-primary' : 'text-muted-foreground'
               }`}
             >
               <link.icon className="h-4 w-4" />
@@ -119,16 +113,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
         <div className="flex-1 overflow-y-auto">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-            {role === 'admin' ? (
-                 <>
-                    <NavContent links={visibleLinks.admin} title="Admin" />
-                </>
-            ) : (
-                <>
-                    <NavContent links={visibleLinks.main} title={role === 'staff' ? 'Staff' : 'Customer'} />
-                </>
-            )}
-             <NavContent links={visibleLinks.common} />
+            <NavContent links={visibleLinks.main} title={role === 'staff' ? 'Staff Menu' : 'Customer'} />
+            {role === 'admin' && <NavContent links={visibleLinks.admin} title="Admin" />}
+            <NavContent links={visibleLinks.common} />
           </nav>
         </div>
         <div className="mt-auto p-4">

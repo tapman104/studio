@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -11,7 +12,6 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Role check functions using document data, not custom claims.
     function getUserRole(userId) {
       return get(/databases/$(database)/documents/users/$(userId)).data.role;
     }
@@ -57,6 +57,46 @@ service cloud.firestore {
     match /siteConfig/{docId} {
       allow get: if true;
       allow create, update, delete: if isAdmin();
+    }
+
+    // --- SIMPLE FINANCE SYSTEM RULES ---
+    match /staff/{staffId} {
+        // Staff can only access their own data branch
+        allow read, write: if isStaffOwner(staffId);
+
+        // Ledger entries can be modified only if the day is not closed
+        match /ledger/{entryId} {
+            allow read, list: if isStaffOwner(staffId);
+            allow create: if isStaffOwner(staffId) && request.resource.data.dayClosed == false;
+            allow update: if isStaffOwner(staffId) && resource.data.dayClosed == false;
+            allow delete: if isStaffOwner(staffId) && resource.data.dayClosed == false;
+        }
+
+        // Transactions are an immutable audit log, write-only by backend
+        match /transactions/{transactionId} {
+            allow read: if isStaffOwner(staffId); // Allow reading for audit
+            allow write: if false; // Only backend can write
+        }
+        
+        // All summaries are read-only for clients
+        match /daily/{dailyId} {
+            allow read, list: if isStaffOwner(staffId);
+            // Day closing is a special write operation
+            allow update: if (isStaffOwner(staffId) || isAdmin()) && request.resource.data.keys().hasOnly(['isClosed', 'updatedAt']);
+            allow create, delete: if false; // Only backend can create/delete
+        }
+        match /weekly/{weeklyId} {
+            allow read, list: if isStaffOwner(staffId);
+            allow write: if false;
+        }
+        match /monthly/{monthlyId} {
+            allow read, list: if isStaffOwner(staffId);
+            allow write: if false;
+        }
+        match /yearly/{yearlyId} {
+            allow read, list: if isStaffOwner(staffId);
+            allow write: if false;
+        }
     }
   }
 }
