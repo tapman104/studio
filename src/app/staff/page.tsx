@@ -1,17 +1,7 @@
 
-import OrdersClient from '@/components/dashboard/OrdersClient';
-import { getOrders } from '@/lib/firebase/firestore.server';
+import { redirect } from "next/navigation";
 
-export default async function StaffDashboardPage() {
-  const initialOrders = await getOrders();
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Manage Orders</h1>
-        <p className="text-muted-foreground">View and update all customer repair orders.</p>
-      </div>
-      <OrdersClient initialOrders={initialOrders} userRole="staff" />
-    </div>
-  );
+export default function StaffDashboardPage() {
+  // The primary task for staff is managing orders, so we redirect there.
+  redirect('/staff/orders');
 }

@@ -38,7 +38,8 @@ const navLinks: NavLink[] = [
   { href: '/admin/settings', label: 'Settings', icon: Settings, roles: ['admin'], section: 'admin' },
   
   // Staff
-  { href: '/staff', label: 'Staff Dashboard', icon: LayoutDashboard, roles: ['staff'], section: 'staff' },
+  { href: '/staff', label: 'Dashboard', icon: LayoutDashboard, roles: ['staff'], section: 'staff' },
+  { href: '/staff/orders', label: 'All Orders', icon: FolderKanban, roles: ['staff'], section: 'staff' },
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
@@ -124,7 +125,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </>
             ) : (
                 <>
-                    <NavContent links={visibleLinks.main} />
+                    <NavContent links={visibleLinks.main} title={role === 'staff' ? 'Staff' : 'Customer'} />
                 </>
             )}
              <NavContent links={visibleLinks.common} />
