@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect } from 'react';
 import {
@@ -41,12 +40,12 @@ export function useDailySummary(staffId: string | undefined, date: Date) {
     const unsubscribe = onSnapshot(summaryDocRef,
       (doc) => {
         if (doc.exists()) {
-          const data = doc.data() as Omit<DailySummary, 'id' | 'date'>;
+          const data = doc.data();
           setSummary({ 
               id: doc.id,
               ...data,
               date: (data.date as Timestamp).toDate(),
-            });
+            } as DailySummary);
         } else {
           setSummary(null);
         }
@@ -94,7 +93,6 @@ export function useLedger(staffId: string | undefined, date: Date) {
           const newEntries = snapshot.docs.map(doc => ({
             id: doc.id,
             ...doc.data(),
-            date: doc.data().date as Timestamp,
           } as LedgerEntry));
           setEntries(newEntries);
           setLoading(false);

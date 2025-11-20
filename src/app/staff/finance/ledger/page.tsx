@@ -8,6 +8,7 @@ import { LedgerTable, LedgerTableSkeleton } from '@/components/finance/LedgerTab
 import { AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const MiniDashboardSkeleton = () => (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
@@ -16,10 +17,10 @@ const MiniDashboardSkeleton = () => (
 );
 
 const PageSkeleton = () => (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-pulse">
          <div>
-            <div className="h-8 bg-muted rounded w-1/2 mb-2 animate-pulse"></div>
-            <div className="h-5 bg-muted rounded w-1/3 animate-pulse"></div>
+            <div className="h-8 bg-muted rounded w-1/2 mb-2"></div>
+            <div className="h-5 bg-muted rounded w-1/3"></div>
         </div>
         <MiniDashboardSkeleton />
         <LedgerTableSkeleton />
@@ -45,10 +46,6 @@ function LedgerPageContent() {
 
     const isLoading = summaryLoading || entriesLoading;
     const error = summaryError || entriesError;
-    
-    if (isLoading) {
-        return <PageSkeleton />;
-    }
 
     if (error) {
         let errorMessage = "An unknown error occurred.";
@@ -57,7 +54,7 @@ function LedgerPageContent() {
         return <ErrorState message={errorMessage} onRetry={() => window.location.reload()} />;
     }
     
-    const safeSummary = summary ?? { profit: 0, expense: 0, offlineTotal: 0, onlineTotal: 0, creditGiven: 0, closingBalance: 0, isClosed: false };
+    const safeSummary = useMemo(() => summary ?? { profit: 0, expense: 0, offlineTotal: 0, onlineTotal: 0, creditGiven: 0, closingBalance: 0, isClosed: false }, [summary]);
 
     return (
         <div className="space-y-6">
@@ -68,18 +65,22 @@ function LedgerPageContent() {
                 </p>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                <StatCard label="Today's Profit" value={safeSummary.profit} color="profit" />
-                <StatCard label="Today's Expense" value={safeSummary.expense} color="expense" />
-                <StatCard label="Cash" value={safeSummary.offlineTotal} color="offline" />
-                <StatCard label="Online" value={safeSummary.onlineTotal} color="online" />
-                <StatCard label="Credit" value={safeSummary.creditGiven} color="credit" />
-                <StatCard label="Closing Balance" value={safeSummary.closingBalance} color="balance" />
-            </div>
+            {isLoading ? <MiniDashboardSkeleton /> :
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    <StatCard label="Today's Profit" value={safeSummary.profit} color="profit" />
+                    <StatCard label="Today's Expense" value={safeSummary.expense} color="expense" />
+                    <StatCard label="Cash" value={safeSummary.offlineTotal} color="offline" />
+                    <StatCard label="Online" value={safeSummary.onlineTotal} color="online" />
+                    <StatCard label="Credit" value={safeSummary.creditGiven} color="credit" />
+                    <StatCard label="Closing Balance" value={safeSummary.closingBalance} color="balance" />
+                </div>
+            }
            
-            <Suspense fallback={<LedgerTableSkeleton />}>
-                <LedgerTable entries={entries || []} staffId={staffId} isDayClosed={safeSummary.isClosed} />
-            </Suspense>
+            {isLoading ? <LedgerTableSkeleton /> : 
+                <Suspense fallback={<LedgerTableSkeleton />}>
+                    <LedgerTable entries={entries || []} staffId={staffId} isDayClosed={safeSummary.isClosed} />
+                </Suspense>
+            }
         </div>
     );
 }

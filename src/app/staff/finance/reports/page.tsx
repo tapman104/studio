@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { StatCard, StatCardSkeleton } from "@/components/finance/StatCard";
 import dynamic from "next/dynamic";
 import { DailyChartsSkeleton } from "@/components/finance/charts/DailyCharts";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const DailyCharts = dynamic(() => import('@/components/finance/charts/DailyCharts').then(mod => mod.DailyCharts), {
     ssr: false,
@@ -26,10 +27,15 @@ const PageSkeleton = () => (
     <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
             <div>
-                <div className="h-8 bg-muted rounded w-1/2 mb-2 animate-pulse"></div>
-                <div className="h-5 bg-muted rounded w-1/3 animate-pulse"></div>
+                <Skeleton className="h-8 w-1/2 mb-2" />
+                <Skeleton className="h-5 w-1/3" />
             </div>
-            <div className="h-10 w-full sm:w-auto bg-muted rounded-lg p-1 animate-pulse"></div>
+            <div className="flex items-center gap-2 p-1 bg-card rounded-lg border w-full sm:w-auto">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
         </div>
         <ReportViewSkeleton />
     </div>
@@ -43,7 +49,7 @@ function ReportsPageContent() {
     const today = useMemo(() => new Date(), []);
     const { summary, loading } = useDailySummary(staffId, today);
 
-    const safeSummary = summary ?? { profit: 0, expense: 0, todaysBalance: 0, closingBalance: 0 };
+    const safeSummary = useMemo(() => summary ?? { profit: 0, expense: 0, todaysBalance: 0, closingBalance: 0 }, [summary]);
 
     return (
         <div className="space-y-6">
@@ -70,7 +76,7 @@ function ReportsPageContent() {
                         <StatCard loading={loading} label="Closing Balance" value={safeSummary?.closingBalance} color="balance" />
                     </div>
                      <Suspense fallback={<DailyChartsSkeleton />}>
-                        <DailyCharts summary={summary} />
+                        {summary && <DailyCharts summary={summary} />}
                      </Suspense>
                 </div>
             )}
@@ -92,4 +98,4 @@ export default function ReportsPage() {
     }
     
     return <ReportsPageContent />;
-  }
+}
