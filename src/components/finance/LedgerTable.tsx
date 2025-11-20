@@ -1,4 +1,3 @@
-
 'use client';
 import { useState } from 'react';
 import { format } from 'date-fns';
@@ -22,12 +21,47 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LedgerEntryDialog } from './LedgerEntryDialog';
+import { Skeleton } from '../ui/skeleton';
 
 type LedgerTableProps = {
   entries: LedgerEntry[];
   staffId: string;
   isDayClosed: boolean;
 };
+
+export function LedgerTableSkeleton() {
+    return (
+        <div className="p-4 bg-card rounded-xl shadow-md">
+            <h3 className="text-lg font-semibold mb-4"><Skeleton className="h-6 w-48" /></h3>
+            <div className="overflow-auto">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Time</TableHead>
+                            <TableHead>Category</TableHead>
+                            <TableHead>Narration</TableHead>
+                            <TableHead>Payment</TableHead>
+                            <TableHead className="text-right">Amount</TableHead>
+                            <TableHead><span className="sr-only">Actions</span></TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {[...Array(5)].map((_, i) => (
+                            <TableRow key={i}>
+                                <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                                <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-40" /></TableCell>
+                                <TableCell><Skeleton className="h-6 w-28 rounded-full" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-5 w-20 ml-auto" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-8 w-8" /></TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+        </div>
+    );
+}
 
 export function LedgerTable({ entries, staffId, isDayClosed }: LedgerTableProps) {
   const [selectedEntry, setSelectedEntry] = useState<LedgerEntry | null>(null);

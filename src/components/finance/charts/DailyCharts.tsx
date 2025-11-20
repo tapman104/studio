@@ -1,5 +1,5 @@
-
 'use client';
+import { useMemo } from 'react';
 import { DailySummary } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import {
@@ -10,11 +10,34 @@ import {
   ChartLegendContent,
 } from '@/components/ui/chart';
 import { Bar, BarChart, Pie, PieChart, Cell } from 'recharts';
-import { useTheme } from 'next-themes';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type DailyChartsProps = {
   summary: DailySummary | null;
 };
+
+export const DailyChartsSkeleton = () => (
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+            <CardHeader>
+                <Skeleton className="h-6 w-1/3" />
+            </CardHeader>
+            <CardContent>
+                <Skeleton className="h-64 w-full" />
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader>
+                <Skeleton className="h-6 w-1/2" />
+                <Skeleton className="h-4 w-2/3 mt-1" />
+            </CardHeader>
+            <CardContent className="flex items-center justify-center">
+                <Skeleton className="h-64 w-full" />
+            </CardContent>
+        </Card>
+    </div>
+);
+
 
 const CHART_CONFIG_PROFIT_EXPENSE = {
   profit: { label: 'Profit', color: 'hsl(var(--chart-2))' },
@@ -28,17 +51,19 @@ const CHART_CONFIG_PAYMENT = {
 };
 
 export function DailyCharts({ summary }: DailyChartsProps) {
-  const { theme } = useTheme();
+    const profitExpenseData = useMemo(() => [
+        { name: 'Today', profit: summary?.profit || 0, expense: summary?.expense || 0 },
+    ], [summary?.profit, summary?.expense]);
+      
+    const paymentData = useMemo(() => [
+        { name: 'online', value: summary?.onlineTotal || 0, fill: 'hsl(var(--chart-1))' },
+        { name: 'offline', value: summary?.offlineTotal || 0, fill: 'hsl(var(--chart-4))' },
+        { name: 'credit', value: summary?.creditGiven || 0, fill: 'hsl(var(--chart-5))' },
+    ].filter(item => item.value > 0), [summary?.onlineTotal, summary?.offlineTotal, summary?.creditGiven]);
 
-  const profitExpenseData = [
-    { name: 'Today', profit: summary?.profit || 0, expense: summary?.expense || 0 },
-  ];
-  
-  const paymentData = [
-    { name: 'online', value: summary?.onlineTotal || 0, fill: 'hsl(var(--chart-1))' },
-    { name: 'offline', value: summary?.offlineTotal || 0, fill: 'hsl(var(--chart-4))' },
-    { name: 'credit', value: summary?.creditGiven || 0, fill: 'hsl(var(--chart-5))' },
-  ].filter(item => item.value > 0); // Filter out zero values for pie chart
+  if (!summary) {
+    return <DailyChartsSkeleton />;
+  }
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

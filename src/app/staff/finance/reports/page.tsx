@@ -1,18 +1,32 @@
-
 'use client';
 
-import { useState } from "react";
+import { Suspense, useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { DailyCharts } from "@/components/finance/charts/DailyCharts"; // Assuming you have this
 import { useDailySummary } from "@/hooks/use-finance";
 import { useAuth } from "@/hooks/use-auth";
-import { StatCard } from "@/components/finance/StatCard";
+import { StatCard, StatCardSkeleton } from "@/components/finance/StatCard";
+import dynamic from "next/dynamic";
+import { DailyChartsSkeleton } from "@/components/finance/charts/DailyCharts";
+
+const DailyCharts = dynamic(() => import('@/components/finance/charts/DailyCharts').then(mod => mod.DailyCharts), {
+    ssr: false,
+    loading: () => <DailyChartsSkeleton />,
+});
+
+const ReportViewSkeleton = () => (
+    <div className="space-y-6 animate-pulse">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[...Array(4)].map((_, i) => <StatCardSkeleton key={i} />)}
+        </div>
+        <DailyChartsSkeleton />
+    </div>
+);
 
 export default function ReportsPage() {
     const [view, setView] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
     const { user } = useAuth();
-    // Using a fixed date for now, this should be dynamic
-    const { summary, loading } = useDailySummary(user?.uid, new Date());
+    const today = useMemo(() => new Date(), []);
+    const { summary, loading } = useDailySummary(user?.uid, today);
 
     return (
       <div className="space-y-6">
@@ -30,6 +44,7 @@ export default function ReportsPage() {
         </div>
 
         {view === 'daily' && (
+            loading ? <ReportViewSkeleton /> :
              <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <StatCard loading={loading} label="Total Profit" value={summary?.profit} color="profit" />
@@ -37,7 +52,9 @@ export default function ReportsPage() {
                     <StatCard loading={loading} label="Net Balance" value={summary?.todaysBalance} color="balance" />
                     <StatCard loading={loading} label="Closing Balance" value={summary?.closingBalance} color="balance" />
                 </div>
-                 <DailyCharts summary={summary} />
+                 <Suspense fallback={<DailyChartsSkeleton />}>
+                    <DailyCharts summary={summary} />
+                 </Suspense>
             </div>
         )}
 

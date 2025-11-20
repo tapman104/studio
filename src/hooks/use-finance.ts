@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useEffect } from 'react';
 import {
@@ -14,6 +13,7 @@ import {
   deleteDoc,
   writeBatch,
   serverTimestamp,
+  getDocs,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import type { DailySummary, LedgerEntry } from '@/types';
@@ -32,6 +32,7 @@ export function useDailySummary(staffId: string | undefined, date: Date) {
       setLoading(false);
       return;
     }
+    setLoading(true);
     const dateStr = format(date, 'yyyy-MM-dd');
     const summaryDocRef = doc(db, 'staff', staffId, 'daily', dateStr);
 
@@ -45,7 +46,6 @@ export function useDailySummary(staffId: string | undefined, date: Date) {
               date: (data.date as Timestamp).toDate(),
             });
         } else {
-          // You might want to create a default summary object here if it doesn't exist
           setSummary(null);
         }
         setLoading(false);
@@ -75,7 +75,7 @@ export function useLedger(staffId: string | undefined, date: Date) {
         setLoading(false);
         return;
       }
-  
+      setLoading(true);
       const start = startOfDay(date);
       const end = endOfDay(date);
   
@@ -116,6 +116,7 @@ export function useLedgerActions(staffId: string) {
     const [loading, setLoading] = useState(false);
 
     const addEntry = async (entryData: Omit<LedgerEntry, 'id' | 'createdAt' | 'updatedAt' | 'recordedBy' | 'dayClosed'>) => {
+        if (!staffId) return;
         setLoading(true);
         try {
             const ledgerColRef = collection(db, 'staff', staffId, 'ledger');
@@ -132,6 +133,7 @@ export function useLedgerActions(staffId: string) {
     };
 
     const updateEntry = async (entryId: string, entryData: Partial<LedgerEntry>) => {
+        if (!staffId) return;
         setLoading(true);
         try {
             const entryDocRef = doc(db, 'staff', staffId, 'ledger', entryId);
@@ -145,6 +147,7 @@ export function useLedgerActions(staffId: string) {
     };
     
     const removeEntry = async (entryId: string) => {
+        if (!staffId) return;
         setLoading(true);
         try {
             const entryDocRef = doc(db, 'staff', staffId, 'ledger', entryId);
@@ -155,23 +158,23 @@ export function useLedgerActions(staffId: string) {
     };
 
     const closeDay = async (date: Date, physicalClosingBalance: number) => {
+        if (!staffId) return;
         setLoading(true);
         const dateStr = format(date, 'yyyy-MM-dd');
         const summaryDocRef = doc(db, 'staff', staffId, 'daily', dateStr);
         const ledgerColRef = collection(db, 'staff', staffId, 'ledger');
 
         try {
-            const summaryDoc = await doc(summaryDocRef).get();
-            if(!summaryDoc.exists) throw new Error("Daily summary not found.");
+            const summaryDocSnapshot = await getDoc(summaryDocRef);
+            if(!summaryDocSnapshot.exists()) throw new Error("Daily summary not found.");
 
-            const systemClosingBalance = summaryDoc.data().closingBalance;
+            const summaryData = summaryDocSnapshot.data()
+            const systemClosingBalance = summaryData.closingBalance;
 
             const batch = writeBatch(db);
 
-            // 1. Lock the daily summary
             batch.update(summaryDocRef, { isClosed: true, updatedAt: serverTimestamp() });
 
-            // 2. Lock all ledger entries for the day
             const start = startOfDay(date);
             const end = endOfDay(date);
             const q = query(ledgerColRef, where('date', '>=', start), where('date', '<=', end));
@@ -180,7 +183,6 @@ export function useLedgerActions(staffId: string) {
                 batch.update(doc.ref, { dayClosed: true });
             });
             
-            // 3. If discrepancy, add an adjustment entry
             const discrepancy = physicalClosingBalance - systemClosingBalance;
             if (discrepancy !== 0) {
                 const adjustmentEntry: Omit<LedgerEntry, 'id'> = {
@@ -191,8 +193,8 @@ export function useLedgerActions(staffId: string) {
                     paymentType: 'offline',
                     paymentMethod: 'cash',
                     recordedBy: staffId,
-                    date: Timestamp.fromDate(end), // Record at the end of the day
-                    dayClosed: true, // This entry is part of the closing, so it's locked
+                    date: Timestamp.fromDate(end),
+                    dayClosed: true,
                     createdAt: serverTimestamp(),
                     updatedAt: serverTimestamp(),
                 };

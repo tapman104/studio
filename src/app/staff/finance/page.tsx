@@ -1,30 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useDailySummary, useLedger } from '@/hooks/use-finance';
 import { QuickEntry } from '@/components/finance/QuickEntry';
-import { StatCard } from '@/components/finance/StatCard';
-import { DailyCharts } from '@/components/finance/charts/DailyCharts';
-import { LedgerTable } from '@/components/finance/LedgerTable';
+import { StatCard, StatCardSkeleton } from '@/components/finance/StatCard';
+import { LedgerTable, LedgerTableSkeleton } from '@/components/finance/LedgerTable';
 import { DayClose } from '@/components/finance/DayClose';
-import { Button } from '@/components/ui/button';
-import { Loader2, AlertTriangle, Download } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { exportToCsv } from '@/lib/utils';
 import { format } from 'date-fns';
 import { QuickLinks } from '@/components/finance/QuickLinks';
+import dynamic from 'next/dynamic';
+import { DailyChartsSkeleton } from '@/components/finance/charts/DailyCharts';
+
+const DailyCharts = dynamic(() => import('@/components/finance/charts/DailyCharts').then(mod => mod.DailyCharts), {
+    ssr: false,
+    loading: () => <DailyChartsSkeleton />,
+});
 
 const PageSkeleton = () => (
     <div className="space-y-6 animate-pulse">
         <div className="h-8 w-48 bg-card rounded"></div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-            {[...Array(6)].map((_, i) => <div key={i} className="h-28 bg-card rounded-xl"></div>)}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+             <div className="h-10 w-full bg-card rounded-lg"></div>
         </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2 h-80 bg-card rounded-xl"></div>
-            <div className="h-80 bg-card rounded-xl"></div>
+        <div className="h-16 w-full bg-card rounded-lg"></div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+            {[...Array(7)].map((_, i) => <div key={i} className="h-28 bg-card rounded-xl"></div>)}
         </div>
-        <div className="h-12 w-full bg-card rounded-xl"></div>
+        <DailyChartsSkeleton />
+        <LedgerTableSkeleton />
     </div>
 );
 
@@ -62,11 +68,8 @@ export default function FinanceDashboard() {
     }
     
     const handlePrint = () => {
-        // This function will be called by the QuickLinks component
         const printArea = document.querySelector('.print-area');
         if (printArea) {
-            // A small timeout helps ensure the DOM is ready for printing
-            // This is a bit of a hack, but often necessary.
             (printArea as HTMLElement).style.display = 'block';
             setTimeout(() => {
                 window.print();
@@ -107,9 +110,13 @@ export default function FinanceDashboard() {
                 <StatCard label="Today's Net" value={summary?.todaysBalance} color="balance" />
             </div>
 
-            <DailyCharts summary={summary} />
+            <Suspense fallback={<DailyChartsSkeleton />}>
+               <DailyCharts summary={summary} />
+            </Suspense>
 
-            <LedgerTable entries={entries || []} staffId={staffId!} isDayClosed={summary?.isClosed || false} />
+            <Suspense fallback={<LedgerTableSkeleton />}>
+              <LedgerTable entries={entries || []} staffId={staffId!} isDayClosed={summary?.isClosed || false} />
+            </Suspense>
         </div>
     );
 }

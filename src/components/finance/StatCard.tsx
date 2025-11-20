@@ -1,4 +1,3 @@
-
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '../ui/skeleton';
@@ -20,9 +19,22 @@ const colorClasses = {
   credit: 'text-credit',
 };
 
+export function StatCardSkeleton({ className }: { className?: string }) {
+  return (
+    <Card className={cn("bg-card/50 border-border/50", className)}>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <Skeleton className="h-4 w-20" />
+        </CardHeader>
+        <CardContent>
+            <Skeleton className="h-7 w-28" />
+        </CardContent>
+    </Card>
+  )
+}
+
 export function StatCard({ label, value, color, className, loading }: StatCardProps) {
   if (loading) {
-    return <Skeleton className={cn("h-24 w-full", className)} />
+    return <StatCardSkeleton className={className} />
   }
   
   return (
