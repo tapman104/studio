@@ -5,24 +5,58 @@ import { useAuth } from '@/hooks/use-auth';
 import { useDailySummary, useLedger } from '@/hooks/use-finance';
 import { StatCard, StatCardSkeleton } from '@/components/finance/StatCard';
 import { LedgerTable, LedgerTableSkeleton } from '@/components/finance/LedgerTable';
-import { Loader2 } from 'lucide-react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
 
 const MiniDashboardSkeleton = () => (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6 animate-pulse">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
         {[...Array(6)].map((_, i) => <StatCardSkeleton key={i} />)}
     </div>
-)
+);
+
+const PageSkeleton = () => (
+    <div className="space-y-6">
+         <div>
+            <div className="h-8 bg-muted rounded w-1/2 mb-2"></div>
+            <div className="h-5 bg-muted rounded w-1/3"></div>
+        </div>
+        <MiniDashboardSkeleton />
+        <LedgerTableSkeleton />
+    </div>
+);
+
+const ErrorState = ({ message, onRetry }: { message: string, onRetry: () => void }) => (
+    <div className="flex flex-col items-center justify-center h-full text-center py-12 bg-card rounded-lg">
+        <AlertTriangle className="w-12 h-12 text-destructive" />
+        <h3 className="mt-4 text-xl font-semibold">An Error Occurred</h3>
+        <p className="mt-2 text-muted-foreground">{message}</p>
+        <Button onClick={onRetry} variant="outline" className="mt-6">Retry</Button>
+    </div>
+);
+
 
 export default function LedgerPage() {
     const { user, loading: authLoading } = useAuth();
     const staffId = user?.uid;
     
     const today = useMemo(() => new Date(), []);
-    const { summary, loading: summaryLoading } = useDailySummary(staffId, today);
-    const { entries, loading: entriesLoading } = useLedger(staffId, today);
+    const { summary, loading: summaryLoading, error: summaryError } = useDailySummary(staffId, today);
+    const { entries, loading: entriesLoading, error: entriesError } = useLedger(staffId, today);
 
-    const isLoading = authLoading || summaryLoading || entriesLoading;
+    const isLoading = authLoading || (!staffId && !authLoading) || summaryLoading || entriesLoading;
+    const error = summaryError || entriesError;
+
+    if (isLoading) {
+        return <PageSkeleton />;
+    }
+
+    if (error) {
+        let errorMessage = "An unknown error occurred.";
+        if (summaryError) errorMessage = "Failed to load daily summary.";
+        if (entriesError) errorMessage = "Failed to load ledger entries.";
+        return <ErrorState message={errorMessage} onRetry={() => window.location.reload()} />;
+    }
 
     return (
         <div className="space-y-6">
@@ -33,25 +67,17 @@ export default function LedgerPage() {
                 </p>
             </div>
 
-            {isLoading ? <MiniDashboardSkeleton /> : (
-                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                    <StatCard label="Today's Profit" value={summary?.profit} color="profit" />
-                    <StatCard label="Today's Expense" value={summary?.expense} color="expense" />
-                    <StatCard label="Cash" value={summary?.offlineTotal} color="offline" />
-                    <StatCard label="Online" value={summary?.onlineTotal} color="online" />
-                    <StatCard label="Credit" value={summary?.creditGiven} color="credit" />
-                    <StatCard label="Closing Balance" value={summary?.closingBalance} color="balance" />
-                </div>
-            )}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <StatCard label="Today's Profit" value={summary?.profit ?? 0} color="profit" />
+                <StatCard label="Today's Expense" value={summary?.expense ?? 0} color="expense" />
+                <StatCard label="Cash" value={summary?.offlineTotal ?? 0} color="offline" />
+                <StatCard label="Online" value={summary?.onlineTotal ?? 0} color="online" />
+                <StatCard label="Credit" value={summary?.creditGiven ?? 0} color="credit" />
+                <StatCard label="Closing Balance" value={summary?.closingBalance ?? 0} color="balance" />
+            </div>
            
             <Suspense fallback={<LedgerTableSkeleton />}>
-                {isLoading ? (
-                    <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin" />
-                    </div>
-                ) : (
-                    <LedgerTable entries={entries || []} staffId={staffId!} isDayClosed={summary?.isClosed || false} />
-                )}
+                <LedgerTable entries={entries || []} staffId={staffId!} isDayClosed={summary?.isClosed || false} />
             </Suspense>
         </div>
     );

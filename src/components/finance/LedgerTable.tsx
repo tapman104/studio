@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { format } from 'date-fns';
 import { LedgerEntry } from '@/types';
 import { useLedgerActions } from '@/hooks/use-finance';
@@ -37,12 +37,12 @@ export function LedgerTableSkeleton() {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Time</TableHead>
-                            <TableHead>Category</TableHead>
+                            <TableHead className="w-[100px]">Time</TableHead>
+                            <TableHead className="w-[150px]">Category</TableHead>
                             <TableHead>Narration</TableHead>
-                            <TableHead>Payment</TableHead>
-                            <TableHead className="text-right">Amount</TableHead>
-                            <TableHead><span className="sr-only">Actions</span></TableHead>
+                            <TableHead className="w-[150px]">Payment</TableHead>
+                            <TableHead className="text-right w-[120px]">Amount</TableHead>
+                            <TableHead className="w-[50px]"><span className="sr-only">Actions</span></TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -53,7 +53,7 @@ export function LedgerTableSkeleton() {
                                 <TableCell><Skeleton className="h-5 w-40" /></TableCell>
                                 <TableCell><Skeleton className="h-6 w-28 rounded-full" /></TableCell>
                                 <TableCell className="text-right"><Skeleton className="h-5 w-20 ml-auto" /></TableCell>
-                                <TableCell className="text-right"><Skeleton className="h-8 w-8" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-8 w-8 rounded-full" /></TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
@@ -63,22 +63,67 @@ export function LedgerTableSkeleton() {
     );
 }
 
+const LedgerRow = React.memo(({ entry, isDayClosed, onRemoveEntry }: { entry: LedgerEntry; isDayClosed: boolean; onRemoveEntry: (id: string) => void; }) => {
+    return (
+        <TableRow>
+            <TableCell className="text-xs text-muted-foreground">
+                {format(entry.date.toDate(), 'p')}
+            </TableCell>
+            <TableCell>
+                <Badge variant="outline">{entry.category}</Badge>
+            </TableCell>
+            <TableCell>{entry.note}</TableCell>
+            <TableCell>
+                <Badge variant={entry.paymentType === 'online' ? 'secondary' : 'default'} className="capitalize">
+                {entry.paymentMethod.replace(/-/g, ' ')}
+                </Badge>
+            </TableCell>
+            <TableCell
+                className={`text-right font-medium ${
+                entry.type === 'profit' ? 'text-profit' : 'text-expense'
+                }`}
+            >
+                {entry.type === 'profit' ? '+' : '-'} ₹{entry.amount.toFixed(2)}
+            </TableCell>
+            <TableCell className="text-right">
+                {!isDayClosed && (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => onRemoveEntry(entry.id)}>
+                            <Undo className="h-4 w-4 mr-2" />
+                            Undo Entry
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => alert("This will permanently delete the entry and cannot be undone.")}>
+                            <Trash2 className="h-4 w-4 mr-2 text-destructive" />
+                            <span className="text-destructive">Delete Permanently</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                )}
+            </TableCell>
+        </TableRow>
+    );
+});
+LedgerRow.displayName = 'LedgerRow';
+
 export function LedgerTable({ entries, staffId, isDayClosed }: LedgerTableProps) {
   const [selectedEntry, setSelectedEntry] = useState<LedgerEntry | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const { removeEntry, loading } = useLedgerActions(staffId);
+  const { removeEntry } = useLedgerActions(staffId);
 
-  const handleEdit = (entry: LedgerEntry) => {
-    setSelectedEntry(entry);
-    setIsDialogOpen(true);
-  };
-  
   const handleDialogChange = (open: boolean) => {
     setIsDialogOpen(open);
     if (!open) {
       setSelectedEntry(null);
     }
   }
+
+  const memoizedEntries = useMemo(() => entries, [entries]);
 
   return (
     <>
@@ -88,59 +133,23 @@ export function LedgerTable({ entries, staffId, isDayClosed }: LedgerTableProps)
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Time</TableHead>
-                <TableHead>Category</TableHead>
+                <TableHead className="w-[100px]">Time</TableHead>
+                <TableHead className="w-[150px]">Category</TableHead>
                 <TableHead>Narration</TableHead>
-                <TableHead>Payment</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead><span className="sr-only">Actions</span></TableHead>
+                <TableHead className="w-[150px]">Payment</TableHead>
+                <TableHead className="text-right w-[120px]">Amount</TableHead>
+                <TableHead className="w-[50px]"><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {entries.length > 0 ? (
-                entries.map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {format(entry.date.toDate(), 'p')}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{entry.category}</Badge>
-                    </TableCell>
-                    <TableCell>{entry.note}</TableCell>
-                    <TableCell>
-                      <Badge variant={entry.paymentType === 'online' ? 'secondary' : 'default'} className="capitalize">
-                        {entry.paymentMethod.replace(/-/g, ' ')}
-                      </Badge>
-                    </TableCell>
-                    <TableCell
-                      className={`text-right font-medium ${
-                        entry.type === 'profit' ? 'text-profit' : 'text-expense'
-                      }`}
-                    >
-                      {entry.type === 'profit' ? '+' : '-'} ₹{entry.amount.toFixed(2)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                       {!isDayClosed && (
-                         <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => removeEntry(entry.id)}>
-                                    <Undo className="h-4 w-4 mr-2" />
-                                    Undo Entry
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => alert("This will permanently delete the entry and cannot be undone.")}>
-                                    <Trash2 className="h-4 w-4 mr-2 text-destructive" />
-                                    <span className="text-destructive">Delete Permanently</span>
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                       )}
-                    </TableCell>
-                  </TableRow>
+              {memoizedEntries.length > 0 ? (
+                memoizedEntries.map((entry) => (
+                  <LedgerRow 
+                    key={entry.id} 
+                    entry={entry} 
+                    isDayClosed={isDayClosed}
+                    onRemoveEntry={removeEntry}
+                  />
                 ))
               ) : (
                 <TableRow>
