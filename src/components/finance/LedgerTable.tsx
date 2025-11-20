@@ -53,7 +53,7 @@ export function LedgerTableSkeleton() {
                                 <TableCell><Skeleton className="h-5 w-40" /></TableCell>
                                 <TableCell><Skeleton className="h-6 w-28 rounded-full" /></TableCell>
                                 <TableCell className="text-right"><Skeleton className="h-5 w-20 ml-auto" /></TableCell>
-                                <TableCell className="text-right"><Skeleton className="h-8 w-8 rounded-full" /></TableCell>
+                                <TableCell className="text-right"><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
@@ -125,9 +125,10 @@ export function LedgerTable({ entries, staffId, isDayClosed }: LedgerTableProps)
 
   const memoizedEntries = useMemo(() => entries, [entries]);
 
-  // useCallback to stabilize the function reference
   const handleRemoveEntry = useCallback((id: string) => {
-    removeEntry(id);
+    if (confirm('Are you sure you want to reverse this entry? This action cannot be undone.')) {
+        removeEntry(id);
+    }
   }, [removeEntry]);
 
   return (

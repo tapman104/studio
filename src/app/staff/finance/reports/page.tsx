@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Suspense, useState, useMemo } from "react";
@@ -23,6 +22,19 @@ const ReportViewSkeleton = () => (
     </div>
 );
 
+const PageSkeleton = () => (
+    <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+            <div>
+                <div className="h-8 bg-muted rounded w-1/2 mb-2 animate-pulse"></div>
+                <div className="h-5 bg-muted rounded w-1/3 animate-pulse"></div>
+            </div>
+            <div className="h-10 w-full sm:w-auto bg-muted rounded-lg p-1 animate-pulse"></div>
+        </div>
+        <ReportViewSkeleton />
+    </div>
+);
+
 function ReportsPageContent() {
     const [view, setView] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
     const { user } = useAuth();
@@ -30,6 +42,8 @@ function ReportsPageContent() {
 
     const today = useMemo(() => new Date(), []);
     const { summary, loading } = useDailySummary(staffId, today);
+
+    const safeSummary = summary ?? { profit: 0, expense: 0, todaysBalance: 0, closingBalance: 0 };
 
     return (
         <div className="space-y-6">
@@ -50,10 +64,10 @@ function ReportsPageContent() {
                 loading ? <ReportViewSkeleton /> :
                  <div className="space-y-6">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <StatCard loading={loading} label="Total Profit" value={summary?.profit} color="profit" />
-                        <StatCard loading={loading} label="Total Expense" value={summary?.expense} color="expense" />
-                        <StatCard loading={loading} label="Net Balance" value={summary?.todaysBalance} color="balance" />
-                        <StatCard loading={loading} label="Closing Balance" value={summary?.closingBalance} color="balance" />
+                        <StatCard loading={loading} label="Total Profit" value={safeSummary?.profit} color="profit" />
+                        <StatCard loading={loading} label="Total Expense" value={safeSummary?.expense} color="expense" />
+                        <StatCard loading={loading} label="Net Balance" value={safeSummary?.todaysBalance} color="balance" />
+                        <StatCard loading={loading} label="Closing Balance" value={safeSummary?.closingBalance} color="balance" />
                     </div>
                      <Suspense fallback={<DailyChartsSkeleton />}>
                         <DailyCharts summary={summary} />
@@ -73,18 +87,8 @@ function ReportsPageContent() {
 export default function ReportsPage() {
     const { user, loading: authLoading } = useAuth();
     
-    if (authLoading || !user) {
-        return (
-            <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-                    <div>
-                        <h1 className="text-3xl font-bold tracking-tight font-headline">Financial Reports</h1>
-                        <p className="text-muted-foreground">Analyse financial performance over time.</p>
-                    </div>
-                </div>
-                <ReportViewSkeleton />
-            </div>
-        );
+    if (authLoading || !user?.uid) {
+        return <PageSkeleton />;
     }
     
     return <ReportsPageContent />;
