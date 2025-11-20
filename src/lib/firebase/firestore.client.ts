@@ -32,6 +32,7 @@ export const logActivity = (data: LogActivityData) => {
             requestResourceData: activityData,
         });
         errorEmitter.emit('permission-error', permissionError);
+        throw serverError; // Re-throw the error
     });
 };
 
@@ -47,7 +48,7 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
             const userData: Partial<User> = {
                 uid,
                 email,
-                name,
+                displayName: name, // Standardize on displayName
                 role: 'customer', // Default role
                 disabled: false,
             };
@@ -59,11 +60,11 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
         } else {
             // Document exists, only update non-sensitive info if needed, but preserve the role
             const existingData = userDoc.data();
-            const updateData: { name?: string | null } = {};
+            const updateData: { displayName?: string | null } = {};
 
             // Only update the name if it's different or wasn't set before
-            if (name && existingData.name !== name) {
-                updateData.name = name;
+            if (name && existingData.displayName !== name) {
+                updateData.displayName = name;
             }
 
             if (Object.keys(updateData).length > 0) {
@@ -196,46 +197,52 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
 // This function is called from the client
 export const updateOrderStatus = (id: string, newStatus: Order['status'], oldStatus: Order['status']) => {
     const orderDoc = doc(db, 'orders', id);
-    updateDoc(orderDoc, { status: newStatus }).catch(serverError => {
+    return updateDoc(orderDoc, { status: newStatus }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: orderDoc.path,
             operation: 'update',
             requestResourceData: { status: newStatus },
         });
         errorEmitter.emit('permission-error', permissionError);
+        logActivity({ action: 'order-status-update', status: 'failure', details: { orderId: id, from: oldStatus, to: newStatus, error: serverError.message } });
         throw serverError;
+    }).then(() => {
+        logActivity({ action: 'order-status-update', status: 'success', details: { orderId: id, from: oldStatus, to: newStatus } });
     });
-    logActivity({ action: 'order-status-update', status: 'success', details: { orderId: id, from: oldStatus, to: newStatus } });
 };
 
 // This function is called from the client
 export const updateUserRole = (uid: string, role: User['role']) => {
     const userDoc = doc(db, 'users', uid);
-    updateDoc(userDoc, { role }).catch(serverError => {
+    return updateDoc(userDoc, { role }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: userDoc.path,
             operation: 'update',
             requestResourceData: { role },
         });
         errorEmitter.emit('permission-error', permissionError);
+        logActivity({ action: 'admin-user-role-change', status: 'failure', details: { targetUid: uid, newRole: role, error: serverError.message } });
         throw serverError;
+    }).then(() => {
+        logActivity({ action: 'admin-user-role-change', status: 'success', details: { targetUid: uid, newRole: role } });
     });
-    logActivity({ action: 'admin-user-role-change', status: 'success', details: { targetUid: uid, newRole: role } });
 };
 
 // This function is called from the client to trigger server-side user status change
 export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
     const userDoc = doc(db, 'users', uid);
-    updateDoc(userDoc, { disabled }).catch(serverError => {
+    return updateDoc(userDoc, { disabled }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: userDoc.path,
             operation: 'update',
             requestResourceData: { disabled },
         });
         errorEmitter.emit('permission-error', permissionError);
+        logActivity({ action: 'admin-user-status-change', status: 'failure', details: { targetUid: uid, disabled: disabled, error: serverError.message } });
         throw serverError;
+    }).then(() => {
+        logActivity({ action: 'admin-user-status-change', status: 'success', details: { targetUid: uid, disabled: disabled } });
     });
-    logActivity({ action: 'admin-user-status-change', status: 'success', details: { targetUid: uid, disabled: disabled } });
 };
 
 export const getCustomerOrders = async (customerId: string): Promise<Order[]> => {
@@ -316,7 +323,7 @@ export const createMissingUserDoc = (uid: string, email: string | null, name: st
     const userData = {
         uid,
         email: email || `unknown-${uid}@example.com`,
-        name: name || "Unknown Name",
+        displayName: name || "Unknown Name",
         role: 'customer',
         disabled: false,
     };

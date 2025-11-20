@@ -1,6 +1,5 @@
-
 'use client';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { format } from 'date-fns';
 import { LedgerEntry } from '@/types';
 import { useLedgerActions } from '@/hooks/use-finance';
@@ -126,6 +125,11 @@ export function LedgerTable({ entries, staffId, isDayClosed }: LedgerTableProps)
 
   const memoizedEntries = useMemo(() => entries, [entries]);
 
+  // useCallback to stabilize the function reference
+  const handleRemoveEntry = useCallback((id: string) => {
+    removeEntry(id);
+  }, [removeEntry]);
+
   return (
     <>
       <div className="p-4 bg-card rounded-xl shadow-md">
@@ -149,7 +153,7 @@ export function LedgerTable({ entries, staffId, isDayClosed }: LedgerTableProps)
                     key={entry.id} 
                     entry={entry} 
                     isDayClosed={isDayClosed}
-                    onRemoveEntry={removeEntry}
+                    onRemoveEntry={handleRemoveEntry}
                   />
                 ))
               ) : (

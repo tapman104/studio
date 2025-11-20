@@ -13,6 +13,7 @@ import {
   deleteDoc,
   writeBatch,
   serverTimestamp,
+  getDoc,
   getDocs,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
@@ -118,15 +119,21 @@ export function useLedgerActions(staffId: string) {
     const addEntry = async (entryData: Omit<LedgerEntry, 'id' | 'createdAt' | 'updatedAt' | 'recordedBy' | 'dayClosed'>) => {
         if (!staffId) return;
         setLoading(true);
+        const ledgerColRef = collection(db, 'staff', staffId, 'ledger');
+        const data = {
+            ...entryData,
+            recordedBy: staffId,
+            dayClosed: false,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+        };
+
         try {
-            const ledgerColRef = collection(db, 'staff', staffId, 'ledger');
-            await addDoc(ledgerColRef, {
-                ...entryData,
-                recordedBy: staffId,
-                dayClosed: false,
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
-            });
+            await addDoc(ledgerColRef, data);
+        } catch (serverError) {
+            const permissionError = new FirestorePermissionError({ path: ledgerColRef.path, operation: 'create', requestResourceData: data });
+            errorEmitter.emit('permission-error', permissionError);
+            throw serverError;
         } finally {
             setLoading(false);
         }
@@ -135,12 +142,18 @@ export function useLedgerActions(staffId: string) {
     const updateEntry = async (entryId: string, entryData: Partial<LedgerEntry>) => {
         if (!staffId) return;
         setLoading(true);
+        const entryDocRef = doc(db, 'staff', staffId, 'ledger', entryId);
+        const data = {
+            ...entryData,
+            updatedAt: serverTimestamp(),
+        };
+
         try {
-            const entryDocRef = doc(db, 'staff', staffId, 'ledger', entryId);
-            await updateDoc(entryDocRef, {
-                ...entryData,
-                updatedAt: serverTimestamp(),
-            });
+            await updateDoc(entryDocRef, data);
+        } catch (serverError) {
+            const permissionError = new FirestorePermissionError({ path: entryDocRef.path, operation: 'update', requestResourceData: data });
+            errorEmitter.emit('permission-error', permissionError);
+            throw serverError;
         } finally {
             setLoading(false);
         }
@@ -149,9 +162,13 @@ export function useLedgerActions(staffId: string) {
     const removeEntry = async (entryId: string) => {
         if (!staffId) return;
         setLoading(true);
+        const entryDocRef = doc(db, 'staff', staffId, 'ledger', entryId);
         try {
-            const entryDocRef = doc(db, 'staff', staffId, 'ledger', entryId);
             await deleteDoc(entryDocRef);
+        } catch (serverError) {
+             const permissionError = new FirestorePermissionError({ path: entryDocRef.path, operation: 'delete' });
+            errorEmitter.emit('permission-error', permissionError);
+            throw serverError;
         } finally {
             setLoading(false);
         }

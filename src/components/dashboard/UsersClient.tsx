@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -21,7 +20,7 @@ import { Skeleton } from '../ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { MoreVertical, User as UserIcon, Shield, Briefcase, Search, Settings, Trash2 } from 'lucide-react';
+import { MoreVertical, User as UserIcon, Shield, Briefcase, Search, Settings, Trash2, CheckCircle, XCircle } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Button } from '../ui/button';
 
@@ -92,16 +91,12 @@ function UserCard({ user, currentUser, onRoleChange, onStatusChange }: { user: U
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                             <DropdownMenuItem disabled={!currentUser || currentUser.uid === user.uid}>
-                                <div className="flex items-center justify-between w-full">
-                                    <span>{user.disabled ? 'Enable' : 'Disable'} User</span>
-                                     <Switch
-                                        className="h-5 w-9"
-                                        checked={!user.disabled}
-                                        onCheckedChange={(checked) => onStatusChange(user.uid, !checked)}
-                                        disabled={!currentUser || currentUser.uid === user.uid}
-                                    />
-                                </div>
+                             <DropdownMenuItem 
+                                disabled={!currentUser || currentUser.uid === user.uid}
+                                onClick={() => onStatusChange(user.uid, !user.disabled)}
+                                >
+                                {user.disabled ? <CheckCircle className="mr-2 h-4 w-4" /> : <XCircle className="mr-2 h-4 w-4" />}
+                                <span>{user.disabled ? 'Enable' : 'Disable'} User</span>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem disabled>
@@ -152,12 +147,9 @@ export default function UsersClient() {
       return;
     };
     
-    try {
-        updateUserRole(uid, newRole);
-        toast({ title: "Role Updated", description: `User role change initiated. The list will update shortly.` });
-    } catch (error) {
-        toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user role." });
-    }
+    updateUserRole(uid, newRole)
+        .then(() => toast({ title: "Role Updated", description: `User role change initiated. The list will update shortly.` }))
+        .catch(() => toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user role." }));
   };
 
   const handleStatusChange = (uid: string, disabled: boolean) => {
@@ -167,12 +159,10 @@ export default function UsersClient() {
         }
         return;
     };
-    try {
-        setUserDisabledStatus(uid, disabled);
-        toast({ title: "Status Updated", description: `User status change initiated. The list will update shortly.` });
-    } catch (error) {
-        toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user status." });
-    }
+
+    setUserDisabledStatus(uid, disabled)
+        .then(() => toast({ title: "Status Updated", description: `User status change initiated. The list will update shortly.` }))
+        .catch(() => toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the user status." }));
   };
 
   return (
