@@ -1,6 +1,7 @@
+
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useDailySummary, useLedger } from '@/hooks/use-finance';
 import { QuickEntry } from '@/components/finance/QuickEntry';
@@ -46,7 +47,7 @@ export default function FinanceDashboard() {
     const { user, loading: authLoading } = useAuth();
     const staffId = user?.uid;
     
-    const today = new Date();
+    const today = useMemo(() => new Date(), []);
     const { summary, loading: summaryLoading, error: summaryError } = useDailySummary(staffId, today);
     const { entries, loading: entriesLoading, error: entriesError } = useLedger(staffId, today);
 
