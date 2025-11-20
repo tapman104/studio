@@ -18,8 +18,8 @@ const MiniDashboardSkeleton = () => (
 const PageSkeleton = () => (
     <div className="space-y-6">
          <div>
-            <div className="h-8 bg-muted rounded w-1/2 mb-2"></div>
-            <div className="h-5 bg-muted rounded w-1/3"></div>
+            <div className="h-8 bg-muted rounded w-1/2 mb-2 animate-pulse"></div>
+            <div className="h-5 bg-muted rounded w-1/3 animate-pulse"></div>
         </div>
         <MiniDashboardSkeleton />
         <LedgerTableSkeleton />
@@ -44,7 +44,7 @@ export default function LedgerPage() {
     const { summary, loading: summaryLoading, error: summaryError } = useDailySummary(staffId, today);
     const { entries, loading: entriesLoading, error: entriesError } = useLedger(staffId, today);
 
-    const isLoading = authLoading || (!staffId && !authLoading) || summaryLoading || entriesLoading;
+    const isLoading = authLoading || !staffId || summaryLoading || entriesLoading;
     const error = summaryError || entriesError;
 
     if (isLoading) {
