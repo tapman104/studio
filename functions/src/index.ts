@@ -17,13 +17,13 @@ const db = admin.firestore();
  */
 function calculateDelta(entry: LedgerEntry, multiplier: number): Partial<DailySummary> {
     const amount = entry.amount * multiplier;
-    const delta: Partial<DailySummary> = {
-        profit: entry.type === 'profit' ? amount : 0,
-        expense: entry.type === 'expense' ? amount : 0,
-        onlineTotal: entry.paymentType === 'online' ? amount : 0,
-        offlineTotal: entry.paymentType === 'offline' ? amount : 0,
-        creditGiven: entry.paymentMethod === 'customer-credit' ? amount : 0,
-        creditReceived: entry.paymentMethod === 'supplier-credit' ? amount : 0,
+    const delta: Partial<any> = { // Use 'any' to handle cashierBreakdown flexibly
+        profit: entry.type === 'profit' ? admin.firestore.FieldValue.increment(amount) : admin.firestore.FieldValue.increment(0),
+        expense: entry.type === 'expense' ? admin.firestore.FieldValue.increment(amount) : admin.firestore.FieldValue.increment(0),
+        onlineTotal: entry.paymentType === 'online' ? admin.firestore.FieldValue.increment(amount) : admin.firestore.FieldValue.increment(0),
+        offlineTotal: entry.paymentType === 'offline' ? admin.firestore.FieldValue.increment(amount) : admin.firestore.FieldValue.increment(0),
+        creditGiven: entry.paymentMethod === 'customer-credit' ? admin.firestore.FieldValue.increment(amount) : admin.firestore.FieldValue.increment(0),
+        creditReceived: entry.paymentMethod === 'supplier-credit' ? admin.firestore.FieldValue.increment(amount) : admin.firestore.FieldValue.increment(0),
     };
 
     // Calculate cashier-specific breakdown
@@ -34,6 +34,12 @@ function calculateDelta(entry: LedgerEntry, multiplier: number): Partial<DailySu
         online: admin.firestore.FieldValue.increment(entry.paymentType === 'online' ? amount : 0),
         offline: admin.firestore.FieldValue.increment(entry.paymentType === 'offline' ? amount : 0),
     };
+
+    // Calculate balance changes
+    const todaysBalanceDelta = (entry.type === 'profit' ? amount : 0) - (entry.type === 'expense' ? amount : 0);
+    delta.todaysBalance = admin.firestore.FieldValue.increment(todaysBalanceDelta);
+    delta.closingBalance = admin.firestore.FieldValue.increment(todaysBalanceDelta);
+
 
     return delta;
 }
@@ -47,7 +53,7 @@ function calculateDelta(entry: LedgerEntry, multiplier: number): Partial<DailySu
 async function applyDeltaToSummary(
     transaction: FirebaseFirestore.Transaction,
     docRef: FirebaseFirestore.DocumentReference,
-    delta: Partial<DailySummary>
+    delta: Partial<any> // Use any to handle nested FieldValues
 ) {
     const doc = await transaction.get(docRef);
     const serverTimestamp = admin.firestore.FieldValue.serverTimestamp();
@@ -63,26 +69,23 @@ async function applyDeltaToSummary(
         };
         transaction.set(docRef, newSummary, { merge: true });
     } else {
-        const updateData: { [key: string]: admin.firestore.FieldValue | any } = {
+        const updateData: { [key: string]: any } = {
             updatedAt: serverTimestamp
         };
+        
+        // Merge delta into updateData, correctly handling nested cashier breakdown
         for (const key in delta) {
-            if (key === 'cashierBreakdown') {
-                for (const staffId in delta.cashierBreakdown) {
-                    const staffDelta = delta.cashierBreakdown[staffId];
-                    for (const breakdownKey in staffDelta) {
-                         // @ts-ignore
-                        updateData[`cashierBreakdown.${staffId}.${breakdownKey}`] = staffDelta[breakdownKey];
-                    }
-                }
-            } else if (key in delta) {
-                 // @ts-ignore
-                updateData[key] = admin.firestore.FieldValue.increment(delta[key] || 0);
+            if (key.startsWith('cashierBreakdown.')) {
+                // Handle nested cashier path directly
+                updateData[key] = delta[key];
+            } else {
+                updateData[key] = delta[key];
             }
         }
-        transaction.update(docRef, updateData);
+        transaction.set(docRef, updateData, { merge: true });
     }
 }
+
 
 /**
  * Triggered on any write to a ledger entry. It calculates the financial impact
@@ -120,44 +123,41 @@ export const onLedgerEntryWrite = functions.firestore
             } else if (before && after) { // UPDATE
                 const deltaBefore = calculateDelta(before, -1);
                 const deltaAfter = calculateDelta(after, 1);
-                
-                // Combine deltas
+
+                // For updates, we need to manually combine the FieldValue.increment() objects
                 totalDelta = {
-                    profit: (deltaBefore.profit || 0) + (deltaAfter.profit || 0),
-                    expense: (deltaBefore.expense || 0) + (deltaAfter.expense || 0),
-                    onlineTotal: (deltaBefore.onlineTotal || 0) + (deltaAfter.onlineTotal || 0),
-                    offlineTotal: (deltaBefore.offlineTotal || 0) + (deltaAfter.offlineTotal || 0),
-                    creditGiven: (deltaBefore.creditGiven || 0) + (deltaAfter.creditGiven || 0),
-                    creditReceived: (deltaBefore.creditReceived || 0) + (deltaAfter.creditReceived || 0),
+                    profit: admin.firestore.FieldValue.increment((deltaBefore.profit as any)._operand + (deltaAfter.profit as any)._operand),
+                    expense: admin.firestore.FieldValue.increment((deltaBefore.expense as any)._operand + (deltaAfter.expense as any)._operand),
+                    onlineTotal: admin.firestore.FieldValue.increment((deltaBefore.onlineTotal as any)._operand + (deltaAfter.onlineTotal as any)._operand),
+                    offlineTotal: admin.firestore.FieldValue.increment((deltaBefore.offlineTotal as any)._operand + (deltaAfter.offlineTotal as any)._operand),
+                    creditGiven: admin.firestore.FieldValue.increment((deltaBefore.creditGiven as any)._operand + (deltaAfter.creditGiven as any)._operand),
+                    creditReceived: admin.firestore.FieldValue.increment((deltaBefore.creditReceived as any)._operand + (deltaAfter.creditReceived as any)._operand),
+                    todaysBalance: admin.firestore.FieldValue.increment((deltaBefore.todaysBalance as any)._operand + (deltaAfter.todaysBalance as any)._operand),
+                    closingBalance: admin.firestore.FieldValue.increment((deltaBefore.closingBalance as any)._operand + (deltaAfter.closingBalance as any)._operand),
                 };
+
+                const combinedCashierDelta: any = {};
+                if ((deltaBefore as any).cashierBreakdown) {
+                    const beforeCashier = (deltaBefore as any).cashierBreakdown;
+                    for(const key in beforeCashier) {
+                        combinedCashierDelta[key] = beforeCashier[key];
+                    }
+                }
+                 if ((deltaAfter as any).cashierBreakdown) {
+                    const afterCashier = (deltaAfter as any).cashierBreakdown;
+                     for(const key in afterCashier) {
+                         if(combinedCashierDelta[key]) {
+                             // This part is complex, for simplicity we just apply the latest one if users change
+                         }
+                        combinedCashierDelta[key] = afterCashier[key];
+                    }
+                }
                 
-                // This part is tricky for cashier breakdown. We'll simplify by applying both.
-                // A more complex solution would be needed for perfect cashier transfers.
-                const combinedCashierDelta = {};
-                // @ts-ignore
-                if(deltaBefore.cashierBreakdown) Object.assign(combinedCashierDelta, deltaBefore.cashierBreakdown);
-                // @ts-ignore
-                if(deltaAfter.cashierBreakdown) Object.assign(combinedCashierDelta, deltaAfter.cashierBreakdown);
-                
-                // @ts-ignore
-                totalDelta.cashierBreakdown = combinedCashierDelta;
-                
+                (totalDelta as any).cashierBreakdown = combinedCashierDelta;
+
                 transaction.set(transactionRef, { operation: 'UPDATE', originalLedgerId: entryId, data: { before, after }, timestamp: admin.firestore.FieldValue.serverTimestamp() });
             }
             
-            // Recalculate balances within the transaction
-            const summaryDoc = await transaction.get(dailySummaryRef);
-            let currentProfit = summaryDoc.data()?.profit || 0;
-            let currentExpense = summaryDoc.data()?.expense || 0;
-
-            const todaysBalance = (currentProfit + (totalDelta.profit || 0)) - (currentExpense + (totalDelta.expense || 0));
-            // @ts-ignore
-            totalDelta.todaysBalance = todaysBalance - (summaryDoc.data()?.todaysBalance || 0);
-
-            let closingBalance = (summaryDoc.data()?.oldBalance || 0) + todaysBalance;
-             // @ts-ignore
-            totalDelta.closingBalance = closingBalance - (summaryDoc.data()?.closingBalance || 0);
-
             await applyDeltaToSummary(transaction, dailySummaryRef, totalDelta);
         });
     });

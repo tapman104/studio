@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import {
@@ -139,7 +140,7 @@ export function useLedgerActions(staffId: string) {
         }
     };
 
-    const updateEntry = async (entryId: string, entryData: Partial<LedgerEntry>) => {
+    const updateEntry = async (entryId: string, entryData: Partial<Omit<LedgerEntry, 'id'>>) => {
         if (!staffId) return;
         setLoading(true);
         const entryDocRef = doc(db, 'staff', staffId, 'ledger', entryId);
@@ -202,7 +203,7 @@ export function useLedgerActions(staffId: string) {
             
             const discrepancy = physicalClosingBalance - systemClosingBalance;
             if (discrepancy !== 0) {
-                const adjustmentEntry: Omit<LedgerEntry, 'id'> = {
+                const adjustmentEntry: Omit<LedgerEntry, 'id' | 'createdAt' | 'updatedAt'> = {
                     amount: Math.abs(discrepancy),
                     type: discrepancy > 0 ? 'profit' : 'expense',
                     category: 'Adjustment',
@@ -212,8 +213,8 @@ export function useLedgerActions(staffId: string) {
                     recordedBy: staffId,
                     date: Timestamp.fromDate(end),
                     dayClosed: true,
-                    createdAt: serverTimestamp(),
-                    updatedAt: serverTimestamp(),
+                    customerId: null,
+                    supplierId: null,
                 };
                 const newEntryRef = doc(collection(db, 'staff', staffId, 'ledger'));
                 batch.set(newEntryRef, adjustmentEntry);

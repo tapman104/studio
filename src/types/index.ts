@@ -77,8 +77,8 @@ export type LedgerEntry = {
     note?: string;
     paymentType: PaymentType;
     paymentMethod: PaymentMethod;
-    customerId?: string;
-    supplierId?: string;
+    customerId?: string | null;
+    supplierId?: string | null;
     recordedBy: string; // staffId
     date: Timestamp;
     dayClosed: boolean;
