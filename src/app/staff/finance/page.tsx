@@ -6,7 +6,6 @@ import { useAuth } from '@/hooks/use-auth';
 import { useDailySummary, useLedger } from '@/hooks/use-finance';
 import { QuickEntry } from '@/components/finance/QuickEntry';
 import { StatCard, StatCardSkeleton } from '@/components/finance/StatCard';
-import { LedgerTable, LedgerTableSkeleton } from '@/components/finance/LedgerTable';
 import { DayClose } from '@/components/finance/DayClose';
 import { AlertTriangle } from 'lucide-react';
 import { exportToCsv } from '@/lib/utils';
@@ -14,6 +13,7 @@ import { format } from 'date-fns';
 import { QuickLinks } from '@/components/finance/QuickLinks';
 import dynamic from 'next/dynamic';
 import { DailyChartsSkeleton } from '@/components/finance/charts/DailyCharts';
+import { LedgerTable, LedgerTableSkeleton } from '@/components/finance/LedgerTable';
 
 const DailyCharts = dynamic(() => import('@/components/finance/charts/DailyCharts').then(mod => mod.DailyCharts), {
     ssr: false,
@@ -22,7 +22,6 @@ const DailyCharts = dynamic(() => import('@/components/finance/charts/DailyChart
 
 const PageSkeleton = () => (
     <div className="space-y-6 animate-pulse">
-        <div className="h-8 w-48 bg-card rounded"></div>
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
              <div className="h-10 w-full bg-card rounded-lg"></div>
         </div>
@@ -43,17 +42,17 @@ const ErrorState = ({ message }: { message: string }) => (
     </div>
 );
 
-export default function FinanceDashboard() {
-    const { user, loading: authLoading } = useAuth();
+function FinanceDashboardContent() {
+    const { user } = useAuth();
     const staffId = user?.uid;
-    
     const today = useMemo(() => new Date(), []);
+
     const { summary, loading: summaryLoading, error: summaryError } = useDailySummary(staffId, today);
     const { entries, loading: entriesLoading, error: entriesError } = useLedger(staffId, today);
 
-    const isLoading = authLoading || summaryLoading || entriesLoading;
+    const isLoading = summaryLoading || entriesLoading;
     const error = summaryError || entriesError;
-
+    
     const handleExport = () => {
         if (!entries) return;
         const data = entries.map(e => ({
@@ -79,10 +78,8 @@ export default function FinanceDashboard() {
         }
     }
 
-
     if (isLoading) return <PageSkeleton />;
     if (error) return <ErrorState message={error.message} />;
-    if (!user) return <ErrorState message="You must be logged in to view this page." />;
 
     return (
         <div className="space-y-6">
@@ -120,4 +117,14 @@ export default function FinanceDashboard() {
             </Suspense>
         </div>
     );
+}
+
+export default function FinanceDashboard() {
+    const { user, loading: authLoading } = useAuth();
+    
+    if (authLoading || !user) {
+        return <PageSkeleton />;
+    }
+
+    return <FinanceDashboardContent />;
 }

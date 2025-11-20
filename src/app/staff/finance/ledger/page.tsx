@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Suspense, useMemo } from 'react';
@@ -5,7 +6,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useDailySummary, useLedger } from '@/hooks/use-finance';
 import { StatCard, StatCardSkeleton } from '@/components/finance/StatCard';
 import { LedgerTable, LedgerTableSkeleton } from '@/components/finance/LedgerTable';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 
@@ -35,18 +36,17 @@ const ErrorState = ({ message, onRetry }: { message: string, onRetry: () => void
     </div>
 );
 
-
-export default function LedgerPage() {
-    const { user, loading: authLoading } = useAuth();
-    const staffId = user?.uid;
+function LedgerPageContent() {
+    const { user } = useAuth();
+    const staffId = user!.uid;
     
     const today = useMemo(() => new Date(), []);
     const { summary, loading: summaryLoading, error: summaryError } = useDailySummary(staffId, today);
     const { entries, loading: entriesLoading, error: entriesError } = useLedger(staffId, today);
 
-    const isLoading = authLoading || !staffId || summaryLoading || entriesLoading;
+    const isLoading = summaryLoading || entriesLoading;
     const error = summaryError || entriesError;
-
+    
     if (isLoading) {
         return <PageSkeleton />;
     }
@@ -77,8 +77,18 @@ export default function LedgerPage() {
             </div>
            
             <Suspense fallback={<LedgerTableSkeleton />}>
-                <LedgerTable entries={entries || []} staffId={staffId!} isDayClosed={summary?.isClosed || false} />
+                <LedgerTable entries={entries || []} staffId={staffId} isDayClosed={summary?.isClosed || false} />
             </Suspense>
         </div>
     );
+}
+
+export default function LedgerPage() {
+    const { user, loading: authLoading } = useAuth();
+    
+    if (authLoading || !user) {
+        return <PageSkeleton />;
+    }
+    
+    return <LedgerPageContent />;
 }
