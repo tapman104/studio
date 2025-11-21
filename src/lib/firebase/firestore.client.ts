@@ -1,5 +1,5 @@
 'use client';
-import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query, serverTimestamp, orderBy, limit } from 'firebase/firestore';
 import { db, auth } from './config';
 import { updateProfile } from 'firebase/auth';
 import type { Service, Order, User, SiteConfig, Activity } from '@/types';
@@ -49,6 +49,7 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
                 uid,
                 email,
                 displayName: name, // Standardize on displayName
+                name: name,
                 role: 'customer', // Default role
                 disabled: false,
             };
@@ -60,11 +61,12 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
         } else {
             // Document exists, only update non-sensitive info if needed, but preserve the role
             const existingData = userDoc.data();
-            const updateData: { displayName?: string | null } = {};
+            const updateData: { displayName?: string | null, name?: string | null } = {};
 
             // Only update the name if it's different or wasn't set before
-            if (name && existingData.displayName !== name) {
+            if (name && (existingData.displayName !== name || existingData.name !== name)) {
                 updateData.displayName = name;
+                updateData.name = name;
             }
 
             if (Object.keys(updateData).length > 0) {
@@ -130,6 +132,13 @@ export const updateUserProfile = (uid: string, profileData: Partial<User>) => {
     logActivity({ action: 'user-profile-update', status: 'success', details: { updatedFields: Object.keys(profileData) }});
 };
 
+export const getServices = async (): Promise<Service[]> => {
+    const servicesCol = collection(db, 'services');
+    const serviceSnapshot = await getDocs(servicesCol);
+    return serviceSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Service));
+};
+
+
 // This function is called from the client
 export const addService = (service: Omit<Service, 'id'>) => {
     const servicesCollection = collection(db, 'services');
@@ -194,6 +203,31 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
     logActivity({ action: 'order-create', status: 'success', details: { serviceId: order.serviceId } });
 };
 
+export const getOrders = async (): Promise<Order[]> => {
+    const ordersCol = collection(db, 'orders');
+    const usersCol = collection(db, 'users');
+    
+    const [orderSnapshot, usersSnapshot] = await Promise.all([
+        getDocs(ordersCol), 
+        getDocs(usersCol)
+    ]);
+    
+    const users = Object.fromEntries(usersSnapshot.docs.map(doc => [doc.id, doc.data()]));
+    
+    const orders = orderSnapshot.docs.map(doc => {
+        const data = doc.data();
+        const createdAt = (data.createdAt as Timestamp).toDate();
+        return {
+            id: doc.id,
+            ...data,
+            customerName: users[data.customerId]?.name || 'Unknown User',
+            createdAt: createdAt,
+        } as Order;
+    });
+    return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+};
+
+
 // This function is called from the client
 export const updateOrderStatus = (id: string, newStatus: Order['status'], oldStatus: Order['status']) => {
     const orderDoc = doc(db, 'orders', id);
@@ -212,19 +246,19 @@ export const updateOrderStatus = (id: string, newStatus: Order['status'], oldSta
 };
 
 // This function is called from the client
-export const updateUserRole = (uid: string, role: User['role']) => {
+export const updateUserRole = (uid: string, newRole: User['role']) => {
     const userDoc = doc(db, 'users', uid);
-    return updateDoc(userDoc, { role }).catch(serverError => {
+    return updateDoc(userDoc, { role: newRole }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: userDoc.path,
             operation: 'update',
-            requestResourceData: { role },
+            requestResourceData: { role: newRole },
         });
         errorEmitter.emit('permission-error', permissionError);
-        logActivity({ action: 'admin-user-role-change', status: 'failure', details: { targetUid: uid, newRole: role, error: serverError.message } });
+        logActivity({ action: 'admin-user-role-change', status: 'failure', details: { targetUid: uid, newRole: newRole, error: serverError.message } });
         throw serverError;
     }).then(() => {
-        logActivity({ action: 'admin-user-role-change', status: 'success', details: { targetUid: uid, newRole: role } });
+        logActivity({ action: 'admin-user-role-change', status: 'success', details: { targetUid: uid, newRole: newRole } });
     });
 };
 
@@ -279,6 +313,67 @@ export const getCustomerOrders = async (customerId: string): Promise<Order[]> =>
     }
 };
 
+export const getActivityLogs = async (limitCount = 100): Promise<Activity[]> => {
+    const activityCol = query(collection(db, 'activity'), orderBy('timestamp', 'desc'), limit(limitCount));
+    const activitySnapshot = await getDocs(activityCol);
+    return activitySnapshot.docs.map(doc => {
+        const data = doc.data();
+        const timestamp = (data.timestamp as Timestamp)?.toDate();
+        return {
+            id: doc.id,
+            ...data,
+            timestamp,
+        } as Activity;
+    });
+};
+
+export const getSiteContentConfig = async (): Promise<SiteConfig> => {
+    const defaultConfig: SiteConfig = {
+      hero: {
+        title: 'Welcome to 4u care',
+        subtitle: 'Your one-stop solution for all software & hardware needs.',
+        buttonText: 'Book an Appointment',
+      },
+      services: {
+        title: 'Our Core Services',
+        features: [
+          { title: 'Software Solutions', description: 'Crafting custom software and providing expert support to ensure your digital tools run flawlessly.' },
+          { title: 'Hardware Services', description: 'We offer trusted mobile hardware repairs for all brands and models. Get quick service with genuine parts and full customer satisfaction.' },
+          { title: '24/7 Technical Support', description: 'Our round-the-clock remote service quickly resolves any software or hardware challenge to minimize your downtime.' },
+        ],
+      },
+      contact: {
+        title: 'Contact',
+        address: '4u mobile kanjikode palakkad\nEmail: 4ucare@outlook.com',
+        whatsappUrl: 'https://wa.me/918999903240',
+        youtubeUrl: 'https://youtube.com/@aravindachu2355',
+        telegramUrl: '',
+      },
+      legal: {
+        termsAndConditions: `<h4>Diagnosis Charges:</h4>\n<p>A small fee may apply if you choose not to proceed with the repair after diagnosis.</p>\n<h4 class="mt-4">Data Safety:</h4>\n<p>Please back up your data before giving the device. We are not responsible for any data loss.</p>`,
+        privacyPolicy: `<h4>Information Collection</h4>\n<p>We collect only the essential personal details, such as: Name, Email address, Phone number. This information is used solely for: Customer support and service updates, Warranty and licensing purposes, Communication related to your service requests.</p>`,
+        refundPolicy: `<h4>Legal Framework (India):</h4>\n<ul class="list-disc list-inside space-y-1 mt-2">\n    <li><strong>Right to Repair (Consumer Rights Act, 2019):</strong> We adhere to principles ensuring your right to repair your devices.</li>\n</ul>`,
+      },
+      footer: {
+        aboutTitle: 'About 4u care',
+        aboutDescription: 'Your one-stop solution for all software & hardware needs. We are committed to providing top-notch service and 100% customer satisfaction.',
+        legalTitle: 'Legal',
+        copyrightText: `© ${new Date().getFullYear()} 4u care. All Rights Reserved.`,
+      },
+    };
+    
+    try {
+        const contentDoc = await getDoc(doc(db, 'siteConfig', 'content'));
+        if (contentDoc.exists()) {
+            return { ...defaultConfig, ...contentDoc.data() };
+        }
+        return defaultConfig;
+    } catch (error) {
+        console.error("Error fetching site content config:", error);
+        return defaultConfig;
+    }
+};
+
 
 // Functions for User Debug Tool
 export const checkUserInAuth = async (uid: string): Promise<any> => {
@@ -324,6 +419,7 @@ export const createMissingUserDoc = (uid: string, email: string | null, name: st
         uid,
         email: email || `unknown-${uid}@example.com`,
         displayName: name || "Unknown Name",
+        name: name || "Unknown Name",
         role: 'customer',
         disabled: false,
     };
