@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -30,12 +29,12 @@ export function useUsers() {
 
     const usersColRef = collection(db, 'users');
 
-    const unsubscribe = onSnapshot(usersColRef as Query<User>, 
+    const unsubscribe = onSnapshot(usersColRef, 
       (snapshot) => {
         const usersData = snapshot.docs.map(doc => ({
           uid: doc.id,
           ...doc.data()
-        }));
+        } as User));
         setUsers(usersData);
         setLoading(false);
       },
@@ -53,5 +52,5 @@ export function useUsers() {
     return () => unsubscribe();
   }, [currentUser]);
 
-  return { users, loading };
+  return { users, setUsers, loading };
 }
