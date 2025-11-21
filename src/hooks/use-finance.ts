@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   collection,
   onSnapshot,
@@ -15,9 +15,13 @@ import {
   serverTimestamp,
   getDoc,
   getDocs,
+  limit,
+  startAfter,
+  QueryDocumentSnapshot,
+  DocumentData,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
-import type { DailySummary, LedgerEntry } from '@/types';
+import type { DailySummary, LedgerEntry, Transaction } from '@/types';
 import { format, startOfDay, endOfDay } from 'date-fns';
 import { errorEmitter } from '@/lib/firebase/error-emitter';
 import { FirestorePermissionError } from '@/lib/firebase/errors';
@@ -226,4 +230,62 @@ export function useLedgerActions(staffId: string) {
     }
     
     return { addEntry, updateEntry, removeEntry, closeDay, loading };
+}
+
+// Hook to get transaction logs with pagination
+export function useTransactions(staffId: string) {
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [lastVisible, setLastVisible] = useState<QueryDocumentSnapshot<DocumentData> | null>(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const transactionsColRef = useMemo(() => collection(db, 'staff', staffId, 'transactions'), [staffId]);
+
+  const fetchInitialTransactions = () => {
+    setLoading(true);
+    const q = query(transactionsColRef, orderBy('timestamp', 'desc'), limit(20));
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const newTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
+      setTransactions(newTransactions);
+      setLastVisible(snapshot.docs[snapshot.docs.length - 1]);
+      setHasMore(snapshot.docs.length === 20);
+      setLoading(false);
+    }, (err) => {
+      setError(err);
+      setLoading(false);
+      const permissionError = new FirestorePermissionError({ path: transactionsColRef.path, operation: 'list' });
+      errorEmitter.emit('permission-error', permissionError);
+    });
+    return unsubscribe;
+  };
+
+  const fetchMoreTransactions = async () => {
+    if (!lastVisible || !hasMore || loadingMore) return;
+
+    setLoadingMore(true);
+    const q = query(transactionsColRef, orderBy('timestamp', 'desc'), startAfter(lastVisible), limit(20));
+
+    try {
+      const snapshot = await getDocs(q);
+      const newTransactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Transaction));
+      setTransactions(prev => [...prev, ...newTransactions]);
+      setLastVisible(snapshot.docs[snapshot.docs.length - 1]);
+      setHasMore(snapshot.docs.length === 20);
+    } catch (err: any) {
+      setError(err);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+  
+  useEffect(() => {
+    if (!staffId) return;
+    const unsubscribe = fetchInitialTransactions();
+    return () => unsubscribe();
+  }, [staffId]);
+
+  return { transactions, loading, loadingMore, hasMore, error, fetchMoreTransactions };
 }
