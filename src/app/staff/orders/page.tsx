@@ -1,15 +1,14 @@
 
 import { getOrders } from '@/lib/firebase/firestore.server';
 import OrdersClient from '@/components/dashboard/OrdersClient';
-import { auth } from '@/lib/firebase/server-config';
 
 export const revalidate = 0;
 
 export default async function StaffOrdersPage() {
-    const user = auth.currentUser;
-    // Staff see active orders by default.
-    // Completed/cancelled orders can be viewed via filtering in a future update.
-    const initialOrders = await getOrders({ assignedStaffId: user?.uid });
+    // Staff see all active orders by default.
+    // The route is protected, so only staff/admin can access this.
+    // Filtering by assigned staff can be a future client-side feature.
+    const initialOrders = await getOrders();
 
     return (
         <div className="space-y-6">
