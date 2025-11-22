@@ -15,7 +15,7 @@ const db = admin.firestore();
  * @param {number} multiplier 1 for additions, -1 for subtractions.
  * @return {Partial<DailySummary>} The delta to apply.
  */
-function calculateDelta(entry: LedgerEntry, multiplier: number): Partial<DailySummary> {
+function calculateDelta(entry: LedgerEntry, multiplier: number): Partial<any> {
     const amount = entry.amount * multiplier;
     const delta: Partial<any> = { // Use 'any' to handle cashierBreakdown flexibly
         profit: entry.type === 'profit' ? admin.firestore.FieldValue.increment(amount) : admin.firestore.FieldValue.increment(0),
@@ -318,5 +318,3 @@ export const onRepairOrderComplete = functions.firestore
         }
         return null;
     });
-
-    

@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import OrdersClient from '@/components/dashboard/OrdersClient';
 import { getOrders } from '@/lib/firebase/firestore.client';
-import type { Order } from '@/types';
+import type { RepairOrder } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 
@@ -19,7 +19,7 @@ function StaffOrdersPageSkeleton() {
 }
 
 export default function StaffOrdersPage() {
-    const [initialOrders, setInitialOrders] = useState<Order[]>([]);
+    const [initialOrders, setInitialOrders] = useState<RepairOrder[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {

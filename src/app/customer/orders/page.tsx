@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import OrdersClient from '@/components/dashboard/OrdersClient';
 import { getCustomerOrders } from '@/lib/firebase/firestore.client';
-import type { Order } from '@/types';
+import type { RepairOrder } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 function OrdersPageSkeleton() {
@@ -24,7 +24,7 @@ function OrdersPageSkeleton() {
 export default function CustomerOrdersPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<RepairOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

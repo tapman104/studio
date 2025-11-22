@@ -2,7 +2,7 @@
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query, serverTimestamp, orderBy, limit } from 'firebase/firestore';
 import { db, auth } from './config';
 import { updateProfile } from 'firebase/auth';
-import type { Service, Order, User, SiteConfig, Activity } from '@/types';
+import type { Service, Order, User, SiteConfig, Activity, RepairOrder } from '@/types';
 import { errorEmitter } from './error-emitter';
 import { FirestorePermissionError } from './errors';
 
@@ -48,8 +48,7 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
             const userData: Partial<User> = {
                 uid,
                 email,
-                displayName: name, // Standardize on displayName
-                name: name,
+                displayName: name,
                 role: 'customer', // Default role
                 disabled: false,
             };
@@ -61,12 +60,11 @@ export const createUserInFirestore = async (uid: string, email: string | null, n
         } else {
             // Document exists, only update non-sensitive info if needed, but preserve the role
             const existingData = userDoc.data();
-            const updateData: { displayName?: string | null, name?: string | null } = {};
+            const updateData: { displayName?: string | null } = {};
 
             // Only update the name if it's different or wasn't set before
-            if (name && (existingData.displayName !== name || existingData.name !== name)) {
+            if (name && existingData.displayName !== name) {
                 updateData.displayName = name;
-                updateData.name = name;
             }
 
             if (Object.keys(updateData).length > 0) {
@@ -203,28 +201,18 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
     logActivity({ action: 'order-create', status: 'success', details: { serviceId: order.serviceId } });
 };
 
-export const getOrders = async (): Promise<Order[]> => {
-    const ordersCol = collection(db, 'orders');
-    const usersCol = collection(db, 'users');
+export const getOrders = async (): Promise<RepairOrder[]> => {
+    const ordersCol = collection(db, 'repairOrders');
+    const q = query(ordersCol, orderBy('createdAt', 'desc'));
+    const orderSnapshot = await getDocs(q);
     
-    const [orderSnapshot, usersSnapshot] = await Promise.all([
-        getDocs(ordersCol), 
-        getDocs(usersCol)
-    ]);
-    
-    const users = Object.fromEntries(usersSnapshot.docs.map(doc => [doc.id, doc.data()]));
-    
-    const orders = orderSnapshot.docs.map(doc => {
+    return orderSnapshot.docs.map(doc => {
         const data = doc.data();
-        const createdAt = (data.createdAt as Timestamp).toDate();
         return {
             id: doc.id,
             ...data,
-            customerName: users[data.customerId]?.name || 'Unknown User',
-            createdAt: createdAt,
-        } as Order;
+        } as RepairOrder;
     });
-    return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 };
 
 
@@ -246,7 +234,8 @@ export const updateOrderStatus = (id: string, newStatus: Order['status'], oldSta
 };
 
 // This function is called from the client
-export const updateUserRole = (uid: string, newRole: User['role']) => {
+export const updateUserRole = (uid: string, newRole: User['role'], oldRole: User['role']) => {
+    if (!newRole) return Promise.reject("New role cannot be empty.");
     const userDoc = doc(db, 'users', uid);
     return updateDoc(userDoc, { role: newRole }).catch(serverError => {
         const permissionError = new FirestorePermissionError({
@@ -279,31 +268,16 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
     });
 };
 
-export const getCustomerOrders = async (customerId: string): Promise<Order[]> => {
-    const ordersQuery = query(collection(db, 'orders'), where('customerId', '==', customerId));
+export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
+    const ordersQuery = query(collection(db, 'repairOrders'), where('userId', '==', customerId), orderBy('createdAt', 'desc'));
     
     try {
-        const servicesSnapshot = await getDocs(collection(db, 'services'));
         const orderSnapshot = await getDocs(ordersQuery);
-
-        const serviceMap = Object.fromEntries(servicesSnapshot.docs.map(s => [s.id, s.data().name]));
-
-        const orders = orderSnapshot.docs.map(doc => {
-            const data = doc.data();
-            const createdAt = (data.createdAt as Timestamp).toDate();
-            return {
-                id: doc.id,
-                ...data,
-                serviceName: serviceMap[data.serviceId] || 'Unknown Service',
-                createdAt: createdAt,
-            } as Order;
-        });
-
-        return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        return orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RepairOrder));
     } catch (error: any) {
         if (error.code === 'permission-denied') {
             const permissionError = new FirestorePermissionError({
-                path: 'orders',
+                path: 'repairOrders',
                 operation: 'list',
             });
             errorEmitter.emit('permission-error', permissionError);
@@ -313,7 +287,7 @@ export const getCustomerOrders = async (customerId: string): Promise<Order[]> =>
     }
 };
 
-export const getActivityLogs = async (limitCount = 100): Promise<Activity[]> => {
+export const getActivityLogs = async (limitCount = 25): Promise<Activity[]> => {
     const activityCol = query(collection(db, 'activity'), orderBy('timestamp', 'desc'), limit(limitCount));
     const activitySnapshot = await getDocs(activityCol);
     return activitySnapshot.docs.map(doc => {
@@ -387,7 +361,7 @@ export const checkUserInAuth = async (uid: string): Promise<any> => {
         return {
             uid: firestoreUser.uid,
             email: firestoreUser.email,
-            displayName: firestoreUser.name,
+            displayName: firestoreUser.displayName,
             disabled: firestoreUser.disabled,
             message: "Mock Auth Data: In a real app, this would be a server call to get full Auth details."
         };
@@ -419,7 +393,6 @@ export const createMissingUserDoc = (uid: string, email: string | null, name: st
         uid,
         email: email || `unknown-${uid}@example.com`,
         displayName: name || "Unknown Name",
-        name: name || "Unknown Name",
         role: 'customer',
         disabled: false,
     };
@@ -447,6 +420,28 @@ export const updateSiteContentConfig = async (data: SiteConfig) => {
             path: contentDocRef.path,
             operation: 'update',
             requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+    });
+};
+
+// New Repair Order Workflow Functions
+export const createRepairOrder = (orderData: Omit<RepairOrder, 'id' | 'createdAt' | 'updatedAt' | 'status' | 'paymentStatus'>) => {
+    const repairOrdersCollection = collection(db, 'repairOrders');
+    const newOrder = {
+        ...orderData,
+        status: 'pending',
+        paymentStatus: 'unpaid',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+    };
+
+    return addDoc(repairOrdersCollection, newOrder).catch(serverError => {
+        const permissionError = new FirestorePermissionError({
+            path: repairOrdersCollection.path,
+            operation: 'create',
+            requestResourceData: newOrder,
         });
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;

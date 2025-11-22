@@ -8,7 +8,7 @@
       "properties": {
         "uid": { "type": "string", "description": "The user's unique ID." },
         "email": { "type": "string", "format": "email", "description": "The user's email address." },
-        "name": { "type": "string", "description": "The user's full name." },
+        "displayName": { "type": "string", "description": "The user's full name." },
         "photoURL": { "type": "string", "format": "uri", "description": "URL for the user's profile picture." },
         "phoneNumber": { "type": "string", "description": "The user's phone number." },
         "role": { "type": "string", "enum": ["customer", "staff", "admin"], "description": "The user's role." },
@@ -37,6 +37,53 @@
         "price": { "type": "number", "description": "The price of the service." }
       },
       "required": ["name", "price"]
+    },
+    "RepairOrder": {
+        "title": "Repair Order",
+        "description": "A customer's request for device repair.",
+        "type": "object",
+        "properties": {
+            "userId": { "type": "string" },
+            "userName": { "type": "string" },
+            "deviceType": { "type": "string", "enum": ["mobile", "laptop", "tablet", "other"] },
+            "deviceBrand": { "type": "string" },
+            "deviceModel": { "type": "string" },
+            "issueDescription": { "type": "string" },
+            "issuePhotos": { "type": "array", "items": { "type": "string", "format": "uri" } },
+            "preferredDate": { "type": "string", "format": "date" },
+            "scheduledDate": { "type": "string", "format": "date-time" },
+            "status": { "type": "string", "enum": ["pending", "accepted", "scheduled", "in_progress", "ready", "completed", "cancelled", "no_show"] },
+            "assignedStaffId": { "type": "string" },
+            "assignedStaffName": { "type": "string" },
+            "estimatedAmount": { "type": "number" },
+            "finalAmount": { "type": "number" },
+            "discount": { "type": "number" },
+            "tax": { "type": "number" },
+            "paymentStatus": { "type": "string", "enum": ["unpaid", "partial", "paid"] },
+            "paymentMode": { "type": "string", "enum": ["cash", "upi", "card", "online_gateway"] },
+            "paymentRefId": { "type": "string" },
+            "paidAt": { "type": "string", "format": "date-time" },
+            "isDeleted": { "type": "boolean" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["userId", "deviceType", "issueDescription", "status", "paymentStatus"]
+    },
+    "RepairOrderLog": {
+        "title": "Repair Order Log",
+        "description": "An audit log entry for a repair order.",
+        "type": "object",
+        "properties": {
+            "orderId": { "type": "string" },
+            "actorId": { "type": "string" },
+            "actorRole": { "type": "string", "enum": ["customer", "staff", "admin", "system"] },
+            "action": { "type": "string" },
+            "fromStatus": { "type": "string" },
+            "toStatus": { "type": "string" },
+            "note": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["orderId", "actorId", "actorRole", "action", "createdAt"]
     },
     "Order": {
       "title": "Order",
@@ -71,150 +118,122 @@
         "properties": {
             "hero": {
                 "type": "object",
-                "properties": {
-                    "title": { "type": "string" },
-                    "subtitle": { "type": "string" },
-                    "buttonText": { "type": "string" }
-                }
+                "properties": { "title": { "type": "string" }, "subtitle": { "type": "string" }, "buttonText": { "type": "string" } }
             },
             "services": {
                 "type": "object",
-                "properties": {
-                    "title": { "type": "string" },
-                    "features": {
-                        "type": "array",
-                        "items": {
-                            "type": "object",
-                            "properties": {
-                                "title": { "type": "string" },
-                                "description": { "type": "string" }
-                            }
-                        }
-                    }
-                }
+                "properties": { "title": { "type": "string" }, "features": { "type": "array", "items": { "type": "object", "properties": { "title": { "type": "string" }, "description": { "type": "string" } } } } }
             },
             "contact": {
                 "type": "object",
-                "properties": {
-                    "title": { "type": "string" },
-                    "address": { "type": "string" },
-                    "whatsappUrl": { "type": "string", "format": "uri" },
-                    "youtubeUrl": { "type": "string", "format": "uri" },
-                    "telegramUrl": { "type": "string", "format": "uri" }
-                }
+                "properties": { "title": { "type": "string" }, "address": { "type": "string" }, "whatsappUrl": { "type": "string", "format": "uri" }, "youtubeUrl": { "type": "string", "format": "uri" }, "telegramUrl": { "type": "string", "format": "uri" } }
             },
-            "legal": {
-                "type": "object",
-                "properties": {
-                    "termsAndConditions": { "type": "string" },
-                    "privacyPolicy": { "type": "string" },
-                    "refundPolicy": { "type": "string" }
-                }
-            },
-            "footer": {
-                "type": "object",
-                "properties": {
-                    "aboutTitle": { "type": "string" },
-                    "aboutDescription": { "type": "string" },
-                    "legalTitle": { "type": "string" },
-                    "copyrightText": { "type": "string" }
-                }
-            }
+            "legal": { "type": "object", "properties": { "termsAndConditions": { "type": "string" }, "privacyPolicy": { "type": "string" }, "refundPolicy": { "type": "string" } } },
+            "footer": { "type": "object", "properties": { "aboutTitle": { "type": "string" }, "aboutDescription": { "type": "string" }, "legalTitle": { "type": "string" }, "copyrightText": { "type": "string" } } }
         }
     },
-    "Account": {
-      "title": "Account",
-      "description": "A financial account in the chart of accounts.",
-      "type": "object",
-      "properties": {
-        "name": { "type": "string" },
-        "type": { "type": "string", "enum": ["Assets", "Liabilities", "Equity", "Income", "Expenses"] },
-        "openingBalance": { "type": "number" },
-        "openingBalanceType": { "type": "string", "enum": ["debit", "credit"] },
-        "isControlAccount": { "type": "boolean" },
-        "isReconciliationAccount": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["name", "type", "openingBalance", "openingBalanceType"]
-    },
     "LedgerEntry": {
-      "title": "Ledger Entry",
-      "description": "A double-entry bookkeeping transaction.",
-      "type": "object",
-      "properties": {
-        "date": { "type": "string", "format": "date" },
-        "narration": { "type": "string" },
-        "amount": { "type": "number" },
-        "debitAccountId": { "type": "string" },
-        "creditAccountId": { "type": "string" },
-        "type": { "type": "string", "enum": ["journal", "payment", "receipt", "contra", "sales", "purchase", "reversal"] },
-        "customerId": { "type": "string" },
-        "paymentChannel": { "type": "string" },
-        "isReversed": { "type": "boolean" },
-        "reversesEntryId": { "type": "string" },
-        "userId": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["date", "narration", "amount", "debitAccountId", "creditAccountId", "type", "userId"]
+        "title": "Ledger Entry",
+        "description": "A single financial entry, either profit or expense.",
+        "type": "object",
+        "properties": {
+            "orderId": { "type": "string" },
+            "amount": { "type": "number" },
+            "type": { "type": "string", "enum": ["profit", "expense"] },
+            "category": { "type": "string" },
+            "note": { "type": "string" },
+            "paymentType": { "type": "string", "enum": ["online", "offline", "credit"] },
+            "paymentMethod": { "type": "string", "enum": ["cash", "upi", "wallet", "card", "bank-transfer", "customer-credit", "supplier-credit", "repair_payment"] },
+            "customerId": { "type": "string" },
+            "supplierId": { "type": "string" },
+            "recordedBy": { "type": "string" },
+            "date": { "type": "string", "format": "date-time" },
+            "dayClosed": { "type": "boolean" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["amount", "type", "category", "paymentType", "paymentMethod", "recordedBy", "date"]
     },
-    "Summary": {
-      "title": "Summary",
-      "description": "Aggregated financial summary for a specific period.",
-      "type": "object",
-      "properties": {
-        "period": { "type": "string" },
-        "periodType": { "type": "string", "enum": ["daily", "weekly", "monthly", "yearly"] },
-        "totalDebits": { "type": "number" },
-        "totalCredits": { "type": "number" },
-        "income": { "type": "number" },
-        "expense": { "type": "number" },
-        "net": { "type": "number" },
-        "assets": { "type": "number" },
-        "liabilities": { "type": "number" },
-        "equity": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["period", "periodType"]
+    "Transaction": {
+        "title": "Transaction",
+        "description": "An immutable audit log copy of a ledger entry.",
+        "type": "object",
+        "properties": {
+            "originalLedgerId": { "type": "string" },
+            "operation": { "type": "string", "enum": ["CREATE", "UPDATE", "DELETE"] },
+            "data": { "$ref": "#/entities/LedgerEntry" },
+            "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["originalLedgerId", "operation", "data", "timestamp"]
+    },
+    "DailySummary": {
+        "title": "Daily Summary",
+        "description": "Auto-calculated summary of all financial activity for a single day.",
+        "type": "object",
+        "properties": {
+            "oldBalance": { "type": "number" },
+            "profit": { "type": "number" },
+            "expense": { "type": "number" },
+            "onlineTotal": { "type": "number" },
+            "offlineTotal": { "type": "number" },
+            "creditReceived": { "type": "number" },
+            "creditGiven": { "type": "number" },
+            "todaysBalance": { "type": "number" },
+            "closingBalance": { "type": "number" },
+            "cashierBreakdown": {
+                "type": "object",
+                "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                        "profit": { "type": "number" },
+                        "expense": { "type": "number" },
+                        "online": { "type": "number" },
+                        "offline": { "type": "number" }
+                    }
+                }
+            },
+            "isClosed": { "type": "boolean" },
+            "date": { "type": "string", "format": "date-time" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["date", "isClosed"]
+    },
+    "AggregatedSummary": {
+        "title": "Aggregated Summary",
+        "description": "Summary for a week, month, or year, aggregated from daily summaries.",
+        "type": "object",
+        "properties": {
+            "profit": { "type": "number" },
+            "expense": { "type": "number" },
+            "netBalance": { "type": "number" },
+            "onlineTotal": { "type": "number" },
+            "offlineTotal": { "type": "number" },
+            "creditReceived": { "type": "number" },
+            "creditGiven": { "type": "number" },
+            "closingBalance": { "type": "number" },
+            "startDate": { "type": "string", "format": "date-time" },
+            "endDate": { "type": "string", "format": "date-time" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["startDate", "endDate"]
     }
   },
-  "auth": {
-    "providers": ["password", "google.com"]
-  },
+  "auth": { "providers": ["password", "google.com"] },
   "firestore": {
-    "/users/{userId}": {
-      "schema": { "$ref": "#/entities/User" },
-      "description": "Stores user profile information."
-    },
-    "/services/{serviceId}": {
-      "schema": { "$ref": "#/entities/Service" },
-      "description": "Stores available repair services."
-    },
-    "/orders/{orderId}": {
-      "schema": { "$ref": "#/entities/Order" },
-      "description": "Stores customer repair orders."
-    },
-    "/activity/{activityId}": {
-      "schema": { "$ref": "#/entities/Activity" },
-      "description": "Stores application activity logs."
-    },
-    "/siteConfig/content": {
-        "schema": { "$ref": "#/entities/SiteConfig" },
-        "description": "Stores all dynamic content for the public website. Expects a single document with ID 'content'."
-    },
-    "/staff/{staffId}/accounts/{accountId}": {
-      "schema": { "$ref": "#/entities/Account" },
-      "description": "Chart of accounts for a specific staff member/branch."
-    },
-    "/staff/{staffId}/ledger/{entryId}": {
-      "schema": { "$ref": "#/entities/LedgerEntry" },
-      "description": "Ledger entries for a specific staff member/branch."
-    },
-    "/staff/{staffId}/summaries/{summaryId}": {
-      "schema": { "$ref": "#/entities/Summary" },
-      "description": "Aggregated financial summaries for a specific staff member/branch."
-    }
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Stores user profile information." },
+    "/services/{serviceId}": { "schema": { "$ref": "#/entities/Service" }, "description": "Stores available repair services." },
+    "/repairOrders/{orderId}": { "schema": { "$ref": "#/entities/RepairOrder" }, "description": "Stores customer repair orders and their status." },
+    "/repairOrderLogs/{logId}": { "schema": { "$ref": "#/entities/RepairOrderLog" }, "description": "An audit log of changes to repair orders." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores customer repair orders." },
+    "/activity/{activityId}": { "schema": { "$ref": "#/entities/Activity" }, "description": "Stores application activity logs." },
+    "/siteConfig/content": { "schema": { "$ref": "#/entities/SiteConfig" }, "description": "Stores all dynamic content for the public website. Expects a single document with ID 'content'." },
+    "/staff/{staffId}/ledger/{entryId}": { "schema": { "$ref": "#/entities/LedgerEntry" }, "description": "Editable ledger entries for a staff member/branch." },
+    "/staff/{staffId}/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Immutable audit log of all ledger operations." },
+    "/staff/{staffId}/daily/{YYYY-MM-DD}": { "schema": { "$ref": "#/entities/DailySummary" }, "description": "Auto-calculated daily financial summaries." },
+    "/staff/{staffId}/weekly/{YYYY-WW}": { "schema": { "$ref": "#/entities/AggregatedSummary" }, "description": "Auto-calculated weekly financial summaries." },
+    "/staff/{staffId}/monthly/{YYYY-MM}": { "schema": { "$ref": "#/entities/AggregatedSummary" }, "description": "Auto-calculated monthly financial summaries." },
+    "/staff/{staffId}/yearly/{YYYY}": { "schema": { "$ref": "#/entities/AggregatedSummary" }, "description": "Auto-calculated yearly financial summaries." }
   }
 }

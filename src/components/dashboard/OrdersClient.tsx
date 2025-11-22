@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { Order } from '@/types';
+import type { RepairOrder } from '@/types';
 import { format } from 'date-fns';
 import {
   Table,
@@ -12,27 +12,20 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
   } from "@/components/ui/select"
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { MoreHorizontal } from 'lucide-react';
-import { updateOrderStatus } from '@/lib/firebase/firestore.client';
+import { updateDoc, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase/config';
 import { useToast } from '@/hooks/use-toast';
 
 type OrdersClientProps = {
-  initialOrders: Order[];
+  initialOrders: RepairOrder[];
   userRole: 'admin' | 'staff' | 'customer';
 };
 
@@ -40,18 +33,17 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
   const [orders, setOrders] = useState(initialOrders);
   const { toast } = useToast();
 
-  const handleStatusChange = (orderId: string, newStatus: Order['status']) => {
+  const handleStatusChange = async (orderId: string, newStatus: RepairOrder['status']) => {
     const originalOrders = [...orders];
     const orderToUpdate = originalOrders.find(o => o.id === orderId);
     if (!orderToUpdate) return;
-    
-    const oldStatus = orderToUpdate.status;
 
     const updatedOrders = orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
     setOrders(updatedOrders);
 
     try {
-        updateOrderStatus(orderId, newStatus, oldStatus);
+        const orderDoc = doc(db, 'repairOrders', orderId);
+        await updateDoc(orderDoc, { status: newStatus });
         toast({ title: "Status Updated", description: `Order status changed to ${newStatus}.` });
     } catch (error) {
         setOrders(originalOrders);
@@ -59,12 +51,17 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
     }
   };
 
-  const getStatusVariant = (status: Order['status']) => {
+  const getStatusVariant = (status: RepairOrder['status']) => {
     switch (status) {
-      case 'Completed': return 'default';
-      case 'In Progress': return 'secondary';
-      case 'Cancelled': return 'destructive';
-      case 'Pending': return 'outline';
+      case 'completed': return 'default';
+      case 'in_progress':
+      case 'scheduled':
+      case 'accepted':
+         return 'secondary';
+      case 'cancelled':
+      case 'no_show':
+        return 'destructive';
+      case 'pending': return 'outline';
       default: return 'outline';
     }
   };
@@ -76,32 +73,36 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
           <TableHeader>
             <TableRow>
               {userRole !== 'customer' && <TableHead>Customer</TableHead>}
-              <TableHead>Service</TableHead>
+              <TableHead>Device</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Date</TableHead>
-              {userRole !== 'customer' && <TableHead><span className="sr-only">Actions</span></TableHead>}
+              <TableHead>Created</TableHead>
+              {userRole !== 'customer' && <TableHead>Actions</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
             {orders.map((order) => (
               <TableRow key={order.id}>
-                {userRole !== 'customer' && <TableCell>{order.customerName}</TableCell>}
-                <TableCell className="font-medium">{order.serviceName || order.serviceId}</TableCell>
+                {userRole !== 'customer' && <TableCell>{order.userName}</TableCell>}
+                <TableCell className="font-medium">{order.deviceBrand} {order.deviceModel}</TableCell>
                 <TableCell>
-                  <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
+                  <Badge variant={getStatusVariant(order.status)} className="capitalize">{order.status.replace(/_/g, ' ')}</Badge>
                 </TableCell>
-                <TableCell>{format(new Date(order.createdAt), 'PP')}</TableCell>
+                <TableCell>{format(order.createdAt.toDate(), 'PP')}</TableCell>
                 {userRole !== 'customer' && (
                   <TableCell>
-                    <Select onValueChange={(value: Order['status']) => handleStatusChange(order.id, value)} defaultValue={order.status}>
+                    <Select onValueChange={(value: RepairOrder['status']) => handleStatusChange(order.id, value)} defaultValue={order.status}>
                       <SelectTrigger className="h-8 w-[140px]">
                         <SelectValue placeholder="Change status" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Pending">Pending</SelectItem>
-                        <SelectItem value="In Progress">In Progress</SelectItem>
-                        <SelectItem value="Completed">Completed</SelectItem>
-                        <SelectItem value="Cancelled">Cancelled</SelectItem>
+                        <SelectItem value="pending">Pending</SelectItem>
+                        <SelectItem value="accepted">Accepted</SelectItem>
+                        <SelectItem value="scheduled">Scheduled</SelectItem>
+                        <SelectItem value="in_progress">In Progress</SelectItem>
+                        <SelectItem value="ready">Ready</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                        <SelectItem value="cancelled">Cancelled</SelectItem>
+                        <SelectItem value="no_show">No Show</SelectItem>
                       </SelectContent>
                     </Select>
                   </TableCell>
