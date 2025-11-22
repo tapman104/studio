@@ -47,7 +47,7 @@ const CHART_CONFIG_PROFIT_EXPENSE = {
 const CHART_CONFIG_PAYMENT = {
     online: { label: 'Online', color: 'hsl(var(--chart-1))' },
     offline: { label: 'Cash', color: 'hsl(var(--chart-4))' },
-    credit: { label: 'Credit', color: 'hsl(var(--chart-5))' },
+    // credit: { label: 'Credit', color: 'hsl(var(--chart-5))' },
 };
 
 export function DailyCharts({ summary }: DailyChartsProps) {
@@ -58,8 +58,9 @@ export function DailyCharts({ summary }: DailyChartsProps) {
     const paymentData = useMemo(() => [
         { name: 'online', value: summary?.onlineTotal || 0, fill: 'hsl(var(--chart-1))' },
         { name: 'offline', value: summary?.offlineTotal || 0, fill: 'hsl(var(--chart-4))' },
-        { name: 'credit', value: summary?.creditGiven || 0, fill: 'hsl(var(--chart-5))' },
-    ].filter(item => item.value > 0), [summary?.onlineTotal, summary?.offlineTotal, summary?.creditGiven]);
+        // creditGiven is credit extended, not payment received. Removing from this chart to avoid confusion.
+        // { name: 'credit', value: summary?.creditGiven || 0, fill: 'hsl(var(--chart-5))' },
+    ].filter(item => item.value > 0), [summary?.onlineTotal, summary?.offlineTotal]);
 
   if (!summary) {
     return <DailyChartsSkeleton />;
