@@ -22,7 +22,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { useToast } from '@/hooks/use-toast';
 import { createRepairOrder } from '@/lib/firebase/firestore.client';
-import { Loader2, CalendarIcon, Upload } from 'lucide-react';
+import { Loader2, CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { PageSkeleton } from '@/components/dashboard/PageSkeleton';
@@ -32,11 +32,11 @@ const formSchema = z.object({
   deviceType: z.string().min(1, 'Please select a device type.'),
   deviceBrand: z.string().min(2, 'Brand is required.'),
   deviceModel: z.string().min(2, 'Model is required.'),
+  category: z.enum(['hardware', 'software', 'other']),
   issueDescription: z.string().min(1, 'Please describe the issue.'),
   preferredDate: z.date({
     required_error: 'A preferred date is required.',
   }),
-  // issuePhotos: z.array(z.string().url()).optional(), // Will handle file uploads separately
 });
 
 export default function NewRepairRequestPage() {
@@ -53,6 +53,7 @@ export default function NewRepairRequestPage() {
       deviceBrand: '',
       deviceModel: '',
       issueDescription: '',
+      category: undefined,
     },
   });
 
@@ -104,27 +105,49 @@ export default function NewRepairRequestPage() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <FormField
-                    control={form.control}
-                    name="deviceType"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Device Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                            <SelectTrigger><SelectValue placeholder="Select a device type" /></SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                            <SelectItem value="mobile">Mobile Phone</SelectItem>
-                            <SelectItem value="laptop">Laptop</SelectItem>
-                            <SelectItem value="tablet">Tablet</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                        control={form.control}
+                        name="deviceType"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Device Type</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger><SelectValue placeholder="Select a device type" /></SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                <SelectItem value="mobile">Mobile Phone</SelectItem>
+                                <SelectItem value="laptop">Laptop</SelectItem>
+                                <SelectItem value="tablet">Tablet</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <FormField
+                        control={form.control}
+                        name="category"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Issue Category</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                <SelectTrigger><SelectValue placeholder="Select an issue category" /></SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                <SelectItem value="hardware">Hardware Issue</SelectItem>
+                                <SelectItem value="software">Software Issue</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField control={form.control} name="deviceBrand" render={({ field }) => (
                         <FormItem>
@@ -144,7 +167,7 @@ export default function NewRepairRequestPage() {
                 <FormField control={form.control} name="issueDescription" render={({ field }) => (
                     <FormItem>
                     <FormLabel>Issue Description</FormLabel>
-                    <FormControl><Textarea placeholder="Describe the problem with your device..." {...field} /></FormControl>
+                    <FormControl><Textarea placeholder="Describe the problem with your device in detail..." {...field} /></FormControl>
                     <FormMessage />
                     </FormItem>
                 )}/>
@@ -189,4 +212,3 @@ export default function NewRepairRequestPage() {
     </div>
   );
 }
-    

@@ -1,7 +1,8 @@
+
 'use client';
 
 import { useState } from 'react';
-import type { RepairOrder } from '@/types';
+import type { RepairOrder, Service } from '@/types';
 import { format } from 'date-fns';
 import {
   Table,
@@ -11,20 +12,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-  } from "@/components/ui/select"
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { updateDoc, doc } from 'firebase/firestore';
-import { db } from '@/lib/firebase/config';
-import { useToast } from '@/hooks/use-toast';
-import { logActivity } from '@/lib/firebase/firestore.client';
+import { Button } from '@/components/ui/button';
+import { Edit } from 'lucide-react';
+import { EditOrderDialog } from './EditOrderDialog';
 import { useAuth } from '@/hooks/use-auth';
+import { getServices } from '@/lib/firebase/firestore.client';
 
 type OrdersClientProps = {
   initialOrders: RepairOrder[];
@@ -33,37 +27,25 @@ type OrdersClientProps = {
 
 export default function OrdersClient({ initialOrders, userRole }: OrdersClientProps) {
   const [orders, setOrders] = useState(initialOrders);
-  const { toast } = useToast();
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<RepairOrder | null>(null);
+  const [services, setServices] = useState<Service[]>([]);
   const { user } = useAuth();
 
-  const handleStatusChange = async (orderId: string, oldStatus: RepairOrder['status'], newStatus: RepairOrder['status']) => {
-    const originalOrders = [...orders];
-    const orderToUpdate = originalOrders.find(o => o.id === orderId);
-    if (!orderToUpdate) return;
-
-    const updatedOrders = orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
-    setOrders(updatedOrders);
-
-    try {
-        const orderDoc = doc(db, 'repairOrders', orderId);
-        await updateDoc(orderDoc, { status: newStatus });
-        logActivity({
-            action: 'order-status-update',
-            status: 'success',
-            details: {
-                orderId,
-                from: oldStatus,
-                to: newStatus,
-                actorId: user?.uid,
-                actorRole: user?.role,
-            }
-        });
-        toast({ title: "Status Updated", description: `Order status changed to ${newStatus}.` });
-    } catch (error) {
-        setOrders(originalOrders);
-        toast({ variant: 'destructive', title: "Update Failed", description: "Could not update the order status." });
+  const handleEditClick = async (order: RepairOrder) => {
+    // Lazy load services only when needed
+    if(services.length === 0) {
+        const fetchedServices = await getServices();
+        setServices(fetchedServices);
     }
+    setSelectedOrder(order);
+    setIsEditDialogOpen(true);
   };
+
+  const handleUpdate = (updatedOrder: RepairOrder) => {
+    setOrders(prevOrders => prevOrders.map(o => o.id === updatedOrder.id ? updatedOrder : o));
+  };
+
 
   const getStatusVariant = (status: RepairOrder['status']) => {
     switch (status) {
@@ -81,6 +63,7 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
   };
 
   return (
+    <>
     <Card>
       <CardContent className="p-0">
         <Table>
@@ -88,9 +71,10 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
             <TableRow>
               {userRole !== 'customer' && <TableHead>Customer</TableHead>}
               <TableHead>Device</TableHead>
+              <TableHead className="hidden md:table-cell">Issue</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Created</TableHead>
-              {userRole !== 'customer' && <TableHead>Actions</TableHead>}
+              <TableHead className="hidden md:table-cell">Created</TableHead>
+              {userRole !== 'customer' && <TableHead className="text-right">Actions</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -98,33 +82,23 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
               <TableRow key={order.id}>
                 {userRole !== 'customer' && <TableCell>{order.userName}</TableCell>}
                 <TableCell className="font-medium">{order.deviceBrand} {order.deviceModel}</TableCell>
+                <TableCell className="hidden md:table-cell max-w-xs truncate">{order.issueDescription}</TableCell>
                 <TableCell>
                   <Badge variant={getStatusVariant(order.status)} className="capitalize">{order.status.replace(/_/g, ' ')}</Badge>
                 </TableCell>
-                <TableCell>{format(order.createdAt.toDate(), 'PP')}</TableCell>
+                <TableCell className="hidden md:table-cell">{format(order.createdAt.toDate(), 'PP')}</TableCell>
                 {userRole !== 'customer' && (
-                  <TableCell>
-                    <Select onValueChange={(value: RepairOrder['status']) => handleStatusChange(order.id, order.status, value)} defaultValue={order.status}>
-                      <SelectTrigger className="h-8 w-[140px]">
-                        <SelectValue placeholder="Change status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="accepted">Accepted</SelectItem>
-                        <SelectItem value="scheduled">Scheduled</SelectItem>
-                        <SelectItem value="in_progress">In Progress</SelectItem>
-                        <SelectItem value="ready">Ready for Pickup</SelectItem>
-                        <SelectItem value="completed">Completed</SelectItem>
-                        <SelectItem value="cancelled">Cancelled</SelectItem>
-                        <SelectItem value="no_show">No Show</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon" onClick={() => handleEditClick(order)}>
+                        <Edit className="h-4 w-4" />
+                        <span className="sr-only">Edit Order</span>
+                    </Button>
                   </TableCell>
                 )}
               </TableRow>
             )) : (
                 <TableRow>
-                    <TableCell colSpan={userRole !== 'customer' ? 5 : 4} className="h-24 text-center">
+                    <TableCell colSpan={userRole !== 'customer' ? 6 : 4} className="h-24 text-center">
                         No orders found.
                     </TableCell>
               </TableRow>
@@ -133,5 +107,16 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
         </Table>
       </CardContent>
     </Card>
+    {selectedOrder && user && (
+        <EditOrderDialog
+            order={selectedOrder}
+            services={services}
+            user={user}
+            open={isEditDialogOpen}
+            onOpenChange={setIsEditDialogOpen}
+            onUpdate={handleUpdate}
+        />
+    )}
+    </>
   );
 }

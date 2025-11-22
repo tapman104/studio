@@ -70,7 +70,7 @@ export type SiteConfig = {
 
 export type RepairStatus = 'pending' | 'accepted' | 'scheduled' | 'in_progress' | 'ready' | 'completed' | 'cancelled' | 'no_show';
 export type PaymentStatus = 'unpaid' | 'partial' | 'paid';
-export type PaymentMode = 'cash' | 'upi' | 'card' | 'online_gateway' | 'repair_payment';
+export type PaymentMode = 'cash' | 'upi' | 'card' | 'online_gateway' | 'credit';
 
 
 export type RepairOrder = {
@@ -80,7 +80,10 @@ export type RepairOrder = {
     deviceType: 'mobile' | 'laptop' | 'tablet' | 'other';
     deviceBrand: string;
     deviceModel: string;
+    category: 'hardware' | 'software' | 'other';
     issueDescription: string;
+    actualIssue?: string;
+    serviceName?: string;
     issuePhotos: string[];
     preferredDate?: Timestamp;
     scheduledDate?: Timestamp;
@@ -194,5 +197,3 @@ export type AggregatedSummary = {
     createdAt: Timestamp;
     updatedAt: Timestamp;
 }
-
-    

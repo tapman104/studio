@@ -206,10 +206,14 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
     logActivity({ action: 'order-create', status: 'success', details: { serviceId: order.serviceId } });
 };
 
-export const getOrders = async (): Promise<RepairOrder[]> => {
+export const getOrders = async (options?: { assignedStaffId?: string }): Promise<RepairOrder[]> => {
     const ordersCol = collection(db, 'repairOrders');
-    // Staff/Admins fetch all non-completed/cancelled orders by default for performance.
-    const q = query(ordersCol, where('status', 'not-in', ['completed', 'cancelled']));
+    let q = query(ordersCol, where('status', 'not-in', ['completed', 'cancelled']));
+
+    if (options?.assignedStaffId) {
+        q = query(q, where('assignedStaffId', '==', options.assignedStaffId));
+    }
+    
     const orderSnapshot = await getDocs(q);
     
     return orderSnapshot.docs.map(doc => {
@@ -223,19 +227,20 @@ export const getOrders = async (): Promise<RepairOrder[]> => {
 
 
 // This function is called from the client
-export const updateOrderStatus = (id: string, newStatus: Order['status'], oldStatus: Order['status']) => {
-    const orderDoc = doc(db, 'orders', id);
-    return updateDoc(orderDoc, { status: newStatus }).catch(serverError => {
+export const updateRepairOrder = (id: string, data: Partial<RepairOrder>) => {
+    const orderDoc = doc(db, 'repairOrders', id);
+    const updateData = { ...data, updatedAt: serverTimestamp() };
+    return updateDoc(orderDoc, updateData).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: orderDoc.path,
             operation: 'update',
-            requestResourceData: { status: newStatus },
+            requestResourceData: updateData,
         });
         errorEmitter.emit('permission-error', permissionError);
-        logActivity({ action: 'order-status-update', status: 'failure', details: { orderId: id, from: oldStatus, to: newStatus, error: serverError.message } });
+        logActivity({ action: 'order-status-update', status: 'failure', details: { orderId: id, changes: Object.keys(data), error: serverError.message } });
         throw serverError;
     }).then(() => {
-        logActivity({ action: 'order-status-update', status: 'success', details: { orderId: id, from: oldStatus, to: newStatus } });
+        logActivity({ action: 'order-status-update', status: 'success', details: { orderId: id, changes: Object.keys(data) } });
     });
 };
 
@@ -275,32 +280,25 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
 };
 
 export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
-    // This query MUST match the security rules.
-    // It can ONLY filter by userId.
-    // An orderBy clause is added, which requires a composite index in Firestore.
-    // Firestore will provide a link in the console to create this index automatically.
     const ordersQuery = query(
         collection(db, 'repairOrders'), 
-        where('userId', '==', customerId),
-        orderBy('createdAt', 'desc')
+        where('userId', '==', customerId)
     );
     
     try {
         const orderSnapshot = await getDocs(ordersQuery);
         const orders = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RepairOrder));
-        return orders;
+        // Sort on client side
+        return orders.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
     } catch (error: any) {
         if (error.code === 'permission-denied' || error.code === 'failed-precondition') {
-             // 'failed-precondition' is often thrown when a required index is missing.
             const permissionError = new FirestorePermissionError({
                 path: `repairOrders where userId == ${customerId}`,
                 operation: 'list',
             });
             errorEmitter.emit('permission-error', permissionError);
-            // Log a more specific error to the console for developers
             console.error("getCustomerOrders failed. This is likely due to a missing Firestore index. Please check the browser console for a link to create it.", error);
         }
-        // Return an empty array on error to prevent crashes in the UI
         return [];
     }
 };

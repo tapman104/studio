@@ -1,5 +1,7 @@
+
 import { db as adminDb } from './server-config';
-import type { Service, Order, User, SiteConfig, Activity } from '@/types';
+import type { Service, RepairOrder, User, SiteConfig, Activity } from '@/types';
+import { Query } from 'firebase-admin/firestore';
 
 // Services CRUD - These are called from server components
 export const getServices = async (): Promise<Service[]> => {
@@ -10,49 +12,51 @@ export const getServices = async (): Promise<Service[]> => {
 };
 
 // This function is called from server components
-export const getOrders = async (): Promise<Order[]> => {
+export const getOrders = async (options?: { assignedStaffId?: string }): Promise<RepairOrder[]> => {
     if (!adminDb) return [];
-    const ordersCol = adminDb.collection('orders');
-    const usersCol = adminDb.collection('users');
-    const [orderSnapshot, usersSnapshot] = await Promise.all([ordersCol.get(), usersCol.get()]);
+    let ordersQuery: Query = adminDb.collection('repairOrders');
+
+    // By default, non-admins see only active orders to reduce load
+    if (options?.assignedStaffId) {
+        ordersQuery = ordersQuery.where('assignedStaffId', '==', options.assignedStaffId);
+    } else {
+        ordersQuery = ordersQuery.where('status', 'not-in', ['completed', 'cancelled']);
+    }
+
+    ordersQuery = ordersQuery.orderBy('createdAt', 'desc');
     
-    const users = Object.fromEntries(usersSnapshot.docs.map(doc => [doc.id, doc.data()]));
+    const orderSnapshot = await ordersQuery.get();
     
     const orders = orderSnapshot.docs.map(doc => {
         const data = doc.data();
-        const createdAt = (data.createdAt as FirebaseFirestore.Timestamp).toDate();
         return {
             id: doc.id,
             ...data,
-            customerName: users[data.customerId]?.name || 'Unknown User',
-            createdAt: createdAt,
-        } as Order;
+            createdAt: (data.createdAt as FirebaseFirestore.Timestamp).toDate(),
+            updatedAt: (data.updatedAt as FirebaseFirestore.Timestamp).toDate(),
+        } as RepairOrder;
     });
-    return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return orders;
 };
 
 // This function can be called from client or server. Let's make it robust.
-export const getCustomerOrders = async (customerId: string): Promise<Order[]> => {
+export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
     if (!adminDb) return [];
-    const ordersQuery = adminDb.collection('orders').where('customerId', '==', customerId);
-    const serviceSnapshot = await adminDb.collection('services').get();
-
-    const [orderSnapshot] = await Promise.all([ordersQuery.get()]);
-
-    const serviceMap = Object.fromEntries(serviceSnapshot.docs.map(s => [s.id, s.data().name]));
+    const ordersQuery = adminDb.collection('repairOrders').where('userId', '==', customerId).orderBy('createdAt', 'desc');
+    
+    const orderSnapshot = await ordersQuery.get();
 
     const orders = orderSnapshot.docs.map(doc => {
         const data = doc.data();
-        const createdAt = (data.createdAt as FirebaseFirestore.Timestamp).toDate();
         return {
             id: doc.id,
             ...data,
-            serviceName: serviceMap[data.serviceId] || 'Unknown Service',
-            createdAt: createdAt,
-        } as Order;
+            createdAt: (data.createdAt as FirebaseFirestore.Timestamp).toDate(),
+            updatedAt: (data.updatedAt as FirebaseFirestore.Timestamp).toDate(),
+        } as RepairOrder;
     });
 
-    return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return orders;
 };
 
 // This function is called from server components

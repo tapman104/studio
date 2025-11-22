@@ -34,9 +34,11 @@
       "properties": {
         "name": { "type": "string", "description": "The name of the service." },
         "description": { "type": "string", "description": "A description of the service." },
-        "price": { "type": "number", "description": "The price of the service." }
+        "price": { "type": "number", "description": "The price of the service." },
+        "category": { "type": "string", "enum": ["hardware", "software", "other"], "description": "The category of the service." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp when the service was created." }
       },
-      "required": ["name", "price"]
+      "required": ["name", "price", "category"]
     },
     "RepairOrder": {
         "title": "Repair Order",
@@ -48,7 +50,10 @@
             "deviceType": { "type": "string", "enum": ["mobile", "laptop", "tablet", "other"] },
             "deviceBrand": { "type": "string" },
             "deviceModel": { "type": "string" },
+            "category": { "type": "string", "enum": ["hardware", "software", "other"] },
             "issueDescription": { "type": "string" },
+            "actualIssue": { "type": "string" },
+            "serviceName": { "type": "string" },
             "issuePhotos": { "type": "array", "items": { "type": "string", "format": "uri" } },
             "preferredDate": { "type": "string", "format": "date" },
             "scheduledDate": { "type": "string", "format": "date-time" },
@@ -60,7 +65,7 @@
             "discount": { "type": "number" },
             "tax": { "type": "number" },
             "paymentStatus": { "type": "string", "enum": ["unpaid", "partial", "paid"] },
-            "paymentMode": { "type": "string", "enum": ["cash", "upi", "card", "online_gateway"] },
+            "paymentMode": { "type": "string", "enum": ["cash", "upi", "card", "online_gateway", "credit"] },
             "paymentRefId": { "type": "string" },
             "paidAt": { "type": "string", "format": "date-time" },
             "isDeleted": { "type": "boolean" },
