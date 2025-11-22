@@ -285,8 +285,7 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
 };
 
 export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
-    // **FIX**: The primary guard. Do not construct a query with an undefined customerId.
-    // This prevents an unfiltered collection query from ever being created.
+    // **FIX**: The primary guard. Do not proceed if customerId is falsy.
     if (!customerId) {
         console.warn("getCustomerOrders called without a customerId. Returning empty array.");
         return [];
@@ -294,8 +293,7 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
 
     const ordersQuery = query(
         collection(db, 'repairOrders'), 
-        where('userId', '==', customerId),
-        orderBy('createdAt', 'desc')
+        where('userId', '==', customerId)
     );
     
     try {
@@ -309,7 +307,8 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
                 updatedAt: (data.updatedAt as Timestamp)?.toDate(),
             } as RepairOrder;
         });
-        return orders;
+        // Sort on the client to avoid needing a composite index for now
+        return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error: any) {
         if (error.code === 'permission-denied' || error.code === 'failed-precondition') {
             const permissionError = new FirestorePermissionError({
@@ -466,7 +465,7 @@ export const updateSiteContentConfig = async (data: SiteConfig) => {
 };
 
 // New Repair Order Workflow Functions
-export const createRepairOrder = (orderData: Omit<RepairOrder, 'id' | 'createdAt' | 'updatedAt' | 'status' | 'paymentStatus'>) => {
+export const createRepairOrder = (orderData: Partial<Omit<RepairOrder, 'id' | 'createdAt' | 'updatedAt' | 'status' | 'paymentStatus'>>) => {
     const repairOrdersCollection = collection(db, 'repairOrders');
     const newOrder = {
         ...orderData,

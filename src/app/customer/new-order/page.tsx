@@ -1,7 +1,7 @@
 
 'use client';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
@@ -32,12 +32,20 @@ const formSchema = z.object({
   deviceType: z.string().min(1, 'Please select a device type.'),
   deviceBrand: z.string().min(2, 'Brand is required.'),
   deviceModel: z.string().min(2, 'Model is required.'),
-  category: z.enum(['hardware', 'software', 'other']),
+  issueCategory: z.enum(['hardware', 'software', 'other'], {
+    required_error: "Please select an issue category."
+  }),
+  issueName: z.string().min(3, "Please specify the issue."),
   issueDescription: z.string(),
   preferredDate: z.date({
     required_error: 'A preferred date is required.',
   }),
 });
+
+const ISSUE_SUGGESTIONS = {
+    hardware: ['Broken Screen', 'No Display', 'Battery Draining', 'Not Charging (Port Fault)', 'Speaker/Mic Issue', 'Camera Fault', 'Water Damage', 'Physical Damage'],
+    software: ['OS/UI Crash', 'Boot Loop (Software)', 'FRP Lock', 'Slow Performance', 'App Crashes', 'Frequent Restarts', 'Virus/Malware Issue'],
+};
 
 export default function NewRepairRequestPage() {
   const { user, loading: authLoading } = useAuth();
@@ -52,9 +60,15 @@ export default function NewRepairRequestPage() {
       deviceType: '',
       deviceBrand: '',
       deviceModel: '',
+      issueCategory: undefined,
+      issueName: '',
       issueDescription: '',
-      category: undefined,
     },
+  });
+
+  const issueCategory = useWatch({
+      control: form.control,
+      name: 'issueCategory',
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -64,13 +78,16 @@ export default function NewRepairRequestPage() {
     }
     setIsLoading(true);
     try {
-      // In a real app, you would upload photos to Firebase Storage and get URLs
-      // For now, we'll just pass the form data.
       await createRepairOrder({
-        ...values,
         userId: user.uid,
         userName: user.displayName || user.email || 'Unknown',
+        deviceType: values.deviceType as "mobile" | "laptop" | "tablet" | "other",
+        deviceBrand: values.deviceBrand,
+        deviceModel: values.deviceModel,
+        category: values.issueCategory,
+        issueDescription: `${values.issueName} - ${values.issueDescription}`, // Combine for backward compatibility
         issuePhotos: [], // Placeholder for photo URLs
+        preferredDate: values.preferredDate,
       });
       toast({ title: 'Repair Request Submitted', description: 'We will review your request and get back to you shortly.' });
       router.push('/customer/orders');
@@ -127,13 +144,16 @@ export default function NewRepairRequestPage() {
                             </FormItem>
                         )}
                     />
-                    <FormField
+                     <FormField
                         control={form.control}
-                        name="category"
+                        name="issueCategory"
                         render={({ field }) => (
                             <FormItem>
                             <FormLabel>Issue Category</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select onValueChange={(value) => {
+                                field.onChange(value);
+                                form.setValue('issueName', ''); // Reset issue name when category changes
+                            }} defaultValue={field.value}>
                                 <FormControl>
                                 <SelectTrigger><SelectValue placeholder="Select an issue category" /></SelectTrigger>
                                 </FormControl>
@@ -164,10 +184,50 @@ export default function NewRepairRequestPage() {
                         </FormItem>
                     )}/>
                 </div>
+                
+                {/* Dynamic Issue Input */}
+                <div className="space-y-2">
+                    {(issueCategory === 'hardware' || issueCategory === 'software') && (
+                        <FormField
+                            control={form.control}
+                            name="issueName"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Issue</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger><SelectValue placeholder={`Select a ${issueCategory} issue`} /></SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {ISSUE_SUGGESTIONS[issueCategory].map(issue => (
+                                        <SelectItem key={issue} value={issue}>{issue}</SelectItem>
+                                    ))}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    )}
+                    {issueCategory === 'other' && (
+                        <FormField
+                            control={form.control}
+                            name="issueName"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Issue Name</FormLabel>
+                                <FormControl><Input placeholder="e.g., Custom modification" {...field} /></FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    )}
+                </div>
+
                 <FormField control={form.control} name="issueDescription" render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Issue Description</FormLabel>
-                    <FormControl><Textarea placeholder="Describe the problem with your device in detail..." {...field} /></FormControl>
+                    <FormLabel>Additional Details</FormLabel>
+                    <FormControl><Textarea placeholder="Describe the problem in more detail..." {...field} /></FormControl>
                     <FormMessage />
                     </FormItem>
                 )}/>
