@@ -208,14 +208,11 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
 
 export const getOrders = async (options?: { active?: boolean }): Promise<RepairOrder[]> => {
     const ordersCol = collection(db, 'repairOrders');
-    let q = query(ordersCol);
+    let q = query(ordersCol, orderBy('createdAt', 'desc'));
 
     if (options?.active) {
         q = query(q, where('status', 'not-in', ['completed', 'cancelled']));
     }
-    
-    // Always order by creation date
-    q = query(q, orderBy('createdAt', 'desc'));
     
     const orderSnapshot = await getDocs(q);
     
@@ -286,9 +283,15 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
 };
 
 export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
+    // Guard against running a query with an undefined customerId
+    if (!customerId) {
+        return [];
+    }
+
     const ordersQuery = query(
         collection(db, 'repairOrders'), 
-        where('userId', '==', customerId)
+        where('userId', '==', customerId),
+        orderBy('createdAt', 'desc')
     );
     
     try {
@@ -303,8 +306,7 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
                 updatedAt: (data.updatedAt as Timestamp)?.toDate(),
             } as RepairOrder;
         });
-        // Sort on client side to avoid complex indexed queries
-        return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        return orders;
     } catch (error: any) {
         if (error.code === 'permission-denied' || error.code === 'failed-precondition') {
             const permissionError = new FirestorePermissionError({

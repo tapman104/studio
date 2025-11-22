@@ -38,8 +38,11 @@ export default function CustomerOrdersPage() {
     }
 
     const fetchOrders = async () => {
-      const userOrders = await getCustomerOrders(user.uid);
-      setOrders(userOrders);
+      // Ensure user.uid is available before calling
+      if (user.uid) {
+        const userOrders = await getCustomerOrders(user.uid);
+        setOrders(userOrders);
+      }
       setLoading(false);
     };
 
