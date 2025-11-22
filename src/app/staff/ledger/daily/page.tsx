@@ -1,0 +1,77 @@
+'use client';
+
+import { Suspense, useMemo } from 'react';
+import { useAuth } from '@/hooks/use-auth';
+import { useDailySummary, useLedger } from '@/hooks/use-finance';
+import { LedgerTable, LedgerTableSkeleton } from '@/components/finance/LedgerTable';
+import { AlertTriangle } from 'lucide-react';
+import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { FinanceSummaryCards, FinanceSummarySkeleton } from '@/components/finance/FinanceSummaryCards';
+
+const PageSkeleton = () => (
+    <div className="space-y-6 animate-pulse">
+         <div>
+            <div className="h-8 bg-muted rounded w-1/2 mb-2"></div>
+            <div className="h-5 bg-muted rounded w-1/3"></div>
+        </div>
+        <FinanceSummarySkeleton />
+        <LedgerTableSkeleton />
+    </div>
+);
+
+const ErrorState = ({ message, onRetry }: { message: string, onRetry: () => void }) => (
+    <div className="flex flex-col items-center justify-center h-full text-center py-12 bg-card rounded-lg">
+        <AlertTriangle className="w-12 h-12 text-destructive" />
+        <h3 className="mt-4 text-xl font-semibold">An Error Occurred</h3>
+        <p className="mt-2 text-muted-foreground">{message}</p>
+        <Button onClick={onRetry} variant="outline" className="mt-6">Retry</Button>
+    </div>
+);
+
+function DailyLedgerContent({ staffId }: { staffId: string }) {
+    const today = useMemo(() => new Date(), []);
+    const { summary, loading: summaryLoading, error: summaryError } = useDailySummary(staffId, today);
+    const { entries, loading: entriesLoading, error: entriesError } = useLedger(staffId, today);
+
+    const isLoading = summaryLoading || entriesLoading;
+    const error = summaryError || entriesError;
+
+    if (error) {
+        let errorMessage = "An unknown error occurred.";
+        if (summaryError) errorMessage = "Failed to load daily summary.";
+        if (entriesError) errorMessage = "Failed to load ledger entries.";
+        return <ErrorState message={errorMessage} onRetry={() => window.location.reload()} />;
+    }
+    
+    return (
+        <div className="space-y-6">
+             <div>
+                <h1 className="text-3xl font-bold tracking-tight font-headline">Daily Ledger</h1>
+                <p className="text-muted-foreground">
+                    Detailed transaction list for {format(today, 'MMMM do, yyyy')}
+                </p>
+            </div>
+
+            <FinanceSummaryCards summary={summary} isLoading={isLoading} />
+           
+            {isLoading ? <LedgerTableSkeleton /> : 
+                <Suspense fallback={<LedgerTableSkeleton />}>
+                    <LedgerTable entries={entries || []} staffId={staffId} isDayClosed={summary?.isClosed || false} />
+                </Suspense>
+            }
+        </div>
+    );
+}
+
+export default function DailyLedgerPage() {
+    const { user, loading: authLoading } = useAuth();
+    const staffId = user?.uid;
+    
+    if (authLoading || !staffId) {
+        return <PageSkeleton />;
+    }
+    
+    return <DailyLedgerContent staffId={staffId} />;
+}

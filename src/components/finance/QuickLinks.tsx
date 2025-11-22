@@ -29,13 +29,13 @@ type QuickLinksProps = {
 
 export function QuickLinks({ staffId, onExport, onPrint }: QuickLinksProps) {
   const links: QuickLinkItem[] = [
-    { href: `/staff/finance/reports`, label: 'Reports', icon: LineChart },
-    { href: `/staff/finance/transactions`, label: 'Transactions', icon: BookText },
-    { href: `/staff/finance/credit-book`, label: 'Credit Book', icon: BookUser, disabled: true },
-    { href: `/staff/finance/supplier-dues`, label: 'Supplier Dues', icon: Package, disabled: true },
+    { href: `/staff/ledger/reports`, label: 'Reports', icon: LineChart },
+    { href: `/staff/ledger/transactions`, label: 'Transactions', icon: BookText },
+    { href: `/staff/ledger/credit-book`, label: 'Credit Book', icon: BookUser, disabled: true },
+    { href: `/staff/ledger/supplier-dues`, label: 'Supplier Dues', icon: Package, disabled: true },
     { action: onExport, label: 'Export', icon: Download },
     { action: onPrint, label: 'Print Slip', icon: Printer },
-    { href: `/staff/finance/settings`, label: 'Settings', icon: Settings, disabled: true },
+    { href: `/staff/ledger/settings`, label: 'Settings', icon: Settings, disabled: true },
   ];
 
   const renderLink = (link: QuickLinkItem) => {

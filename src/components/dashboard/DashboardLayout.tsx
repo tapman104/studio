@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -47,12 +46,12 @@ const navLinks: NavLink[] = [
   { href: '/admin/profile', label: 'Profile', icon: User, roles: ['admin'], section: 'admin' },
   
   // Staff Menu
-  { href: '/staff/finance', label: 'Finance Dashboard', icon: Banknote, roles: ['staff', 'admin'], section: 'staff' },
-  { href: '/staff/finance/ledger', label: 'Ledger', icon: BookText, roles: ['staff', 'admin'], section: 'staff' },
-  { href: '/staff/finance/reports', label: 'Reports', icon: LineChart, roles: ['staff', 'admin'], section: 'staff' },
-  { href: '/staff/finance/transactions', label: 'Transactions', icon: History, roles: ['staff', 'admin'], section: 'staff' },
-  { href: '/staff/finance/credit-book', label: 'Credit Book', icon: BookCopy, roles: ['staff', 'admin'], section: 'staff' },
-  { href: '/staff/finance/supplier-dues', label: 'Supplier Dues', icon: Package, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/ledger', label: 'Ledger Dashboard', icon: Banknote, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/ledger/daily', label: 'Daily Ledger', icon: BookText, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/ledger/reports', label: 'Reports', icon: LineChart, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/ledger/transactions', label: 'Transactions', icon: History, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/ledger/credit-book', label: 'Credit Book', icon: BookCopy, roles: ['staff', 'admin'], section: 'staff' },
+  { href: '/staff/ledger/supplier-dues', label: 'Supplier Dues', icon: Package, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/orders', label: 'Manage Orders', icon: FolderKanban, roles: ['staff', 'admin'], section: 'staff' },
   { href: '/staff/profile', label: 'Profile', icon: User, roles: ['staff'], section: 'common' },
 
@@ -91,7 +90,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     // Special handling for profile link to route to correct sub-path
     const actualPath = link.href.endsWith('/profile') ? `/${user?.role}/profile` : link.href;
     // Exact match for the dashboard, startsWith for sub-pages
-    const isActive = pathname === actualPath || (pathname.startsWith(actualPath) && actualPath !== '/staff/finance');
+    const isActive = pathname === actualPath || (pathname.startsWith(actualPath) && !['/staff/ledger'].includes(actualPath));
     
     return (
       <Link
@@ -215,5 +214,3 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     </div>
   );
 }
-
-    
