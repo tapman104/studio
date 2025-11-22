@@ -61,7 +61,7 @@ service cloud.firestore {
         allow update: if isStaff() || 
                        (isOwner(resource.data.userId) && request.resource.data.status == 'cancelled');
 
-        // DELETE: Soft delete only, only by admin.
+        // DELETE: Soft delete only, controlled by `isDeleted` field. No hard deletes.
         allow delete: if false; 
     }
     
