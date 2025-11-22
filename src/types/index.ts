@@ -1,4 +1,3 @@
-
 import type { User as FirebaseUser } from 'firebase/auth';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -119,6 +118,15 @@ export type DailySummary = {
     isClosed: boolean;
     createdAt: Timestamp;
     updatedAt: Timestamp;
+
+    // Derived fields for UI
+    openingBalance?: number;
+    todayProfit?: number;
+    todayExpense?: number;
+    todayNet?: number;
+    cash?: number;
+    online?: number;
+    credit?: number;
 };
 
 export type AggregatedSummary = {

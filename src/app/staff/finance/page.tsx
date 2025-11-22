@@ -4,7 +4,6 @@ import { Suspense, useMemo, useRef } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useDailySummary, useLedger } from '@/hooks/use-finance';
 import { QuickEntry } from '@/components/finance/QuickEntry';
-import { StatCard, StatCardSkeleton } from '@/components/finance/StatCard';
 import { DayClose } from '@/components/finance/DayClose';
 import { AlertTriangle } from 'lucide-react';
 import { exportToCsv, normalizeToJSDate } from '@/lib/utils';
@@ -14,17 +13,14 @@ import dynamic from 'next/dynamic';
 import { DailyChartsSkeleton } from '@/components/finance/charts/DailyCharts';
 import { LedgerTable, LedgerTableSkeleton } from '@/components/finance/LedgerTable';
 import { ThermalPrint } from '@/components/finance/ThermalPrint';
+import { Skeleton } from '@/components/ui/skeleton';
+import { FinanceSummaryCards, FinanceSummarySkeleton } from '@/components/finance/FinanceSummaryCards';
 
 const DailyCharts = dynamic(() => import('@/components/finance/charts/DailyCharts').then(mod => mod.DailyCharts), {
     ssr: false,
     loading: () => <DailyChartsSkeleton />,
 });
 
-const MiniDashboardSkeleton = () => (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-        {[...Array(7)].map((_, i) => <StatCardSkeleton key={i} className="h-28" />)}
-    </div>
-);
 
 const PageSkeleton = () => (
     <div className="space-y-6 animate-pulse">
@@ -36,7 +32,7 @@ const PageSkeleton = () => (
              <div className="h-9 w-24 bg-muted rounded-md shrink-0"></div>
         </div>
         <div className="h-10 w-full bg-muted rounded-lg"></div>
-        <MiniDashboardSkeleton />
+        <FinanceSummarySkeleton />
         <DailyChartsSkeleton />
         <LedgerTableSkeleton />
     </div>
@@ -50,9 +46,7 @@ const ErrorState = ({ message }: { message: string }) => (
     </div>
 );
 
-function FinanceDashboardContent() {
-    const { user } = useAuth();
-    const staffId = user!.uid;
+function FinanceDashboardContent({ staffId }: { staffId: string }) {
     const today = useMemo(() => new Date(), []);
     const printAreaRef = useRef<HTMLDivElement>(null);
 
@@ -89,24 +83,6 @@ function FinanceDashboardContent() {
 
     if (error) return <ErrorState message={error.message} />;
 
-    const safeSummary = useMemo(() => summary ?? {
-        id: '',
-        date: today,
-        oldBalance: 0,
-        closingBalance: 0,
-        profit: 0,
-        expense: 0,
-        onlineTotal: 0,
-        offlineTotal: 0,
-        todaysBalance: 0,
-        creditReceived: 0,
-        creditGiven: 0,
-        cashierBreakdown: {},
-        isClosed: false,
-        createdAt: today,
-        updatedAt: today,
-    }, [summary, today]);
-
     return (
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -125,17 +101,7 @@ function FinanceDashboardContent() {
 
             <QuickEntry staffId={staffId!} />
             
-            { isLoading ? <MiniDashboardSkeleton /> :
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
-                    <StatCard label="Closing Balance" value={safeSummary.closingBalance} color="balance" className="xl:col-span-2" />
-                    <StatCard label="Today's Profit" value={safeSummary.profit} color="profit" />
-                    <StatCard label="Today's Expense" value={safeSummary.expense} color="expense" />
-                    <StatCard label="Online" value={safeSummary.onlineTotal} color="online" />
-                    <StatCard label="Cash" value={safeSummary.offlineTotal} color="offline" />
-                    <StatCard label="Today's Net" value={safeSummary.todaysBalance} color="balance" />
-                </div>
-            }
-
+            <FinanceSummaryCards summary={summary} isLoading={isLoading} />
 
             <Suspense fallback={<DailyChartsSkeleton />}>
                {!isLoading && summary && <DailyCharts summary={summary} />}
@@ -143,7 +109,7 @@ function FinanceDashboardContent() {
 
             {isLoading ? <LedgerTableSkeleton /> : 
                 <Suspense fallback={<LedgerTableSkeleton />}>
-                    <LedgerTable entries={entries || []} staffId={staffId!} isDayClosed={safeSummary.isClosed} />
+                    <LedgerTable entries={entries || []} staffId={staffId!} isDayClosed={summary?.isClosed || false} />
                 </Suspense>
             }
 
@@ -158,10 +124,11 @@ function FinanceDashboardContent() {
 
 export default function FinanceDashboard() {
     const { user, loading: authLoading } = useAuth();
-    
-    if (authLoading || !user?.uid) {
+    const staffId = user?.uid;
+
+    if (authLoading || !staffId) {
         return <PageSkeleton />;
     }
 
-    return <FinanceDashboardContent />;
+    return <FinanceDashboardContent staffId={staffId} />;
 }

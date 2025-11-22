@@ -3,18 +3,12 @@
 import { Suspense, useMemo } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useDailySummary, useLedger } from '@/hooks/use-finance';
-import { StatCard, StatCardSkeleton } from '@/components/finance/StatCard';
 import { LedgerTable, LedgerTableSkeleton } from '@/components/finance/LedgerTable';
 import { AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-
-const MiniDashboardSkeleton = () => (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
-        {[...Array(6)].map((_, i) => <StatCardSkeleton key={i} />)}
-    </div>
-);
+import { FinanceSummaryCards, FinanceSummarySkeleton } from '@/components/finance/FinanceSummaryCards';
 
 const PageSkeleton = () => (
     <div className="space-y-6 animate-pulse">
@@ -22,7 +16,7 @@ const PageSkeleton = () => (
             <div className="h-8 bg-muted rounded w-1/2 mb-2"></div>
             <div className="h-5 bg-muted rounded w-1/3"></div>
         </div>
-        <MiniDashboardSkeleton />
+        <FinanceSummarySkeleton />
         <LedgerTableSkeleton />
     </div>
 );
@@ -36,10 +30,7 @@ const ErrorState = ({ message, onRetry }: { message: string, onRetry: () => void
     </div>
 );
 
-function LedgerPageContent() {
-    const { user } = useAuth();
-    const staffId = user!.uid;
-    
+function LedgerPageContent({ staffId }: { staffId: string }) {
     const today = useMemo(() => new Date(), []);
     const { summary, loading: summaryLoading, error: summaryError } = useDailySummary(staffId, today);
     const { entries, loading: entriesLoading, error: entriesError } = useLedger(staffId, today);
@@ -54,8 +45,6 @@ function LedgerPageContent() {
         return <ErrorState message={errorMessage} onRetry={() => window.location.reload()} />;
     }
     
-    const safeSummary = useMemo(() => summary ?? { profit: 0, expense: 0, offlineTotal: 0, onlineTotal: 0, creditGiven: 0, closingBalance: 0, isClosed: false }, [summary]);
-
     return (
         <div className="space-y-6">
              <div>
@@ -65,20 +54,11 @@ function LedgerPageContent() {
                 </p>
             </div>
 
-            {isLoading ? <MiniDashboardSkeleton /> :
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                    <StatCard label="Today's Profit" value={safeSummary.profit} color="profit" />
-                    <StatCard label="Today's Expense" value={safeSummary.expense} color="expense" />
-                    <StatCard label="Cash" value={safeSummary.offlineTotal} color="offline" />
-                    <StatCard label="Online" value={safeSummary.onlineTotal} color="online" />
-                    <StatCard label="Credit" value={safeSummary.creditGiven} color="credit" />
-                    <StatCard label="Closing Balance" value={safeSummary.closingBalance} color="balance" />
-                </div>
-            }
+            <FinanceSummaryCards summary={summary} isLoading={isLoading} />
            
             {isLoading ? <LedgerTableSkeleton /> : 
                 <Suspense fallback={<LedgerTableSkeleton />}>
-                    <LedgerTable entries={entries || []} staffId={staffId} isDayClosed={safeSummary.isClosed} />
+                    <LedgerTable entries={entries || []} staffId={staffId} isDayClosed={summary?.isClosed || false} />
                 </Suspense>
             }
         </div>
@@ -87,10 +67,11 @@ function LedgerPageContent() {
 
 export default function LedgerPage() {
     const { user, loading: authLoading } = useAuth();
+    const staffId = user?.uid;
     
-    if (authLoading || !user?.uid) {
+    if (authLoading || !staffId) {
         return <PageSkeleton />;
     }
     
-    return <LedgerPageContent />;
+    return <LedgerPageContent staffId={staffId} />;
 }
