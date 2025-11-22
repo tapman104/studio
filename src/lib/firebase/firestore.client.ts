@@ -292,8 +292,7 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
 
     const ordersQuery = query(
         collection(db, 'repairOrders'), 
-        where('userId', '==', customerId),
-        orderBy('createdAt', 'desc')
+        where('userId', '==', customerId)
     );
     
     try {
@@ -308,7 +307,8 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
                 updatedAt: (data.updatedAt as Timestamp)?.toDate(),
             } as RepairOrder;
         });
-        return orders;
+        // Sort on the client-side
+        return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error: any) {
         if (error.code === 'permission-denied' || error.code === 'failed-precondition') {
             const permissionError = new FirestorePermissionError({
@@ -316,7 +316,7 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
                 operation: 'list',
             });
             errorEmitter.emit('permission-error', permissionError);
-            console.error("getCustomerOrders failed. This is likely due to a missing Firestore index. Please check the browser console for a link to create it.", error);
+            console.error("getCustomerOrders failed due to permissions. Ensure security rules and indexes are correct.", error);
         }
         return [];
     }
