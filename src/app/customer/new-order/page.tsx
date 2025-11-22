@@ -26,6 +26,7 @@ import { Loader2, CalendarIcon, Upload } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { PageSkeleton } from '@/components/dashboard/PageSkeleton';
+import { Label } from '@/components/ui/label';
 
 const formSchema = z.object({
   deviceType: z.string().min(1, 'Please select a device type.'),
@@ -188,5 +189,4 @@ export default function NewRepairRequestPage() {
     </div>
   );
 }
-
     
