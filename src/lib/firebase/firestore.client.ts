@@ -206,13 +206,16 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
     logActivity({ action: 'order-create', status: 'success', details: { serviceId: order.serviceId } });
 };
 
-export const getOrders = async (options?: { assignedStaffId?: string }): Promise<RepairOrder[]> => {
+export const getOrders = async (options?: { active?: boolean }): Promise<RepairOrder[]> => {
     const ordersCol = collection(db, 'repairOrders');
-    let q = query(ordersCol, where('status', 'not-in', ['completed', 'cancelled']));
+    let q = query(ordersCol);
 
-    if (options?.assignedStaffId) {
-        q = query(q, where('assignedStaffId', '==', options.assignedStaffId));
+    if (options?.active) {
+        q = query(q, where('status', 'not-in', ['completed', 'cancelled']));
     }
+    
+    // Always order by creation date
+    q = query(q, orderBy('createdAt', 'desc'));
     
     const orderSnapshot = await getDocs(q);
     
@@ -221,6 +224,9 @@ export const getOrders = async (options?: { assignedStaffId?: string }): Promise
         return {
             id: doc.id,
             ...data,
+            // Ensure Timestamps are converted to Dates for client-side use
+            createdAt: (data.createdAt as Timestamp)?.toDate(),
+            updatedAt: (data.updatedAt as Timestamp)?.toDate(),
         } as RepairOrder;
     });
 };
@@ -287,9 +293,18 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
     
     try {
         const orderSnapshot = await getDocs(ordersQuery);
-        const orders = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RepairOrder));
-        // Sort on client side
-        return orders.sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis());
+        const orders = orderSnapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+                // Ensure Timestamps are converted to Dates for client-side use
+                createdAt: (data.createdAt as Timestamp)?.toDate(),
+                updatedAt: (data.updatedAt as Timestamp)?.toDate(),
+            } as RepairOrder;
+        });
+        // Sort on client side to avoid complex indexed queries
+        return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     } catch (error: any) {
         if (error.code === 'permission-denied' || error.code === 'failed-precondition') {
             const permissionError = new FirestorePermissionError({

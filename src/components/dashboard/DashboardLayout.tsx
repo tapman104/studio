@@ -1,3 +1,4 @@
+
 'use client';
 
 import React from 'react';
@@ -19,7 +20,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
-import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, Activity as ActivityIcon, LineChart, Banknote, ChevronRight, BookText } from 'lucide-react';
+import { Smartphone, LayoutDashboard, Menu, Package, FolderKanban, Users, User, Bug, Home, Shield, PanelLeft, History, BookCopy, CreditCard, Settings, Activity as ActivityIcon, LineChart, Banknote, ChevronRight, BookText, LogOut } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LogoutButton } from './LogoutButton';
 import { Separator } from '@/components/ui/separator';
@@ -43,7 +44,6 @@ const navLinks: NavLink[] = [
   { href: '/admin/activity', label: 'Activity Log', icon: ActivityIcon, roles: ['admin'], section: 'admin' },
   { href: '/admin/debug-user', label: 'User Debug', icon: Bug, roles: ['admin'], section: 'admin' },
   { href: '/admin/settings', label: 'Settings', icon: Settings, roles: ['admin'], section: 'admin' },
-  { href: '/admin/profile', label: 'Profile', icon: User, roles: ['admin'], section: 'admin' },
   
   // Staff Menu
   { href: '/staff/ledger', label: 'Ledger Dashboard', icon: Banknote, roles: ['staff', 'admin'], section: 'staff' },
@@ -90,7 +90,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     // Special handling for profile link to route to correct sub-path
     const actualPath = link.href.endsWith('/profile') ? `/${user?.role}/profile` : link.href;
     // Exact match for the dashboard, startsWith for sub-pages
-    const isActive = pathname === actualPath || (pathname.startsWith(actualPath) && !['/staff/ledger'].includes(actualPath));
+    const isActive = pathname === actualPath || (pathname.startsWith(actualPath) && actualPath !== `/${user?.role}`);
     
     return (
       <Link
@@ -150,6 +150,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <Home className="h-4 w-4" />
                 Back to site
             </Link>
+             <LogoutButton />
         </div>
       </div>
     );

@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import {
@@ -25,6 +26,7 @@ import type { DailySummary, LedgerEntry, Transaction } from '@/types';
 import { format, startOfDay, endOfDay } from 'date-fns';
 import { errorEmitter } from '@/lib/firebase/error-emitter';
 import { FirestorePermissionError } from '@/lib/firebase/errors';
+import { normalizeToJSDate } from '@/lib/utils';
 
 // Hook to get a single daily summary
 export function useDailySummary(staffId: string | undefined, date: Date) {
@@ -45,11 +47,14 @@ export function useDailySummary(staffId: string | undefined, date: Date) {
       (doc) => {
         if (doc.exists()) {
           const data = doc.data();
-          setSummary({ 
-              id: doc.id,
-              ...data,
-              date: (data.date as Timestamp).toDate(),
-            } as DailySummary);
+          const summaryDate = normalizeToJSDate(data.date);
+          if (summaryDate) {
+             setSummary({ 
+                id: doc.id,
+                ...data,
+                date: summaryDate,
+              } as DailySummary);
+          }
         } else {
           setSummary(null);
         }

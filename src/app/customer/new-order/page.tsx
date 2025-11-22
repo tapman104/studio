@@ -33,7 +33,7 @@ const formSchema = z.object({
   deviceBrand: z.string().min(2, 'Brand is required.'),
   deviceModel: z.string().min(2, 'Model is required.'),
   category: z.enum(['hardware', 'software', 'other']),
-  issueDescription: z.string().min(1, 'Please describe the issue.'),
+  issueDescription: z.string(),
   preferredDate: z.date({
     required_error: 'A preferred date is required.',
   }),
