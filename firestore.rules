@@ -71,7 +71,7 @@ service cloud.firestore {
         // Logs are append-only. Only staff can create them. Read access for staff or the order owner.
         allow create: if isStaff();
         allow get: if isStaff() || (isSignedIn() && get(/databases/$(database)/documents/repairOrders/$(resource.data.orderId)).data.userId == request.auth.uid);
-        allow list: if isStaff() || (isSignedIn() && request.query.where.orderId == get(/databases/$(database)/documents/users/$(request.auth.uid)/orders).id);
+        allow list: if isStaff();
         allow update, delete: if false;
     }
 
