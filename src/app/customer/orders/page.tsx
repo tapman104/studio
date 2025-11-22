@@ -29,23 +29,28 @@ export default function CustomerOrdersPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // **FIX**: The primary guard. Do not proceed until authentication is resolved AND we have a user with a UID.
+    // First effect: Handles redirection based on auth state.
+    if (!authLoading && !user) {
+      router.replace('/login');
+    }
+  }, [authLoading, user, router]);
+
+  useEffect(() => {
+    // Second effect: Fetches data only when the user is authenticated.
     if (authLoading || !user?.uid) {
-      // If auth is still loading, or if there's no user, we wait.
-      // The loading skeleton will be displayed.
+      // If auth is loading, or if there's no user or user.uid, we wait.
       return;
     }
 
     const fetchOrders = async () => {
       setLoading(true);
-      // Now we are certain user.uid is available.
       const userOrders = await getCustomerOrders(user.uid);
       setOrders(userOrders);
       setLoading(false);
     };
 
     fetchOrders();
-  }, [user, authLoading, router]);
+  }, [authLoading, user]); // Depend only on auth state and user object
 
 
   // Show skeleton while auth is loading or initial data fetch is in progress
@@ -53,9 +58,9 @@ export default function CustomerOrdersPage() {
     return <OrdersPageSkeleton />;
   }
 
-  // If auth is done and we still have no user, redirect. This is a fallback.
+  // If auth is done and we still have no user, the first useEffect will have already initiated a redirect.
+  // We can show the skeleton while that redirect is in-flight.
   if (!user) {
-    router.replace('/login');
     return <OrdersPageSkeleton />;
   }
 
