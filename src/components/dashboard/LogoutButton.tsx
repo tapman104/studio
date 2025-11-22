@@ -1,14 +1,13 @@
-
 'use client';
 
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase/config';
 import { useToast } from '@/hooks/use-toast';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { logActivity } from '@/lib/firebase/firestore.client';
+import { Button } from '../ui/button';
 
 export function LogoutButton() {
   const router = useRouter();
@@ -35,9 +34,12 @@ export function LogoutButton() {
   };
 
   return (
-    <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
-      <LogOut className="mr-2 h-4 w-4" />
-      <span>Log out</span>
-    </DropdownMenuItem>
+    <button
+        onClick={handleLogout}
+        className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary w-full text-left"
+      >
+        <LogOut className="h-4 w-4" />
+        <span>Log out</span>
+      </button>
   );
 }
