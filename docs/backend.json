@@ -8,7 +8,7 @@
       "properties": {
         "uid": { "type": "string", "description": "The user's unique ID." },
         "email": { "type": "string", "format": "email", "description": "The user's email address." },
-        "name": { "type": "string", "description": "The user's full name." },
+        "displayName": { "type": "string", "description": "The user's full name." },
         "photoURL": { "type": "string", "format": "uri", "description": "URL for the user's profile picture." },
         "phoneNumber": { "type": "string", "description": "The user's phone number." },
         "role": { "type": "string", "enum": ["customer", "staff", "admin"], "description": "The user's role." },
@@ -34,9 +34,11 @@
       "properties": {
         "name": { "type": "string", "description": "The name of the service." },
         "description": { "type": "string", "description": "A description of the service." },
-        "price": { "type": "number", "description": "The price of the service." }
+        "price": { "type": "number", "description": "The price of the service." },
+        "category": { "type": "string", "enum": ["hardware", "software", "other"], "description": "The category of the service." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp when the service was created." }
       },
-      "required": ["name", "price"]
+      "required": ["name", "price", "category"]
     },
     "RepairOrder": {
         "title": "Repair Order",
@@ -62,7 +64,7 @@
             "paymentStatus": { "type": "string", "enum": ["unpaid", "partial", "paid"] },
             "paymentMode": { "type": "string", "enum": ["cash", "upi", "card", "online_gateway"] },
             "paymentRefId": { "type": "string" },
-_            "paidAt": { "type": "string", "format": "date-time" },
+            "paidAt": { "type": "string", "format": "date-time" },
             "isDeleted": { "type": "boolean" },
             "createdAt": { "type": "string", "format": "date-time" },
             "updatedAt": { "type": "string", "format": "date-time" }
@@ -238,4 +240,3 @@ _            "paidAt": { "type": "string", "format": "date-time" },
   }
 }
 
-    

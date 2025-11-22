@@ -25,6 +25,8 @@ export type Service = {
   name: string;
   description: string;
   price: number;
+  category: 'hardware' | 'software' | 'other';
+  createdAt: Timestamp;
 };
 
 export type Order = {

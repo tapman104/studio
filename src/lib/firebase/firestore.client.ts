@@ -1,3 +1,4 @@
+
 'use client';
 import { doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, where, query, serverTimestamp, orderBy, limit } from 'firebase/firestore';
 import { db, auth } from './config';
@@ -132,19 +133,23 @@ export const updateUserProfile = (uid: string, profileData: Partial<User>) => {
 
 export const getServices = async (): Promise<Service[]> => {
     const servicesCol = collection(db, 'services');
-    const serviceSnapshot = await getDocs(servicesCol);
+    const serviceSnapshot = await getDocs(query(servicesCol, orderBy('createdAt', 'desc')));
     return serviceSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Service));
 };
 
 
 // This function is called from the client
-export const addService = (service: Omit<Service, 'id'>) => {
+export const addService = (service: Omit<Service, 'id' | 'createdAt'>) => {
     const servicesCollection = collection(db, 'services');
-    addDoc(servicesCollection, service).catch(serverError => {
+    const data = {
+        ...service,
+        createdAt: serverTimestamp(),
+    }
+    addDoc(servicesCollection, data).catch(serverError => {
         const permissionError = new FirestorePermissionError({
             path: servicesCollection.path,
             operation: 'create',
-            requestResourceData: service,
+            requestResourceData: data,
         });
         errorEmitter.emit('permission-error', permissionError);
         throw serverError;
@@ -234,7 +239,7 @@ export const updateOrderStatus = (id: string, newStatus: Order['status'], oldSta
 };
 
 // This function is called from the client
-export const updateUserRole = (uid: string, newRole: User['role'], oldRole: User['role']) => {
+export const updateUserRole = (uid: string, newRole: User['role']) => {
     if (!newRole) return Promise.reject("New role cannot be empty.");
     const userDoc = doc(db, 'users', uid);
     return updateDoc(userDoc, { role: newRole }).catch(serverError => {
@@ -447,3 +452,4 @@ export const createRepairOrder = (orderData: Omit<RepairOrder, 'id' | 'createdAt
         throw serverError;
     });
 };
+

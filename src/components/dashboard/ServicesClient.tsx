@@ -1,7 +1,8 @@
+
 'use client';
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState, useEffect } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import {
@@ -25,6 +26,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+  } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { addService, updateService, deleteService } from '@/lib/firebase/firestore.client';
 import type { Service } from '@/types';
@@ -36,7 +44,19 @@ const serviceSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters.'),
   description: z.string().min(10, 'Description must be at least 10 characters.'),
   price: z.coerce.number().min(0, 'Price must be a positive number.'),
+  category: z.enum(['hardware', 'software', 'other'], {
+      required_error: "You need to select a service category."
+  }),
 });
+
+const hardwareIssues = [
+    'Screen Replacement', 'Battery Issue', 'Charging Port', 'Speaker or Microphone Issue',
+    'Camera Issue', 'Motherboard Issue', 'Water Damage', 'No Power / Boot Loop'
+];
+const softwareIssues = [
+    'OS Reinstall', 'FRP Unlock', 'Bootloader Issue', 'Virus Removal', 'Data Recovery',
+    'Slow Performance Fix', 'App Crash Fix', 'UI/OS Failure'
+];
 
 type ServiceDialogProps = {
   service?: Service | null;
@@ -54,8 +74,19 @@ function ServiceDialog({ service, onSuccess }: ServiceDialogProps) {
       name: service?.name || '',
       description: service?.description || '',
       price: service?.price || 0,
+      category: service?.category || undefined,
     },
   });
+
+  const category = useWatch({ control: form.control, name: 'category' });
+
+  useEffect(() => {
+    // Reset name if category changes, unless it's 'other'
+    if (category !== 'other') {
+        form.setValue('name', '');
+    }
+  }, [category, form]);
+
 
   const onSubmit = (values: z.infer<typeof serviceSchema>) => {
     setIsLoading(true);
@@ -92,7 +123,7 @@ function ServiceDialog({ service, onSuccess }: ServiceDialogProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{service ? 'Edit Service' : 'Add New Service'}</DialogTitle>
           <DialogDescription>
@@ -101,17 +132,83 @@ function ServiceDialog({ service, onSuccess }: ServiceDialogProps) {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
-            <FormField
+          <FormField
               control={form.control}
-              name="name"
+              name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl><Input {...field} /></FormControl>
+                  <FormLabel>Category</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="hardware">Mobile Hardware Issue</SelectItem>
+                      <SelectItem value="software">Mobile Software Issue</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
+            {category === 'hardware' && (
+                 <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Hardware Issue</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger><SelectValue placeholder="Select a hardware issue" /></SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {hardwareIssues.map(issue => <SelectItem key={issue} value={issue}>{issue}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
+
+            {category === 'software' && (
+                 <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Software Issue</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger><SelectValue placeholder="Select a software issue" /></SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {softwareIssues.map(issue => <SelectItem key={issue} value={issue}>{issue}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
+
+            {category === 'other' && (
+                <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Custom Issue Name</FormLabel>
+                        <FormControl><Input {...field} placeholder="Enter custom service name" /></FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
+
             <FormField
               control={form.control}
               name="description"
@@ -135,7 +232,7 @@ function ServiceDialog({ service, onSuccess }: ServiceDialogProps) {
               )}
             />
              <DialogFooter>
-                <Button type="submit" disabled={isLoading}>
+                <Button type="submit" disabled={isLoading || !category}>
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {service ? 'Save Changes' : 'Create Service'}
                 </Button>
@@ -180,6 +277,7 @@ export default function ServicesClient({ initialServices }: { initialServices: S
             <TableHeader>
                 <TableRow>
                 <TableHead>Name</TableHead>
+                <TableHead>Category</TableHead>
                 <TableHead className="hidden md:table-cell">Description</TableHead>
                 <TableHead className="text-right">Price</TableHead>
                 <TableHead><span className="sr-only">Actions</span></TableHead>
@@ -189,6 +287,7 @@ export default function ServicesClient({ initialServices }: { initialServices: S
                 {services.map(service => (
                 <TableRow key={service.id}>
                     <TableCell className="font-medium">{service.name}</TableCell>
+                    <TableCell className="capitalize">{service.category}</TableCell>
                     <TableCell className="hidden md:table-cell max-w-sm truncate">{service.description}</TableCell>
                     <TableCell className="text-right">${service.price.toFixed(2)}</TableCell>
                     <TableCell className="text-right">
@@ -223,4 +322,3 @@ export default function ServicesClient({ initialServices }: { initialServices: S
   );
 }
 
-    
