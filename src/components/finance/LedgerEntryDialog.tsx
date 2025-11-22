@@ -1,6 +1,5 @@
-
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -42,9 +41,6 @@ const formSchema = z.object({
   note: z.string().optional(),
   date: z.date(),
   category: z.string().min(1, 'Category is required.'),
-  // simple view fields
-  simpleEntryType: z.enum(['profit', 'expense']).optional(),
-  // advanced view fields
   type: z.enum(['profit', 'expense']),
   paymentType: z.enum(['online', 'offline', 'credit']),
   paymentMethod: z.enum(['cash', 'upi', 'wallet', 'card', 'bank-transfer', 'customer-credit', 'supplier-credit']),
@@ -55,7 +51,6 @@ type LedgerEntryDialogProps = {
   entry?: LedgerEntry | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  // For quick entry
   quickEntryType?: 'profit' | 'expense';
   quickEntryPayment?: { type: PaymentType; method: PaymentMethod };
 };
@@ -68,47 +63,37 @@ export function LedgerEntryDialog({
   quickEntryType,
   quickEntryPayment,
 }: LedgerEntryDialogProps) {
-  const [isSimpleView, setIsSimpleView] = useState(true);
   const { addEntry, updateEntry, loading } = useLedgerActions(staffId);
   const { toast } = useToast();
 
   const isEditMode = !!entry;
 
+  const defaultValues = useMemo(() => ({
+    amount: entry?.amount || 0,
+    note: entry?.note || '',
+    date: entry?.date ? entry.date.toDate() : new Date(),
+    category: entry?.category || '',
+    type: entry?.type || quickEntryType || 'profit',
+    paymentType: entry?.paymentType || quickEntryPayment?.type || 'offline',
+    paymentMethod: entry?.paymentMethod || quickEntryPayment?.method || 'cash',
+  }), [entry, quickEntryType, quickEntryPayment]);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: useMemo(() => {
-        const defaults = {
-            amount: entry?.amount || 0,
-            note: entry?.note || '',
-            date: entry?.date ? entry.date.toDate() : new Date(),
-            category: entry?.category || '',
-            type: entry?.type || quickEntryType || 'profit',
-            paymentType: entry?.paymentType || quickEntryPayment?.type || 'offline',
-            paymentMethod: entry?.paymentMethod || quickEntryPayment?.method || 'cash',
-            simpleEntryType: entry?.type || quickEntryType || 'profit',
-        };
-        // sync simple and advanced fields
-        if(quickEntryType) defaults.type = quickEntryType;
-        if(quickEntryPayment) {
-            defaults.paymentType = quickEntryPayment.type;
-            defaults.paymentMethod = quickEntryPayment.method;
-        }
-        return defaults;
-    }, [entry, quickEntryType, quickEntryPayment])
+    defaultValues,
   });
+
+  useEffect(() => {
+    form.reset(defaultValues);
+  }, [defaultValues, form, open]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      const entryData = {
-        ...values,
-        type: isSimpleView ? values.simpleEntryType! : values.type,
-      };
-
       if (isEditMode) {
-        await updateEntry(entry.id, entryData);
+        await updateEntry(entry.id, values);
         toast({ title: 'Entry Updated' });
       } else {
-        await addEntry(entryData);
+        await addEntry(values);
         toast({ title: 'Entry Added' });
       }
       onOpenChange(false);
@@ -122,15 +107,13 @@ export function LedgerEntryDialog({
     }
   };
 
-  const paymentType = form.watch('paymentType');
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Edit' : 'Create New'} Ledger Entry</DialogTitle>
           <DialogDescription>
-            Record a financial transaction. Switch to Advanced for double-entry mode.
+            Record a financial transaction. All fields are required.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -232,43 +215,37 @@ export function LedgerEntryDialog({
               )}
             />
 
-            {isSimpleView ? (
-                 <FormField
-                    control={form.control}
-                    name="simpleEntryType"
-                    render={({ field }) => (
-                        <FormItem className="space-y-3">
-                        <FormLabel>Transaction Type</FormLabel>
-                        <FormControl>
-                            <RadioGroup
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                            className="flex space-x-1"
-                            >
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl>
-                                <RadioGroupItem value="profit" />
-                                </FormControl>
-                                <FormLabel className="font-normal">Income</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl>
-                                <RadioGroupItem value="expense" />
-                                </FormControl>
-                                <FormLabel className="font-normal">Expense</FormLabel>
-                            </FormItem>
-                            </RadioGroup>
-                        </FormControl>
-                        <FormMessage />
+             <FormField
+                control={form.control}
+                name="type"
+                render={({ field }) => (
+                    <FormItem className="space-y-3">
+                    <FormLabel>Transaction Type</FormLabel>
+                    <FormControl>
+                        <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="flex space-x-2"
+                        >
+                        <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                            <RadioGroupItem value="profit" />
+                            </FormControl>
+                            <FormLabel className="font-normal">Income</FormLabel>
                         </FormItem>
-                    )}
-                />
-            ) : (
-                <>
-                {/* Advanced Fields Here */}
-                </>
-            )}
-
+                        <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                            <RadioGroupItem value="expense" />
+                            </FormControl>
+                            <FormLabel className="font-normal">Expense</FormLabel>
+                        </FormItem>
+                        </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            
             <DialogFooter className="pt-4">
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
               <Button type="submit" disabled={loading}>

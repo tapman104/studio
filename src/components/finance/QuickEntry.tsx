@@ -1,4 +1,3 @@
-
 'use client';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -7,8 +6,6 @@ import {
   ArrowUp,
   CreditCard,
   Landmark,
-  Plus,
-  Wallet,
 } from 'lucide-react';
 import { LedgerEntryDialog } from './LedgerEntryDialog';
 import type { PaymentMethod, PaymentType } from '@/types';
@@ -23,7 +20,7 @@ type QuickEntryButtonProps = {
 };
 
 const QuickEntryButton = ({ label, icon: Icon, onClick, variant = "secondary" }: Omit<QuickEntryButtonProps, 'type' | 'payment'> & { variant?: any }) => (
-  <Button variant={variant} className="h-16 text-base flex-1" onClick={onClick}>
+  <Button variant={variant} className="h-12 text-base flex-1" onClick={onClick}>
     <Icon className="h-5 w-5 mr-2" />
     {label}
   </Button>
@@ -38,26 +35,25 @@ type QuickEntryConfig = {
 }
 
 const buttons: QuickEntryConfig[] = [
-    { label: 'Online ↑', icon: ArrowUp, type: 'profit', payment: { type: 'online', method: 'upi'}, variant: 'default' },
-    { label: 'Cash ↑', icon: ArrowUp, type: 'profit', payment: { type: 'offline', method: 'cash' }, variant: 'default' },
-    { label: 'Credit Sale ↑', icon: CreditCard, type: 'profit', payment: { type: 'credit', method: 'customer-credit'}, variant: 'default' },
-    { label: 'Expense ↓', icon: ArrowDown, type: 'expense', payment: { type: 'offline', method: 'cash'}, variant: 'destructive' },
-    { label: 'Credit Buy ↓', icon: Landmark, type: 'expense', payment: { type: 'credit', method: 'supplier-credit'}, variant: 'destructive' },
-    { label: 'Quick Profit', icon: Plus, type: 'profit', payment: { type: 'offline', method: 'cash'}, variant: 'secondary' },
+    { label: 'Online Sale', icon: ArrowUp, type: 'profit', payment: { type: 'online', method: 'upi'}, variant: 'default' },
+    { label: 'Cash Sale', icon: ArrowUp, type: 'profit', payment: { type: 'offline', method: 'cash' }, variant: 'default' },
+    { label: 'Credit Sale', icon: CreditCard, type: 'profit', payment: { type: 'credit', method: 'customer-credit'}, variant: 'secondary' },
+    { label: 'Cash Expense', icon: ArrowDown, type: 'expense', payment: { type: 'offline', method: 'cash'}, variant: 'destructive' },
+    { label: 'Credit Purchase', icon: Landmark, type: 'expense', payment: { type: 'credit', method: 'supplier-credit'}, variant: 'destructive' },
 ]
 
 export function QuickEntry({ staffId }: { staffId: string }) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [dialogProps, setDialogProps] = useState<Partial<QuickEntryButtonProps>>({});
+  const [dialogProps, setDialogProps] = useState<Partial<Omit<QuickEntryConfig, 'onClick'>>>({});
 
-  const handleButtonClick = (props: QuickEntryButtonProps) => {
+  const handleButtonClick = (props: QuickEntryConfig) => {
     setDialogProps(props);
     setIsDialogOpen(true);
   };
 
   return (
     <>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {buttons.map(btn => (
             <QuickEntryButton
                 key={btn.label}

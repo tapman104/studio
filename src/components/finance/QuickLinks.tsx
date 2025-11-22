@@ -7,18 +7,18 @@ import {
   Package,
   Download,
   Printer,
-  Search,
-  CalendarDays,
   Settings,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 type QuickLinkItem = {
   href?: string;
   label: string;
-  icon: React.ReactNode;
+  icon: React.ElementType;
   action?: () => void;
+  disabled?: boolean;
 };
 
 type QuickLinksProps = {
@@ -29,42 +29,48 @@ type QuickLinksProps = {
 
 export function QuickLinks({ staffId, onExport, onPrint }: QuickLinksProps) {
   const links: QuickLinkItem[] = [
-    { href: `/staff/finance/reports/daily`, label: 'Daily Report', icon: '📊' },
-    { href: `/staff/finance/transactions`, label: 'All Transactions', icon: '📝' },
-    { href: `/staff/finance/credit-book`, label: 'Credit Book', icon: '📒' },
-    { href: `/staff/finance/supplier-dues`, label: 'Supplier Dues', icon: '📦' },
-    { action: onExport, label: 'Export CSV', icon: '📤' },
-    { action: onPrint, label: 'Print Slip', icon: '🖨️' },
-    // { action: () => alert('Search functionality coming soon!'), label: 'Search', icon: '🔍' },
-    { href: `/staff/finance/reports/monthly`, label: 'Monthly Summary', icon: '📅' },
-    { href: `/staff/finance/reports/yearly`, label: 'Yearly Summary', icon: '📅' },
-    { href: `/staff/finance/settings`, label: 'Settings', icon: '⚙️' },
+    { href: `/staff/finance/reports`, label: 'Reports', icon: LineChart },
+    { href: `/staff/finance/transactions`, label: 'Transactions', icon: BookText },
+    { href: `/staff/finance/credit-book`, label: 'Credit Book', icon: BookUser, disabled: true },
+    { href: `/staff/finance/supplier-dues`, label: 'Supplier Dues', icon: Package, disabled: true },
+    { action: onExport, label: 'Export', icon: Download },
+    { action: onPrint, label: 'Print Slip', icon: Printer },
+    { href: `/staff/finance/settings`, label: 'Settings', icon: Settings, disabled: true },
   ];
 
   const renderLink = (link: QuickLinkItem) => {
     const content = (
       <>
-        {link.icon}
+        <link.icon className="h-4 w-4" />
         <span className="ml-2">{link.label}</span>
       </>
     );
 
-    const commonClasses =
-      'flex items-center justify-center rounded-full h-8 px-4 text-xs font-medium text-gray-300 border border-white/10 bg-slate-800/50 transition-all hover:bg-indigo-600/20 hover:border-indigo-500/50 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/50';
+    const commonClasses = 'flex items-center justify-center rounded-md h-9 px-3 text-sm font-medium transition-colors';
+    
+    if (link.disabled) {
+      return (
+         <Button key={link.label} variant="outline" className={cn(commonClasses)} disabled>
+            {content}
+        </Button>
+      )
+    }
 
     if (link.href) {
       return (
-        <Link href={link.href} key={link.label} className={commonClasses}>
-          {content}
+        <Link href={link.href} key={link.label} passHref>
+             <Button variant="outline" asChild className={cn(commonClasses)}>
+                <a>{content}</a>
+            </Button>
         </Link>
       );
     }
     return (
       <Button
         key={link.label}
-        variant="ghost"
+        variant="outline"
         onClick={link.action}
-        className={commonClasses}
+        className={cn(commonClasses)}
         aria-label={link.label}
       >
         {content}
@@ -74,7 +80,7 @@ export function QuickLinks({ staffId, onExport, onPrint }: QuickLinksProps) {
 
   return (
     <div className="w-full">
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:flex lg:flex-wrap lg:justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         {links.map(renderLink)}
       </div>
     </div>
