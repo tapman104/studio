@@ -285,14 +285,17 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
 };
 
 export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
-    // Guard against running a query with an undefined customerId
+    // **FIX**: The primary guard. Do not construct a query with an undefined customerId.
+    // This prevents an unfiltered collection query from ever being created.
     if (!customerId) {
+        console.warn("getCustomerOrders called without a customerId. Returning empty array.");
         return [];
     }
 
     const ordersQuery = query(
         collection(db, 'repairOrders'), 
-        where('userId', '==', customerId)
+        where('userId', '==', customerId),
+        orderBy('createdAt', 'desc')
     );
     
     try {
@@ -302,13 +305,11 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
             return {
                 id: doc.id,
                 ...data,
-                // Ensure Timestamps are converted to Dates for client-side use
                 createdAt: (data.createdAt as Timestamp)?.toDate(),
                 updatedAt: (data.updatedAt as Timestamp)?.toDate(),
             } as RepairOrder;
         });
-        // Sort on the client-side
-        return orders.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        return orders;
     } catch (error: any) {
         if (error.code === 'permission-denied' || error.code === 'failed-precondition') {
             const permissionError = new FirestorePermissionError({
@@ -317,7 +318,10 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
             });
             errorEmitter.emit('permission-error', permissionError);
             console.error("getCustomerOrders failed due to permissions. Ensure security rules and indexes are correct.", error);
+        } else {
+            console.error("An unexpected error occurred in getCustomerOrders:", error);
         }
+        // Return an empty array on any error to prevent app crashes.
         return [];
     }
 };
