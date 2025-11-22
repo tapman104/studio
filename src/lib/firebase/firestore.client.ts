@@ -208,11 +208,13 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
 
 export const getOrders = async (options?: { active?: boolean }): Promise<RepairOrder[]> => {
     const ordersCol = collection(db, 'repairOrders');
-    let q = query(ordersCol, orderBy('createdAt', 'desc'));
+    let q = query(ordersCol);
 
     if (options?.active) {
         q = query(q, where('status', 'not-in', ['completed', 'cancelled']));
     }
+
+    q = query(q, orderBy('createdAt', 'desc'));
     
     const orderSnapshot = await getDocs(q);
     
