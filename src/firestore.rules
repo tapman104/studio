@@ -62,13 +62,16 @@ service cloud.firestore {
     
     // --- REPAIR WORKFLOW RULES ---
     match /repairOrders/{orderId} {
-        // GET: Staff/Admins can read any single order. Users can only read their own.
+        // GET (Reading a single document):
+        // A user can get a specific document if they are staff OR if they are the owner of that document.
         allow get: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid);
         
-        // LIST: Staff/Admins can list all orders. Customers can ONLY list orders filtered by their own userId.
+        // LIST (Querying the collection):
+        // Staff can list all orders. Customers can ONLY list orders if their query includes
+        // a `where` clause filtering by their own userId. This is the key fix.
         allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
 
-        // CREATE: Any signed-in user can create a request for themselves.
+        // CREATE: A signed-in user can create a request for themselves.
         allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
 
         // UPDATE: Staff/Admins can update any order. Users have limited update rights (e.g., cancelling a pending order).

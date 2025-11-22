@@ -28,15 +28,15 @@ export default function CustomerOrdersPage() {
   const [orders, setOrders] = useState<RepairOrder[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // First effect: Handles redirection based on auth state.
   useEffect(() => {
-    // First effect: Handles redirection based on auth state.
     if (!authLoading && !user) {
       router.replace('/login');
     }
   }, [authLoading, user, router]);
 
+  // Second effect: Fetches data only when the user is authenticated.
   useEffect(() => {
-    // Second effect: Fetches data only when the user is authenticated.
     if (authLoading || !user?.uid) {
       // If auth is loading, or if there's no user or user.uid, we wait.
       return;
@@ -54,7 +54,7 @@ export default function CustomerOrdersPage() {
 
 
   // Show skeleton while auth is loading or initial data fetch is in progress
-  if (loading || authLoading) {
+  if (authLoading || loading) {
     return <OrdersPageSkeleton />;
   }
 
