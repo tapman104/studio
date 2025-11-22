@@ -274,11 +274,15 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
 };
 
 export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
-    const ordersQuery = query(collection(db, 'repairOrders'), where('userId', '==', customerId), orderBy('createdAt', 'desc'));
+    // The query fails if we include orderBy, because a composite index is required.
+    // For a customer's own orders, sorting on the client is acceptable.
+    const ordersQuery = query(collection(db, 'repairOrders'), where('userId', '==', customerId));
     
     try {
         const orderSnapshot = await getDocs(ordersQuery);
-        return orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RepairOrder));
+        const orders = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RepairOrder));
+        // Sort client-side
+        return orders.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
     } catch (error: any) {
         if (error.code === 'permission-denied') {
             const permissionError = new FirestorePermissionError({
@@ -452,4 +456,5 @@ export const createRepairOrder = (orderData: Omit<RepairOrder, 'id' | 'createdAt
         throw serverError;
     });
 };
+
 
