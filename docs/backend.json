@@ -38,6 +38,53 @@
       },
       "required": ["name", "price"]
     },
+    "RepairOrder": {
+        "title": "Repair Order",
+        "description": "A customer's request for device repair.",
+        "type": "object",
+        "properties": {
+            "userId": { "type": "string" },
+            "userName": { "type": "string" },
+            "deviceType": { "type": "string", "enum": ["mobile", "laptop", "tablet", "other"] },
+            "deviceBrand": { "type": "string" },
+            "deviceModel": { "type": "string" },
+            "issueDescription": { "type": "string" },
+            "issuePhotos": { "type": "array", "items": { "type": "string", "format": "uri" } },
+            "preferredDate": { "type": "string", "format": "date" },
+            "scheduledDate": { "type": "string", "format": "date-time" },
+            "status": { "type": "string", "enum": ["pending", "accepted", "scheduled", "in_progress", "ready", "completed", "cancelled", "no_show"] },
+            "assignedStaffId": { "type": "string" },
+            "assignedStaffName": { "type": "string" },
+            "estimatedAmount": { "type": "number" },
+            "finalAmount": { "type": "number" },
+            "discount": { "type": "number" },
+            "tax": { "type": "number" },
+            "paymentStatus": { "type": "string", "enum": ["unpaid", "partial", "paid"] },
+            "paymentMode": { "type": "string", "enum": ["cash", "upi", "card", "online_gateway"] },
+            "paymentRefId": { "type": "string" },
+_            "paidAt": { "type": "string", "format": "date-time" },
+            "isDeleted": { "type": "boolean" },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["userId", "deviceType", "issueDescription", "status", "paymentStatus"]
+    },
+    "RepairOrderLog": {
+        "title": "Repair Order Log",
+        "description": "An audit log entry for a repair order.",
+        "type": "object",
+        "properties": {
+            "orderId": { "type": "string" },
+            "actorId": { "type": "string" },
+            "actorRole": { "type": "string", "enum": ["customer", "staff", "admin", "system"] },
+            "action": { "type": "string" },
+            "fromStatus": { "type": "string" },
+            "toStatus": { "type": "string" },
+            "note": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["orderId", "actorId", "actorRole", "action", "createdAt"]
+    },
     "Order": {
       "title": "Order",
       "description": "A repair order placed by a customer.",
@@ -90,12 +137,13 @@
         "description": "A single financial entry, either profit or expense.",
         "type": "object",
         "properties": {
+            "orderId": { "type": "string" },
             "amount": { "type": "number" },
             "type": { "type": "string", "enum": ["profit", "expense"] },
             "category": { "type": "string" },
             "note": { "type": "string" },
             "paymentType": { "type": "string", "enum": ["online", "offline", "credit"] },
-            "paymentMethod": { "type": "string", "enum": ["cash", "upi", "wallet", "card", "bank-transfer", "customer-credit", "supplier-credit"] },
+            "paymentMethod": { "type": "string", "enum": ["cash", "upi", "wallet", "card", "bank-transfer", "customer-credit", "supplier-credit", "repair_payment"] },
             "customerId": { "type": "string" },
             "supplierId": { "type": "string" },
             "recordedBy": { "type": "string" },
@@ -176,6 +224,8 @@
   "firestore": {
     "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Stores user profile information." },
     "/services/{serviceId}": { "schema": { "$ref": "#/entities/Service" }, "description": "Stores available repair services." },
+    "/repairOrders/{orderId}": { "schema": { "$ref": "#/entities/RepairOrder" }, "description": "Stores customer repair orders and their status." },
+    "/repairOrderLogs/{logId}": { "schema": { "$ref": "#/entities/RepairOrderLog" }, "description": "An audit log of changes to repair orders." },
     "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Stores customer repair orders." },
     "/activity/{activityId}": { "schema": { "$ref": "#/entities/Activity" }, "description": "Stores application activity logs." },
     "/siteConfig/content": { "schema": { "$ref": "#/entities/SiteConfig" }, "description": "Stores all dynamic content for the public website. Expects a single document with ID 'content'." },
@@ -187,3 +237,5 @@
     "/staff/{staffId}/yearly/{YYYY}": { "schema": { "$ref": "#/entities/AggregatedSummary" }, "description": "Auto-calculated yearly financial summaries." }
   }
 }
+
+    

@@ -1,3 +1,4 @@
+
 import type { User as FirebaseUser } from 'firebase/auth';
 import type { Timestamp } from 'firebase/firestore';
 
@@ -63,13 +64,60 @@ export type SiteConfig = {
   footer?: { aboutTitle?: string; aboutDescription?: string; legalTitle?: string; copyrightText?: string; }
 }
 
+// --- REPAIR WORKFLOW TYPES ---
+
+export type RepairStatus = 'pending' | 'accepted' | 'scheduled' | 'in_progress' | 'ready' | 'completed' | 'cancelled' | 'no_show';
+export type PaymentStatus = 'unpaid' | 'partial' | 'paid';
+export type PaymentMode = 'cash' | 'upi' | 'card' | 'online_gateway' | 'repair_payment';
+
+
+export type RepairOrder = {
+    id: string;
+    userId: string;
+    userName: string;
+    deviceType: 'mobile' | 'laptop' | 'tablet' | 'other';
+    deviceBrand: string;
+    deviceModel: string;
+    issueDescription: string;
+    issuePhotos: string[];
+    preferredDate?: Timestamp;
+    scheduledDate?: Timestamp;
+    status: RepairStatus;
+    assignedStaffId?: string;
+    assignedStaffName?: string;
+    estimatedAmount?: number;
+    finalAmount?: number;
+    discount?: number;
+    tax?: number;
+    paymentStatus: PaymentStatus;
+    paymentMode?: PaymentMode;
+    paymentRefId?: string;
+    paidAt?: Timestamp;
+    isDeleted?: boolean;
+    createdAt: Timestamp;
+    updatedAt: Timestamp;
+}
+
+export type RepairOrderLog = {
+    id: string;
+    orderId: string;
+    actorId: string;
+    actorRole: 'customer' | 'staff' | 'admin' | 'system';
+    action: string;
+    fromStatus?: RepairStatus;
+    toStatus?: RepairStatus;
+    note?: string;
+    createdAt: Timestamp;
+}
+
 // --- FINANCE SYSTEM TYPES ---
 
 export type PaymentType = "online" | "offline" | "credit";
-export type PaymentMethod = "cash" | "upi" | "wallet" | "card" | "bank-transfer" | "customer-credit" | "supplier-credit";
+export type PaymentMethod = "cash" | "upi" | "wallet" | "card" | "bank-transfer" | "customer-credit" | "supplier-credit" | "repair_payment";
 
 export type LedgerEntry = {
     id: string;
+    orderId?: string;
     amount: number;
     type: "profit" | "expense";
     category: string;
@@ -144,3 +192,5 @@ export type AggregatedSummary = {
     createdAt: Timestamp;
     updatedAt: Timestamp;
 }
+
+    

@@ -2,7 +2,7 @@
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 import { getWeek, getYear, getMonth, format } from "date-fns";
-import type { LedgerEntry, DailySummary } from "../../src/types";
+import type { LedgerEntry, DailySummary, RepairOrder } from "../../src/types";
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -112,7 +112,7 @@ export const onLedgerEntryWrite = functions.firestore
         const transactionRef = db.collection(`staff/${staffId}/transactions`).doc();
 
         return db.runTransaction(async (transaction) => {
-            let totalDelta: Partial<DailySummary> = {};
+            let totalDelta: Partial<any> = {};
 
             if (after && !before) { // CREATE
                 totalDelta = calculateDelta(after, 1);
@@ -125,15 +125,31 @@ export const onLedgerEntryWrite = functions.firestore
                 const deltaAfter = calculateDelta(after, 1);
 
                 // For updates, we need to manually combine the FieldValue.increment() objects
-                totalDelta = {
-                    profit: admin.firestore.FieldValue.increment((deltaBefore.profit as any)._operand + (deltaAfter.profit as any)._operand),
-                    expense: admin.firestore.FieldValue.increment((deltaBefore.expense as any)._operand + (deltaAfter.expense as any)._operand),
-                    onlineTotal: admin.firestore.FieldValue.increment((deltaBefore.onlineTotal as any)._operand + (deltaAfter.onlineTotal as any)._operand),
-                    offlineTotal: admin.firestore.FieldValue.increment((deltaBefore.offlineTotal as any)._operand + (deltaAfter.offlineTotal as any)._operand),
-                    creditGiven: admin.firestore.FieldValue.increment((deltaBefore.creditGiven as any)._operand + (deltaAfter.creditGiven as any)._operand),
-                    creditReceived: admin.firestore.FieldValue.increment((deltaBefore.creditReceived as any)._operand + (deltaAfter.creditReceived as any)._operand),
-                    todaysBalance: admin.firestore.FieldValue.increment((deltaBefore.todaysBalance as any)._operand + (deltaAfter.todaysBalance as any)._operand),
-                    closingBalance: admin.firestore.FieldValue.increment((deltaBefore.closingBalance as any)._operand + (deltaAfter.closingBalance as any)._operand),
+                 totalDelta = {
+                    profit: admin.firestore.FieldValue.increment(
+                        ((deltaBefore.profit as any)?._operand || 0) + ((deltaAfter.profit as any)?._operand || 0)
+                    ),
+                    expense: admin.firestore.FieldValue.increment(
+                        ((deltaBefore.expense as any)?._operand || 0) + ((deltaAfter.expense as any)?._operand || 0)
+                    ),
+                    onlineTotal: admin.firestore.FieldValue.increment(
+                        ((deltaBefore.onlineTotal as any)?._operand || 0) + ((deltaAfter.onlineTotal as any)?._operand || 0)
+                    ),
+                    offlineTotal: admin.firestore.FieldValue.increment(
+                        ((deltaBefore.offlineTotal as any)?._operand || 0) + ((deltaAfter.offlineTotal as any)?._operand || 0)
+                    ),
+                    creditGiven: admin.firestore.FieldValue.increment(
+                        ((deltaBefore.creditGiven as any)?._operand || 0) + ((deltaAfter.creditGiven as any)?._operand || 0)
+                    ),
+                    creditReceived: admin.firestore.FieldValue.increment(
+                        ((deltaBefore.creditReceived as any)?._operand || 0) + ((deltaAfter.creditReceived as any)?._operand || 0)
+                    ),
+                    todaysBalance: admin.firestore.FieldValue.increment(
+                        ((deltaBefore.todaysBalance as any)?._operand || 0) + ((deltaAfter.todaysBalance as any)?._operand || 0)
+                    ),
+                    closingBalance: admin.firestore.FieldValue.increment(
+                        ((deltaBefore.closingBalance as any)?._operand || 0) + ((deltaAfter.closingBalance as any)?._operand || 0)
+                    ),
                 };
 
                 const combinedCashierDelta: any = {};
@@ -256,3 +272,51 @@ export const onDayClose = functions.firestore
         
         return transaction;
     });
+
+/**
+ * Triggered when a repair order is completed and paid, creating a ledger entry.
+ */
+export const onRepairOrderComplete = functions.firestore
+    .document("/repairOrders/{orderId}")
+    .onUpdate(async (change, context) => {
+        const { orderId } = context.params;
+        const before = change.before.data() as RepairOrder;
+        const after = change.after.data() as RepairOrder;
+
+        // Check if the order has just been completed and paid
+        if (before.status !== 'completed' && after.status === 'completed' && after.paymentStatus === 'paid') {
+            const staffId = after.assignedStaffId;
+            if (!staffId) {
+                functions.logger.error(`Cannot create ledger entry for order ${orderId}: no assignedStaffId.`);
+                return null;
+            }
+
+            const ledgerEntry: Omit<LedgerEntry, "id" | "createdAt" | "updatedAt" | "dayClosed"> = {
+                orderId: orderId,
+                amount: after.finalAmount || 0,
+                type: 'profit',
+                category: 'Repair',
+                note: `Payment for Repair Order: ${after.deviceBrand} ${after.deviceModel}`,
+                paymentType: after.paymentMode === 'online_gateway' ? 'online' : 'offline',
+                paymentMethod: 'repair_payment', // A specific method for clarity
+                recordedBy: staffId,
+                date: admin.firestore.Timestamp.now(),
+            };
+
+            try {
+                const ledgerColRef = db.collection(`staff/${staffId}/ledger`);
+                await ledgerColRef.add({
+                    ...ledgerEntry,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+                    dayClosed: false
+                });
+                functions.logger.log(`Created ledger entry for completed repair order ${orderId}.`);
+            } catch (error) {
+                functions.logger.error(`Failed to create ledger entry for order ${orderId}:`, error);
+            }
+        }
+        return null;
+    });
+
+    
