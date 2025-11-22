@@ -50,8 +50,6 @@ service cloud.firestore {
     
     // --- REPAIR WORKFLOW RULES ---
     match /repairOrders/{orderId} {
-        // **FIX**: Separated `get` and `list` rules for clarity and correctness.
-        
         // GET (Reading a single document):
         // A user can get a specific document if they are staff OR if they are the owner of that document.
         // This rule uses `resource.data` which is correct for single-doc reads.
