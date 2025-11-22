@@ -45,33 +45,25 @@ export function QuickLinks({ staffId, onExport, onPrint }: QuickLinksProps) {
         <span className="ml-2">{link.label}</span>
       </>
     );
-
-    const commonClasses = 'flex items-center justify-center rounded-md h-9 px-3 text-sm font-medium transition-colors';
     
-    if (link.disabled) {
-      return (
-         <Button key={link.label} variant="outline" className={cn(commonClasses)} disabled>
-            {content}
-        </Button>
-      )
-    }
-
     if (link.href) {
-      return (
-        <Link href={link.href} key={link.label} passHref>
-             <Button variant="outline" asChild className={cn(commonClasses)}>
-                <a>{content}</a>
+        return (
+            <Button key={link.label} variant="outline" asChild className="h-9 px-3" disabled={link.disabled}>
+              <Link href={link.href}>
+                {content}
+              </Link>
             </Button>
-        </Link>
-      );
+        );
     }
+    
     return (
       <Button
         key={link.label}
         variant="outline"
         onClick={link.action}
-        className={cn(commonClasses)}
+        className="h-9 px-3"
         aria-label={link.label}
+        disabled={link.disabled}
       >
         {content}
       </Button>
