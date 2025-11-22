@@ -23,6 +23,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { updateDoc, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import { useToast } from '@/hooks/use-toast';
+import { logActivity } from '@/lib/firebase/firestore.client';
+import { useAuth } from '@/hooks/use-auth';
 
 type OrdersClientProps = {
   initialOrders: RepairOrder[];
@@ -32,8 +34,9 @@ type OrdersClientProps = {
 export default function OrdersClient({ initialOrders, userRole }: OrdersClientProps) {
   const [orders, setOrders] = useState(initialOrders);
   const { toast } = useToast();
+  const { user } = useAuth();
 
-  const handleStatusChange = async (orderId: string, newStatus: RepairOrder['status']) => {
+  const handleStatusChange = async (orderId: string, oldStatus: RepairOrder['status'], newStatus: RepairOrder['status']) => {
     const originalOrders = [...orders];
     const orderToUpdate = originalOrders.find(o => o.id === orderId);
     if (!orderToUpdate) return;
@@ -44,6 +47,17 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
     try {
         const orderDoc = doc(db, 'repairOrders', orderId);
         await updateDoc(orderDoc, { status: newStatus });
+        logActivity({
+            action: 'order-status-update',
+            status: 'success',
+            details: {
+                orderId,
+                from: oldStatus,
+                to: newStatus,
+                actorId: user?.uid,
+                actorRole: user?.role,
+            }
+        });
         toast({ title: "Status Updated", description: `Order status changed to ${newStatus}.` });
     } catch (error) {
         setOrders(originalOrders);
@@ -80,7 +94,7 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
             </TableRow>
           </TableHeader>
           <TableBody>
-            {orders.map((order) => (
+            {orders.length > 0 ? orders.map((order) => (
               <TableRow key={order.id}>
                 {userRole !== 'customer' && <TableCell>{order.userName}</TableCell>}
                 <TableCell className="font-medium">{order.deviceBrand} {order.deviceModel}</TableCell>
@@ -90,7 +104,7 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
                 <TableCell>{format(order.createdAt.toDate(), 'PP')}</TableCell>
                 {userRole !== 'customer' && (
                   <TableCell>
-                    <Select onValueChange={(value: RepairOrder['status']) => handleStatusChange(order.id, value)} defaultValue={order.status}>
+                    <Select onValueChange={(value: RepairOrder['status']) => handleStatusChange(order.id, order.status, value)} defaultValue={order.status}>
                       <SelectTrigger className="h-8 w-[140px]">
                         <SelectValue placeholder="Change status" />
                       </SelectTrigger>
@@ -99,7 +113,7 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
                         <SelectItem value="accepted">Accepted</SelectItem>
                         <SelectItem value="scheduled">Scheduled</SelectItem>
                         <SelectItem value="in_progress">In Progress</SelectItem>
-                        <SelectItem value="ready">Ready</SelectItem>
+                        <SelectItem value="ready">Ready for Pickup</SelectItem>
                         <SelectItem value="completed">Completed</SelectItem>
                         <SelectItem value="cancelled">Cancelled</SelectItem>
                         <SelectItem value="no_show">No Show</SelectItem>
@@ -108,15 +122,16 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
                   </TableCell>
                 )}
               </TableRow>
-            ))}
+            )) : (
+                <TableRow>
+                    <TableCell colSpan={userRole !== 'customer' ? 5 : 4} className="h-24 text-center">
+                        No orders found.
+                    </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </CardContent>
-      {orders.length === 0 && (
-          <div className="text-center p-8 text-muted-foreground">
-              No orders found.
-          </div>
-      )}
     </Card>
   );
 }

@@ -23,6 +23,8 @@ export default function StaffOrdersPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        // In a real app, you might apply different filters here for staff vs admin.
+        // For now, both roles will see all orders.
         getOrders().then(orders => {
             setInitialOrders(orders);
             setLoading(false);
