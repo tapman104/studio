@@ -208,14 +208,12 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
 
 export const getOrders = async (options?: { active?: boolean }): Promise<RepairOrder[]> => {
     const ordersCol = collection(db, 'repairOrders');
-    let q = query(ordersCol);
+    let q: any = query(ordersCol, orderBy('createdAt', 'desc'));
 
     if (options?.active) {
         q = query(q, where('status', 'not-in', ['completed', 'cancelled']));
     }
 
-    q = query(q, orderBy('createdAt', 'desc'));
-    
     const orderSnapshot = await getDocs(q);
     
     return orderSnapshot.docs.map(doc => {
@@ -485,3 +483,5 @@ export const createRepairOrder = (orderData: Partial<Omit<RepairOrder, 'id' | 'c
         throw serverError;
     });
 };
+
+    
