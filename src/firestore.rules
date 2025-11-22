@@ -60,6 +60,33 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     
+    // --- REPAIR WORKFLOW RULES ---
+    match /repairOrders/{orderId} {
+        // CREATE: Any signed-in user can create a request for themselves.
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+
+        // READ: Staff/Admins can read any order. Users can only read their own.
+        allow get: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid);
+        
+        // LIST: Staff/Admins can list all orders. Users can only list their own.
+        allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
+
+        // UPDATE: Staff/Admins can update any order. Users have limited update rights (e.g., cancelling a pending order).
+        allow update: if isStaff() || 
+                       (isOwner(resource.data.userId) && request.resource.data.status == 'cancelled');
+
+        // DELETE: Soft delete only, controlled by `isDeleted` field. No hard deletes.
+        allow delete: if false; 
+    }
+    
+    match /repairOrderLogs/{logId} {
+        // Logs are append-only. Only staff can create them. Read access for staff or the order owner.
+        allow create: if isStaff();
+        allow get: if isStaff() || (isSignedIn() && get(/databases/$(database)/documents/repairOrders/$(resource.data.orderId)).data.userId == request.auth.uid);
+        allow list: if isStaff();
+        allow update, delete: if false;
+    }
+
     match /activity/{activityId} {
       allow get, list: if isStaff();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;

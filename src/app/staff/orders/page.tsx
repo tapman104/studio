@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import OrdersClient from '@/components/dashboard/OrdersClient';
@@ -23,8 +24,8 @@ export default function StaffOrdersPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // In a real app, you might apply different filters here for staff vs admin.
-        // For now, both roles will see all orders.
+        // Staff and Admins see active orders by default.
+        // Completed/cancelled orders can be viewed via filtering in a future update.
         getOrders().then(orders => {
             setInitialOrders(orders);
             setLoading(false);

@@ -208,7 +208,8 @@ export const createOrder = (order: Omit<Order, 'id' | 'createdAt'>) => {
 
 export const getOrders = async (): Promise<RepairOrder[]> => {
     const ordersCol = collection(db, 'repairOrders');
-    const q = query(ordersCol, orderBy('createdAt', 'desc'));
+    // Staff/Admins fetch all non-completed/cancelled orders by default for performance.
+    const q = query(ordersCol, where('status', 'not-in', ['completed', 'cancelled']));
     const orderSnapshot = await getDocs(q);
     
     return orderSnapshot.docs.map(doc => {
@@ -275,23 +276,29 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
 
 export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
     // This query MUST match the security rules.
-    // It can ONLY filter by userId. No other 'where' or 'orderBy' clauses are allowed
-    // unless a composite index is created in Firestore.
-    const ordersQuery = query(collection(db, 'repairOrders'), where('userId', '==', customerId));
+    // It can ONLY filter by userId.
+    // An orderBy clause is added, which requires a composite index in Firestore.
+    // Firestore will provide a link in the console to create this index automatically.
+    const ordersQuery = query(
+        collection(db, 'repairOrders'), 
+        where('userId', '==', customerId),
+        orderBy('createdAt', 'desc')
+    );
     
     try {
         const orderSnapshot = await getDocs(ordersQuery);
         const orders = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RepairOrder));
-        
-        // Sorting must be done on the client-side to avoid complex query errors.
-        return orders.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
+        return orders;
     } catch (error: any) {
-        if (error.code === 'permission-denied') {
+        if (error.code === 'permission-denied' || error.code === 'failed-precondition') {
+             // 'failed-precondition' is often thrown when a required index is missing.
             const permissionError = new FirestorePermissionError({
-                path: 'repairOrders',
+                path: `repairOrders where userId == ${customerId}`,
                 operation: 'list',
             });
             errorEmitter.emit('permission-error', permissionError);
+            // Log a more specific error to the console for developers
+            console.error("getCustomerOrders failed. This is likely due to a missing Firestore index. Please check the browser console for a link to create it.", error);
         }
         // Return an empty array on error to prevent crashes in the UI
         return [];
@@ -458,6 +465,3 @@ export const createRepairOrder = (orderData: Omit<RepairOrder, 'id' | 'createdAt
         throw serverError;
     });
 };
-
-
-

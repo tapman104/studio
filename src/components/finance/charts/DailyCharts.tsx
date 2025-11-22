@@ -1,3 +1,4 @@
+
 'use client';
 import { useMemo } from 'react';
 import { DailySummary } from '@/types';
@@ -89,17 +90,21 @@ export function DailyCharts({ summary }: DailyChartsProps) {
           <CardDescription>Breakdown of incoming payments</CardDescription>
         </CardHeader>
         <CardContent className="flex items-center justify-center">
-            <ChartContainer config={CHART_CONFIG_PAYMENT} className="h-64 w-full">
-                <PieChart>
-                <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
-                <Pie data={paymentData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                     {paymentData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.fill} />
-                    ))}
-                </Pie>
-                <ChartLegend content={<ChartLegendContent nameKey="name" />} />
-                </PieChart>
-            </ChartContainer>
+            {paymentData.length > 0 ? (
+                <ChartContainer config={CHART_CONFIG_PAYMENT} className="h-64 w-full">
+                    <PieChart>
+                    <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
+                    <Pie data={paymentData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                        {paymentData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.fill} />
+                        ))}
+                    </Pie>
+                    <ChartLegend content={<ChartLegendContent nameKey="name" />} />
+                    </PieChart>
+                </ChartContainer>
+            ) : (
+                <div className="text-muted-foreground text-center py-10">No payment data for today.</div>
+            )}
         </CardContent>
       </Card>
     </div>
