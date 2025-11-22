@@ -274,14 +274,16 @@ export const setUserDisabledStatus = (uid: string, disabled: boolean) => {
 };
 
 export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
-    // The query fails if we include orderBy, because a composite index is required.
-    // For a customer's own orders, sorting on the client is acceptable.
+    // This query MUST match the security rules.
+    // It can ONLY filter by userId. No other 'where' or 'orderBy' clauses are allowed
+    // unless a composite index is created in Firestore.
     const ordersQuery = query(collection(db, 'repairOrders'), where('userId', '==', customerId));
     
     try {
         const orderSnapshot = await getDocs(ordersQuery);
         const orders = orderSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as RepairOrder));
-        // Sort client-side
+        
+        // Sorting must be done on the client-side to avoid complex query errors.
         return orders.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
     } catch (error: any) {
         if (error.code === 'permission-denied') {
@@ -291,7 +293,7 @@ export const getCustomerOrders = async (customerId: string): Promise<RepairOrder
             });
             errorEmitter.emit('permission-error', permissionError);
         }
-        // Return an empty array on error to prevent crashes
+        // Return an empty array on error to prevent crashes in the UI
         return [];
     }
 };
@@ -456,5 +458,6 @@ export const createRepairOrder = (orderData: Omit<RepairOrder, 'id' | 'createdAt
         throw serverError;
     });
 };
+
 
 
