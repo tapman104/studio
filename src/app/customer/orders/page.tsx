@@ -1,77 +1,136 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import OrdersClient from '@/components/dashboard/OrdersClient';
-import { getCustomerOrders } from '@/lib/firebase/firestore.client';
+import { collection, query, where, onSnapshot, orderBy, Timestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase/config';
 import type { RepairOrder } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
 
-function OrdersPageSkeleton() {
+function OrderHistorySkeleton() {
   return (
-    <div className="space-y-6">
-       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline">My Orders</h1>
-        <p className="text-muted-foreground mb-6">View the status of all your repair orders.</p>
-      </div>
-      <Skeleton className="h-[200px] w-full rounded-lg" />
-    </div>
-  )
-}
-
-
-export default function CustomerOrdersPage() {
-  const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
-  const [orders, setOrders] = useState<RepairOrder[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  // First effect: Handles redirection based on auth state.
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.replace('/login');
-    }
-  }, [authLoading, user, router]);
-
-  // Second effect: Fetches data only when the user is authenticated.
-  useEffect(() => {
-    if (authLoading || !user?.uid) {
-      // If auth is loading, or if there's no user or user.uid, we wait.
-      return;
-    }
-
-    const fetchOrders = async () => {
-      setLoading(true);
-      const userOrders = await getCustomerOrders(user.uid);
-      setOrders(userOrders);
-      setLoading(false);
-    };
-
-    fetchOrders();
-  }, [authLoading, user]); // Depend only on auth state and user object
-
-
-  // Show skeleton while auth is loading or initial data fetch is in progress
-  if (authLoading || loading) {
-    return <OrdersPageSkeleton />;
-  }
-
-  // If auth is done and we still have no user, the first useEffect will have already initiated a redirect.
-  // We can show the skeleton while that redirect is in-flight.
-  if (!user) {
-    return <OrdersPageSkeleton />;
-  }
-
-
-  return (
-    <div>
-      <h1 className="text-3xl font-bold tracking-tight font-headline">My Orders</h1>
-      <p className="text-muted-foreground mb-6">View the status of all your repair orders.</p>
-      <OrdersClient initialOrders={orders} userRole="customer" />
+    <div className="space-y-4">
+      {[...Array(3)].map((_, i) => (
+        <Card key={i}>
+          <CardHeader>
+            <Skeleton className="h-5 w-1/4" />
+            <Skeleton className="h-4 w-1/2" />
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }
 
-    
+function OrderCard({ order }: { order: RepairOrder }) {
+  const getStatusVariant = (status: RepairOrder['status']) => {
+    switch (status) {
+      case 'completed': return 'default';
+      case 'in_progress':
+      case 'scheduled':
+      case 'accepted':
+         return 'secondary';
+      case 'cancelled':
+      case 'no_show':
+        return 'destructive';
+      case 'pending': return 'outline';
+      default: return 'outline';
+    }
+  };
+
+  const toDate = (ts: Timestamp | Date) => (ts instanceof Timestamp ? ts.toDate() : ts);
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex justify-between items-start">
+            <div>
+                <CardTitle className="text-lg">Order #{order.id.substring(0, 8)}</CardTitle>
+                <CardDescription>{order.deviceBrand} {order.deviceModel}</CardDescription>
+            </div>
+            <Badge variant={getStatusVariant(order.status)} className="capitalize">{order.status.replace(/_/g, ' ')}</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        <p><span className="font-semibold">Issue:</span> {order.issueDescription}</p>
+        <div className="text-xs text-muted-foreground flex justify-between">
+            <p>Created: {format(toDate(order.createdAt), 'PPp')}</p>
+            {order.updatedAt && <p>Updated: {format(toDate(order.updatedAt), 'PPp')}</p>}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function OrderHistoryPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const [orders, setOrders] = useState<RepairOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      router.replace('/login');
+      return;
+    }
+
+    setLoading(true);
+    const q = query(
+      collection(db, "repairOrders"),
+      where("userId", "==", user.uid),
+      orderBy("createdAt", "desc")
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const fetchedOrders = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as RepairOrder));
+      setOrders(fetchedOrders);
+      setLoading(false);
+    }, (err) => {
+      console.error("Error fetching orders: ", err);
+      setError("Failed to load your orders. Please try again later.");
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [user, authLoading, router]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight font-headline">Order History</h1>
+        <p className="text-muted-foreground">A real-time view of all your repair orders.</p>
+      </div>
+
+      {loading ? (
+        <OrderHistorySkeleton />
+      ) : error ? (
+        <div className="text-center p-8 border-2 border-dashed rounded-lg">
+          <p className="text-destructive">{error}</p>
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="text-center p-8 border-2 border-dashed rounded-lg">
+          <p className="text-muted-foreground">You don’t have any orders yet.</p>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {orders.map(order => (
+            <OrderCard key={order.id} order={order} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
