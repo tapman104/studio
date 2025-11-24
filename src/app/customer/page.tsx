@@ -1,3 +1,4 @@
+
 'use client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,8 +9,8 @@ import Link from 'next/link';
 export default function CustomerDashboardPage() {
   const quickLinks = [
     { href: '/customer/profile', icon: User, label: 'My Profile' },
-    { href: '/customer/orders', icon: Package, label: 'Order History' },
-    { href: '/customer/transactions', icon: History, label: 'Transactions' },
+    { href: '/customer/orders', icon: History, label: 'Order History' },
+    { href: '/customer/new-order', icon: Package, label: 'New Order' },
     { href: '/customer/credits', icon: CreditCard, label: 'Credits' },
   ];
 

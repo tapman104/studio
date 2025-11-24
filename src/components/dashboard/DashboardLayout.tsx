@@ -57,6 +57,7 @@ const navLinks: NavLink[] = [
 
   // Customer
   { href: '/customer', label: 'My Dashboard', icon: LayoutDashboard, roles: ['customer'], section: 'customer' },
+  { href: '/customer/orders', label: 'Order History', icon: History, roles: ['customer'], section: 'customer'},
   { href: '/customer/new-order', label: 'New Order', icon: Package, roles: ['customer'], section: 'customer' },
   { href: '/customer/transactions', label: 'Transactions', icon: History, roles: ['customer'], section: 'customer' },
   { href: '/customer/credits', label: 'Credits', icon: CreditCard, roles: ['customer'], section: 'customer' },

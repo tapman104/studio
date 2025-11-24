@@ -49,7 +49,13 @@ function OrderCard({ order }: { order: RepairOrder }) {
     }
   };
 
-  const toDate = (ts: Timestamp | Date) => (ts instanceof Timestamp ? ts.toDate() : ts);
+  const toDate = (ts: Timestamp | Date | undefined): Date | null => {
+    if (!ts) return null;
+    return ts instanceof Timestamp ? ts.toDate() : ts;
+  }
+
+  const createdAtDate = toDate(order.createdAt);
+  const updatedAtDate = toDate(order.updatedAt);
 
   return (
     <Card>
@@ -65,8 +71,8 @@ function OrderCard({ order }: { order: RepairOrder }) {
       <CardContent className="space-y-3 text-sm">
         <p><span className="font-semibold">Issue:</span> {order.issueDescription}</p>
         <div className="text-xs text-muted-foreground flex justify-between">
-            <p>Created: {format(toDate(order.createdAt), 'PPp')}</p>
-            {order.updatedAt && <p>Updated: {format(toDate(order.updatedAt), 'PPp')}</p>}
+            {createdAtDate && <p>Created: {format(createdAtDate, 'PPp')}</p>}
+            {updatedAtDate && <p>Updated: {format(updatedAtDate, 'PPp')}</p>}
         </div>
       </CardContent>
     </Card>
@@ -108,7 +114,7 @@ export default function OrderHistoryPage() {
       setLoading(false);
     }, (err) => {
       const permissionError = new FirestorePermissionError({
-        path: q.toString(), // A string representation of the query
+        path: `repairOrders where userId == ${user.uid}`,
         operation: 'list',
       });
       errorEmitter.emit('permission-error', permissionError);
