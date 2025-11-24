@@ -84,24 +84,20 @@ export default function OrderHistoryPage() {
   const router = useRouter();
   const [orders, setOrders] = useState<RepairOrder[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading) {
+      return; // Wait until authentication state is resolved.
+    }
     if (!user) {
       router.replace('/login');
-      return;
+      return; // Redirect if not logged in.
     }
-
-    // This is the critical guard: ensure user and user.uid exist before querying.
-    if (!user.uid) {
-        setLoading(false);
-        setError("Could not verify user identity. Please try logging in again.");
-        return;
-    }
-
+    
+    // At this point, user is authenticated. Start fetching data.
     setLoading(true);
-    // Correct query that matches Firestore rules for customers
+
     const q = query(
       collection(db, "repairOrders"),
       where("userId", "==", user.uid)
@@ -123,12 +119,14 @@ export default function OrderHistoryPage() {
       setOrders(sortedOrders);
       setLoading(false);
     }, (err) => {
+      // Guard against null user in the error handler as well.
+      const uid = user?.uid ?? "UNKNOWN_USER";
       const permissionError = new FirestorePermissionError({
-        path: `repairOrders where userId == ${user.uid}`,
+        path: `repairOrders where userId == ${uid}`,
         operation: 'list',
       });
       errorEmitter.emit('permission-error', permissionError);
-      setError("Failed to load your orders. Please try again later.");
+      setError(permissionError);
       setLoading(false);
     });
 
@@ -146,7 +144,7 @@ export default function OrderHistoryPage() {
         <OrderHistorySkeleton />
       ) : error ? (
         <div className="text-center p-8 border-2 border-dashed rounded-lg">
-          <p className="text-destructive">{error}</p>
+          <p className="text-destructive">Error: Could not load your orders. Please try again later.</p>
         </div>
       ) : orders.length === 0 ? (
         <div className="text-center p-8 border-2 border-dashed rounded-lg">
