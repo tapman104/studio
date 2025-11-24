@@ -1,4 +1,3 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -40,36 +39,19 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
     
-    // --- REPAIR WORKFLOW RULES ---
     match /repairOrders/{orderId} {
-
-        // GET — staff OR owner
-        allow get: if isStaff() ||
-            (isSignedIn() && resource.data.userId == request.auth.uid);
-
-        // LIST — staff can list all, customers can only list their own.
-        allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
-
-        // CREATE — user can only create for themselves
-        allow create: if isSignedIn() &&
-                      request.resource.data.userId == request.auth.uid;
-
-        // UPDATE — staff OR owner (only cancel)
-        allow update: if isStaff() ||
-            (isSignedIn() &&
-             resource.data.userId == request.auth.uid &&
-             request.resource.data.status == "cancelled");
-
-        // DELETE blocked
-        allow delete: if false;
+      allow get: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid && request.resource.data.status == 'cancelled');
+      allow delete: if false;
     }
     
     match /repairOrderLogs/{logId} {
-        // Logs are append-only. Only staff can create them. Read access for staff or the order owner.
-        allow create: if isStaff();
-        allow get: if isStaff() || (isSignedIn() && get(/databases/$(database)/documents/repairOrders/$(resource.data.orderId)).data.userId == request.auth.uid);
-        allow list: if isStaff();
-        allow update, delete: if false;
+      allow create: if isStaff();
+      allow get: if isStaff() || (isSignedIn() && get(/databases/$(database)/documents/repairOrders/$(resource.data.orderId)).data.userId == request.auth.uid);
+      allow list: if isStaff();
+      allow update, delete: if false;
     }
 
     match /activity/{activityId} {
@@ -83,12 +65,8 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
-    // --- SIMPLE FINANCE SYSTEM RULES ---
     match /staff/{staffId} {
-        // Staff can only access their own data branch
-        allow read, write: if isStaffOwner(staffId);
 
-        // Ledger entries can be modified only if the day is not closed
         match /ledger/{entryId} {
             allow read, list: if isStaffOwner(staffId);
             allow create: if isStaffOwner(staffId) && request.resource.data.dayClosed == false;
@@ -96,20 +74,15 @@ service cloud.firestore {
             allow delete: if isStaffOwner(staffId) && resource.data.dayClosed == false;
         }
 
-        // Transactions are an immutable audit log, write-only by backend
         match /transactions/{transactionId} {
-            allow read: if isStaffOwner(staffId); // Allow reading for audit
-            allow write: if false; // Only backend can write
+            allow read: if isStaffOwner(staffId);
+            allow write: if false; 
         }
         
-        // All summaries are read-only for clients, except for day closing
         match /daily/{dailyId} {
             allow read, list: if isStaffOwner(staffId);
-            // Day closing is a special write operation, only allowed if day is not already closed.
-            allow update: if (isStaffOwner(staffId) || isAdmin()) &&
-                           resource.data.isClosed == false &&
-                           request.resource.data.keys().hasOnly(['isClosed', 'updatedAt']);
-            allow create, delete: if false; // Only backend can create/delete
+            allow update: if (isStaffOwner(staffId) || isAdmin()) && resource.data.isClosed == false && request.resource.data.keys().hasOnly(['isClosed','updatedAt']);
+            allow create, delete: if false;
         }
         match /weekly/{weeklyId} {
             allow read, list: if isStaffOwner(staffId);
