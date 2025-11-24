@@ -49,11 +49,8 @@ service cloud.firestore {
             resource.data.userId == request.auth.uid
         );
 
-        // LIST — staff OR customer only when query equals userId
-        allow list: if isStaff() || (
-            isSignedIn() &&
-            request.query.where.userId.hasOnly([request.auth.uid])
-        );
+        // LIST — staff can query all orders. Customers can ONLY query orders where their own UID is specified.
+        allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
 
         // CREATE — user can only create orders for themselves
         allow create: if isSignedIn() &&
