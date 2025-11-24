@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -87,13 +86,15 @@ export default function OrderHistoryPage() {
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    // Guard against running the query before auth is ready or if there's no user.
-    if (authLoading || !user) {
-      // If auth is loading, we wait. If auth is done and there's no user,
-      // we don't proceed to query.
-      if (!authLoading && !user) {
-        router.replace('/login');
-      }
+    // Primary Guard: Wait until authentication is resolved.
+    if (authLoading) {
+      setLoading(true);
+      return;
+    }
+
+    // Secondary Guard: If auth is resolved and there is no user, redirect.
+    if (!user) {
+      router.replace('/login');
       return;
     }
     
@@ -133,6 +134,7 @@ export default function OrderHistoryPage() {
       setLoading(false);
     });
 
+    // Cleanup subscription on component unmount
     return () => unsubscribe();
   }, [user, authLoading, router]);
 
