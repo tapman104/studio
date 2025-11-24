@@ -102,11 +102,13 @@ service cloud.firestore {
             allow write: if false; // Only backend can write
         }
         
-        // All summaries are read-only for clients
+        // All summaries are read-only for clients, except for day closing
         match /daily/{dailyId} {
             allow read, list: if isStaffOwner(staffId);
-            // Day closing is a special write operation
-            allow update: if (isStaffOwner(staffId) || isAdmin()) && request.resource.data.keys().hasOnly(['isClosed', 'updatedAt']);
+            // Day closing is a special write operation, only allowed if day is not already closed.
+            allow update: if (isStaffOwner(staffId) || isAdmin()) &&
+                           resource.data.isClosed == false &&
+                           request.resource.data.keys().hasOnly(['isClosed', 'updatedAt']);
             allow create, delete: if false; // Only backend can create/delete
         }
         match /weekly/{weeklyId} {
