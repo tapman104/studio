@@ -43,26 +43,28 @@ service cloud.firestore {
     // --- REPAIR WORKFLOW RULES ---
     match /repairOrders/{orderId} {
 
-        // GET — Customer or staff can read a single order
-        allow get: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid);
+        // GET — staff OR customer for their own
+        allow get: if isStaff() || (
+            isSignedIn() &&
+            resource.data.userId == request.auth.uid
+        );
 
-        // LIST — allow only if the query uses:
-        // where("userId", "==", request.auth.uid)
+        // LIST — staff OR customer only when query equals userId
         allow list: if isStaff() || (
             isSignedIn() &&
-            request.query.where.userId == request.auth.uid
+            request.query.where.userId.hasOnly([request.auth.uid])
         );
 
         // CREATE — user can only create orders for themselves
         allow create: if isSignedIn() &&
                       request.resource.data.userId == request.auth.uid;
 
-        // UPDATE — staff can update anything; customers only allowed to cancel
+        // UPDATE — staff OR customer only allowed to cancel
         allow update: if isStaff() ||
                      (isOwner(resource.data.userId) &&
                       request.resource.data.status == "cancelled");
 
-        // No deletes allowed
+        // DELETE — never allowed
         allow delete: if false;
     }
     
