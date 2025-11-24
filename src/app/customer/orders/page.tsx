@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
-import { collection, query, where, onSnapshot, orderBy, Timestamp } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import type { RepairOrder } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -92,6 +92,8 @@ export default function OrderHistoryPage() {
       router.replace('/login');
       return;
     }
+
+    // This is the critical guard: ensure user and user.uid exist before querying.
     if (!user.uid) {
         setLoading(false);
         setError("Could not verify user identity. Please try logging in again.");
@@ -99,10 +101,10 @@ export default function OrderHistoryPage() {
     }
 
     setLoading(true);
+    // Correct query that matches Firestore rules for customers
     const q = query(
       collection(db, "repairOrders"),
-      where("userId", "==", user.uid),
-      orderBy("createdAt", "desc")
+      where("userId", "==", user.uid)
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -110,7 +112,15 @@ export default function OrderHistoryPage() {
         id: doc.id,
         ...doc.data()
       } as RepairOrder));
-      setOrders(fetchedOrders);
+      
+      // Sort on the client since orderBy in query is restricted for customers
+      const sortedOrders = fetchedOrders.sort((a, b) => {
+        const dateA = a.createdAt ? (a.createdAt as Timestamp).toDate().getTime() : 0;
+        const dateB = b.createdAt ? (b.createdAt as Timestamp).toDate().getTime() : 0;
+        return dateB - dateA;
+      });
+
+      setOrders(sortedOrders);
       setLoading(false);
     }, (err) => {
       const permissionError = new FirestorePermissionError({
