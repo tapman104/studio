@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
@@ -20,14 +21,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
       if (firebaseUser) {
-        // Fetch role separately to ensure it's loaded before setting the user
+        // Fetch role and other user details from Firestore
         const userDetails = await getUserRole(firebaseUser.uid);
         setUser({ 
+          ...firebaseUser, // Spread base FirebaseUser properties
           uid: firebaseUser.uid,
           email: firebaseUser.email,
           displayName: firebaseUser.displayName,
-          // All other required FirebaseUser properties can be spread or added here
-          ...firebaseUser,
+          photoURL: firebaseUser.photoURL,
           ...userDetails, // This will include role, disabled status, and any other fields from firestore
         });
       } else {

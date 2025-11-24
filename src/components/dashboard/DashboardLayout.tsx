@@ -89,8 +89,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const NavLinkItem = ({ link }: { link: NavLink }) => {
     // Special handling for profile link to route to correct sub-path
     const actualPath = link.href.endsWith('/profile') ? `/${user?.role}/profile` : link.href;
-    // Exact match for the dashboard, startsWith for sub-pages
-    const isActive = pathname === actualPath || (pathname.startsWith(actualPath) && actualPath !== `/${user?.role}`);
+    
+    // Check for active link. Exact match for parent dashboard link, startsWith for others.
+    const isActive = actualPath === `/${user?.role}` ? pathname === actualPath : pathname.startsWith(actualPath);
     
     return (
       <Link

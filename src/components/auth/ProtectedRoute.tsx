@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useAuth } from '@/hooks/use-auth';
@@ -11,30 +12,33 @@ export default function ProtectedRoute({ children, requiredRole }: { children: R
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
+    // Wait until the loading is complete.
     if (loading) {
       return;
     }
 
+    // If loading is done and there's no user, redirect to login.
     if (!user) {
       router.replace('/login');
       return;
     }
 
-    const checkRole = async () => {
-      // User role is now available directly from the useAuth hook
-      const userRole = user.role;
-      const requiredRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+    // At this point, we have a user and their role is included.
+    const userRole = user.role;
+    const requiredRoles = Array.isArray(requiredRole) ? requiredRole : [requiredRole];
+    
+    // An admin has access to all protected routes.
+    if (userRole && (requiredRoles.includes(userRole) || userRole === 'admin')) {
+      setIsAuthorized(true);
+    } else {
+      // If the user does not have the required role, redirect them to their own dashboard.
+      // This prevents, for example, a customer from accessing /staff.
+      router.replace(userRole ? `/${userRole}` : '/login');
+    }
 
-      if (userRole && (requiredRoles.includes(userRole) || userRole === 'admin')) {
-        setIsAuthorized(true);
-      } else {
-        router.replace(userRole ? `/${userRole}` : '/login');
-      }
-    };
-
-    checkRole();
   }, [user, loading, router, requiredRole]);
 
+  // Show a loader while we're verifying auth and role.
   if (loading || !isAuthorized) {
     return (
       <div className="flex h-screen w-full flex-col items-center justify-center bg-background">

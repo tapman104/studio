@@ -49,9 +49,9 @@ function OrderCard({ order }: { order: RepairOrder }) {
     }
   };
 
-  const toDate = (ts: Timestamp | Date | undefined): Date | null => {
+  const toDate = (ts: any): Date | null => {
     if (!ts) return null;
-    return ts instanceof Timestamp ? ts.toDate() : ts;
+    return ts instanceof Timestamp ? ts.toDate() : new Date(ts);
   }
 
   const createdAtDate = toDate(order.createdAt);
@@ -87,15 +87,17 @@ export default function OrderHistoryPage() {
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    if (authLoading) {
-      return; // Wait until authentication state is resolved.
-    }
-    if (!user) {
-      router.replace('/login');
-      return; // Redirect if not logged in.
+    // Guard against running the query before auth is ready or if there's no user.
+    if (authLoading || !user) {
+      // If auth is loading, we wait. If auth is done and there's no user,
+      // we don't proceed to query.
+      if (!authLoading && !user) {
+        router.replace('/login');
+      }
+      return;
     }
     
-    // At this point, user is authenticated. Start fetching data.
+    // Auth is confirmed, and we have a user. Start fetching data.
     setLoading(true);
 
     const q = query(
@@ -109,14 +111,15 @@ export default function OrderHistoryPage() {
         ...doc.data()
       } as RepairOrder));
       
-      // Sort on the client since orderBy in query is restricted for customers
+      // Sort on the client since orderBy in query can cause permission issues if not indexed correctly with the where clause.
       const sortedOrders = fetchedOrders.sort((a, b) => {
-        const dateA = a.createdAt ? (a.createdAt as Timestamp).toDate().getTime() : 0;
-        const dateB = b.createdAt ? (b.createdAt as Timestamp).toDate().getTime() : 0;
+        const dateA = a.createdAt ? (a.createdAt as any).toDate?.().getTime() || 0 : 0;
+        const dateB = b.createdAt ? (b.createdAt as any).toDate?.().getTime() || 0 : 0;
         return dateB - dateA;
       });
 
       setOrders(sortedOrders);
+      setError(null); // Clear previous errors on successful fetch
       setLoading(false);
     }, (err) => {
       // Guard against null user in the error handler as well.
@@ -133,6 +136,18 @@ export default function OrderHistoryPage() {
     return () => unsubscribe();
   }, [user, authLoading, router]);
 
+  if (authLoading || loading) {
+    return (
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-3xl font-bold tracking-tight font-headline">Order History</h1>
+                <p className="text-muted-foreground">A real-time view of all your repair orders.</p>
+            </div>
+            <OrderHistorySkeleton />
+        </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -140,9 +155,7 @@ export default function OrderHistoryPage() {
         <p className="text-muted-foreground">A real-time view of all your repair orders.</p>
       </div>
 
-      {(authLoading || loading) ? (
-        <OrderHistorySkeleton />
-      ) : error ? (
+      {error ? (
         <div className="text-center p-8 border-2 border-dashed rounded-lg">
           <p className="text-destructive">Error: Could not load your orders. Please try again later.</p>
         </div>
