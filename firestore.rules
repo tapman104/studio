@@ -42,20 +42,28 @@ service cloud.firestore {
     
     // --- REPAIR WORKFLOW RULES ---
     match /repairOrders/{orderId} {
-        // Customer can read their own individual doc
-        allow get: if (isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid));
 
-        // Customer can list only if query contains their UID
-        allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
+        // GET — Customer or staff can read a single order
+        allow get: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid);
 
-        // CREATE: A signed-in user can create a request for themselves.
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        // LIST — allow only if the query uses:
+        // where("userId", "==", request.auth.uid)
+        allow list: if isStaff() || (
+            isSignedIn() &&
+            request.query.where.userId == request.auth.uid
+        );
 
-        // UPDATE: Staff/Admins can update any order. Users have limited update rights.
-        allow update: if isStaff() || (isOwner(resource.data.userId) && request.resource.data.status == 'cancelled');
+        // CREATE — user can only create orders for themselves
+        allow create: if isSignedIn() &&
+                      request.resource.data.userId == request.auth.uid;
 
-        // DELETE: No hard deletes allowed.
-        allow delete: if false; 
+        // UPDATE — staff can update anything; customers only allowed to cancel
+        allow update: if isStaff() ||
+                     (isOwner(resource.data.userId) &&
+                      request.resource.data.status == "cancelled");
+
+        // No deletes allowed
+        allow delete: if false;
     }
     
     match /repairOrderLogs/{logId} {
