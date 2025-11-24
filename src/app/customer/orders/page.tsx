@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -10,6 +11,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
+import { FirestorePermissionError } from '@/lib/firebase/errors';
+import { errorEmitter } from '@/lib/firebase/error-emitter';
 
 function OrderHistorySkeleton() {
   return (
@@ -83,6 +86,11 @@ export default function OrderHistoryPage() {
       router.replace('/login');
       return;
     }
+    if (!user.uid) {
+        setLoading(false);
+        setError("Could not verify user identity. Please try logging in again.");
+        return;
+    }
 
     setLoading(true);
     const q = query(
@@ -99,7 +107,11 @@ export default function OrderHistoryPage() {
       setOrders(fetchedOrders);
       setLoading(false);
     }, (err) => {
-      console.error("Error fetching orders: ", err);
+      const permissionError = new FirestorePermissionError({
+        path: q.toString(), // A string representation of the query
+        operation: 'list',
+      });
+      errorEmitter.emit('permission-error', permissionError);
       setError("Failed to load your orders. Please try again later.");
       setLoading(false);
     });
@@ -114,7 +126,7 @@ export default function OrderHistoryPage() {
         <p className="text-muted-foreground">A real-time view of all your repair orders.</p>
       </div>
 
-      {loading ? (
+      {(authLoading || loading) ? (
         <OrderHistorySkeleton />
       ) : error ? (
         <div className="text-center p-8 border-2 border-dashed rounded-lg">
