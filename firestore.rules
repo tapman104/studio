@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -40,14 +41,24 @@ service cloud.firestore {
     }
     
     match /repairOrders/{orderId} {
+      // GET: A staff member or the owner of the order can get the document.
       allow get: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      
+      // LIST: Staff can list all orders. Customers can only list orders if their query includes `where("userId", "==", their_uid)`.
       allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
+
+      // CREATE: A signed-in user can create a request for themselves.
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid && request.resource.data.status == 'cancelled');
+
+      // UPDATE: Staff/Admins can update any order. Users can only update to cancel.
+      allow update: if isStaff() || (isOwner(resource.data.userId) && request.resource.data.status == 'cancelled');
+
+      // DELETE: No hard deletes. Soft delete via `isDeleted` field is preferred.
       allow delete: if false;
     }
     
     match /repairOrderLogs/{logId} {
+      // Logs are append-only. Only staff can create them. Read access for staff or the order owner.
       allow create: if isStaff();
       allow get: if isStaff() || (isSignedIn() && get(/databases/$(database)/documents/repairOrders/$(resource.data.orderId)).data.userId == request.auth.uid);
       allow list: if isStaff();
