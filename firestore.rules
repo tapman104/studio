@@ -43,25 +43,40 @@ service cloud.firestore {
     // --- REPAIR WORKFLOW RULES ---
     match /repairOrders/{orderId} {
 
-        // GET — staff OR customer for their own
-        allow get: if isStaff() || (
+        // GET — staff OR owner
+        allow get: if isStaff() ||
+            (isSignedIn() && resource.data.userId == request.auth.uid);
+
+        // LIST — staff OR customer only when filtered by userId == auth.uid
+        allow list: if isStaff() || (
             isSignedIn() &&
-            resource.data.userId == request.auth.uid
+            (
+                // Firestore may expose equality as a direct value:
+                request.query.where.userId == request.auth.uid ||
+
+                // Or as an array:
+                (request.query.where.userId is list &&
+                 request.query.where.userId.hasOnly([request.auth.uid])) ||
+
+                // Or as a map with values()
+                (
+                  request.query.where.userId.values() is list &&
+                  request.query.where.userId.values().hasOnly([request.auth.uid])
+                )
+            )
         );
 
-        // LIST — staff can query all orders. Customers can ONLY query orders where their own UID is specified.
-        allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
-
-        // CREATE — user can only create orders for themselves
+        // CREATE — user can only create for themselves
         allow create: if isSignedIn() &&
                       request.resource.data.userId == request.auth.uid;
 
-        // UPDATE — staff OR customer only allowed to cancel
+        // UPDATE — staff OR owner (only cancel)
         allow update: if isStaff() ||
-                     (isOwner(resource.data.userId) &&
-                      request.resource.data.status == "cancelled");
+            (isSignedIn() &&
+             resource.data.userId == request.auth.uid &&
+             request.resource.data.status == "cancelled");
 
-        // DELETE — never allowed
+        // DELETE blocked
         allow delete: if false;
     }
     
