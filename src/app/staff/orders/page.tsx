@@ -1,6 +1,5 @@
 
 import { getOrders, getUsers } from '@/lib/firebase/firestore.server';
-import OrdersClient from '@/components/dashboard/OrdersClient';
 import type { RepairOrder, User } from '@/types';
 import StaffOrdersClient from '@/components/dashboard/StaffOrdersClient';
 

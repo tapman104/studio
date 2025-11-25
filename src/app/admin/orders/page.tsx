@@ -2,6 +2,10 @@
 import { getOrders } from '@/lib/firebase/firestore.server';
 import OrdersClient from '@/components/dashboard/OrdersClient';
 import type { RepairOrder } from '@/types';
+import { auth } from '@/lib/firebase/server-config';
+import { cookies } from 'next/headers';
+import { getUserRole } from '@/lib/firebase/firestore.server';
+
 
 export const revalidate = 0; // Don't cache this page
 

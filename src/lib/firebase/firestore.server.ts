@@ -24,7 +24,7 @@ export const getOrders = async (options?: { userRole?: 'admin' | 'staff' | 'cust
     } 
     // For admin and staff, we fetch all orders, so no additional filtering is needed.
     else if (userRole !== 'admin' && userRole !== 'staff') {
-        // If the role is not admin/staff, or a customer with a userId, return no orders to be safe.
+        // If the role is not admin/staff, or a customer without a userId, return no orders to be safe.
         return [];
     }
     
@@ -139,3 +139,17 @@ export const getSiteContentConfig = async (): Promise<SiteConfig> => {
         return defaultConfig;
     }
 };
+
+export const getUserRole = async (uid: string): Promise<User | null> => {
+    if (!adminDb) return null;
+    try {
+        const userDoc = await adminDb.collection('users').doc(uid).get();
+        if (userDoc.exists) {
+            return { uid: userDoc.id, ...userDoc.data() } as User;
+        }
+        return null;
+    } catch (error) {
+        console.error("Error fetching user role from server:", error);
+        return null;
+    }
+}
