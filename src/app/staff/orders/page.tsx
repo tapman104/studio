@@ -6,8 +6,8 @@ import type { RepairOrder } from '@/types';
 export const revalidate = 0;
 
 export default async function StaffOrdersPage() {
-    // Staff see active orders by default.
-    const initialOrders: RepairOrder[] = await getOrders({ active: true });
+    // Staff see all orders.
+    const initialOrders: RepairOrder[] = await getOrders({ userRole: 'staff' });
     
     return (
         <div className="space-y-6">

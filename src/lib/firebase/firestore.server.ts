@@ -12,20 +12,22 @@ export const getServices = async (): Promise<Service[]> => {
 };
 
 // This function is called from server components
-export const getOrders = async (options?: { assignedStaffId?: string, userRole?: 'admin' | 'staff' }): Promise<RepairOrder[]> => {
+export const getOrders = async (options?: { userRole?: 'admin' | 'staff' | 'customer', userId?: string }): Promise<RepairOrder[]> => {
     if (!adminDb) return [];
+    
+    const { userRole, userId } = options || {};
     let ordersQuery: Query = adminDb.collection('repairOrders');
 
-    // Filter by assigned staff if provided
-    if (options?.assignedStaffId) {
-        ordersQuery = ordersQuery.where('assignedStaffId', '==', options.assignedStaffId);
-    } 
-    // For non-admins (staff), show only active orders by default to reduce clutter
-    else if (options?.userRole !== 'admin') {
-        ordersQuery = ordersQuery.where('status', 'not-in', ['completed', 'cancelled']);
+    if (userRole === 'admin' || userRole === 'staff') {
+        // Admins and Staff see all orders, ordered by most recent
+        ordersQuery = ordersQuery.orderBy('createdAt', 'desc');
+    } else if (userRole === 'customer' && userId) {
+        // Customers see only their own orders
+        ordersQuery = ordersQuery.where('userId', '==', userId).orderBy('createdAt', 'desc');
+    } else {
+        // If role is customer but no userId is provided, or no role is provided, return no orders.
+        return [];
     }
-
-    ordersQuery = ordersQuery.orderBy('createdAt', 'desc');
     
     const orderSnapshot = await ordersQuery.get();
     
@@ -40,6 +42,7 @@ export const getOrders = async (options?: { assignedStaffId?: string, userRole?:
     });
     return orders;
 };
+
 
 // This function can be called from client or server. Let's make it robust.
 export const getCustomerOrders = async (customerId: string): Promise<RepairOrder[]> => {
