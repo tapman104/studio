@@ -47,8 +47,8 @@ service cloud.firestore {
       // LIST: Staff can list all orders. Customers can only list orders if their query includes `where("userId", "==", their_uid)`.
       allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
 
-      // CREATE: A signed-in user can create a request for themselves.
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      // CREATE: Staff can create for anyone. Customer can create for themselves.
+      allow create: if isStaff() || (isSignedIn() && request.resource.data.userId == request.auth.uid);
 
       // UPDATE: Staff/Admins can update any order. Users can only update to cancel.
       allow update: if isStaff() || (isOwner(resource.data.userId) && request.resource.data.status == 'cancelled');
