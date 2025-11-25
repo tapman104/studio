@@ -6,8 +6,8 @@ import type { RepairOrder } from '@/types';
 export const revalidate = 0; // Don't cache this page
 
 export default async function AdminOrdersPage() {
-    // Fetch active orders on the server
-    const initialOrders: RepairOrder[] = await getOrders({ active: true });
+    // Fetch all orders on the server for admins
+    const initialOrders: RepairOrder[] = await getOrders({ userRole: 'admin' });
 
     return (
         <div className="space-y-6">

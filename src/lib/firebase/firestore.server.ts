@@ -12,14 +12,16 @@ export const getServices = async (): Promise<Service[]> => {
 };
 
 // This function is called from server components
-export const getOrders = async (options?: { assignedStaffId?: string }): Promise<RepairOrder[]> => {
+export const getOrders = async (options?: { assignedStaffId?: string, userRole?: 'admin' | 'staff' }): Promise<RepairOrder[]> => {
     if (!adminDb) return [];
     let ordersQuery: Query = adminDb.collection('repairOrders');
 
-    // By default, non-admins see only active orders to reduce load
+    // Filter by assigned staff if provided
     if (options?.assignedStaffId) {
         ordersQuery = ordersQuery.where('assignedStaffId', '==', options.assignedStaffId);
-    } else {
+    } 
+    // For non-admins (staff), show only active orders by default to reduce clutter
+    else if (options?.userRole !== 'admin') {
         ordersQuery = ordersQuery.where('status', 'not-in', ['completed', 'cancelled']);
     }
 
