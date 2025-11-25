@@ -123,13 +123,11 @@ export default function OrderHistoryPage() {
       setError(null); // Clear previous errors on successful fetch
       setLoading(false);
     }, (err) => {
-      // Guard against null user in the error handler as well.
-      const uid = user?.uid ?? "UNKNOWN_USER";
       const permissionError = new FirestorePermissionError({
-        path: `repairOrders where userId == ${uid}`,
-        operation: 'list',
+        path: "repairOrders",
+        operation: "get",
       });
-      errorEmitter.emit('permission-error', permissionError);
+      errorEmitter.emit("permission-error", permissionError);
       setError(permissionError);
       setLoading(false);
     });
