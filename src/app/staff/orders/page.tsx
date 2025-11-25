@@ -1,40 +1,13 @@
 
-'use client';
-import { useEffect, useState } from 'react';
-import { getOrders } from '@/lib/firebase/firestore.client';
+import { getOrders } from '@/lib/firebase/firestore.server';
 import OrdersClient from '@/components/dashboard/OrdersClient';
 import type { RepairOrder } from '@/types';
-import { Skeleton } from '@/components/ui/skeleton';
 
+export const revalidate = 0;
 
-function OrdersPageSkeleton() {
-    return (
-        <div className="space-y-6">
-             <div>
-                <h1 className="text-3xl font-bold tracking-tight font-headline">Manage Orders</h1>
-                <p className="text-muted-foreground">View and update all customer repair orders.</p>
-            </div>
-            <Skeleton className="h-[200px] w-full rounded-lg" />
-        </div>
-    )
-}
-
-export default function StaffOrdersPage() {
-    const [initialOrders, setInitialOrders] = useState<RepairOrder[]>([]);
-    const [loading, setLoading] = useState(true);
-    
-    useEffect(() => {
-        // Staff see active orders by default.
-        getOrders({ active: true }).then(orders => {
-            setInitialOrders(orders);
-            setLoading(false);
-        });
-    }, []);
-
-
-    if (loading) {
-        return <OrdersPageSkeleton />;
-    }
+export default async function StaffOrdersPage() {
+    // Staff see active orders by default.
+    const initialOrders: RepairOrder[] = await getOrders({ active: true });
     
     return (
         <div className="space-y-6">

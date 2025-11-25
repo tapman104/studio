@@ -1,45 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import ActivityLogClient from '@/components/dashboard/ActivityLogClient';
 import { getActivityLogs } from '@/lib/firebase/firestore.client';
-import type { Activity } from '@/types';
-import { Skeleton } from '@/components/ui/skeleton';
 
-function ActivityLogPageSkeleton() {
-    return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight font-headline">activity</h1>
-                <p className="text-muted-foreground">An audit trail of all significant events in the application.</p>
-            </div>
-            <Skeleton className="h-[400px] w-full rounded-lg" />
-        </div>
-    )
-}
+// This page remains a client component because it has real-time updates
+// and pagination logic that is best handled on the client.
+// However, the initial data fetch could be moved to a server component wrapper
+// in a future optimization if the initial load becomes a bottleneck.
 
 export default function AdminActivityLogPage() {
-    const [initialLogs, setInitialLogs] = useState<Activity[]>([]);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        getActivityLogs(25).then(logs => {
-            setInitialLogs(logs);
-            setLoading(false);
-        });
-    }, []);
-
-    if (loading) {
-        return <ActivityLogPageSkeleton />;
-    }
-
     return (
         <div className="space-y-6">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight font-headline">activity</h1>
                 <p className="text-muted-foreground">An audit trail of all significant events in the application.</p>
             </div>
-            <ActivityLogClient initialLogs={initialLogs} />
+            <ActivityLogClient initialLogs={[]} />
         </div>
     );
 }

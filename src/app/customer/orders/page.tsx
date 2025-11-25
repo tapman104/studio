@@ -86,19 +86,16 @@ export default function OrderHistoryPage() {
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    // Primary Guard: Wait until authentication is resolved.
     if (authLoading) {
       setLoading(true);
       return;
     }
 
-    // Secondary Guard: If auth is resolved and there is no user, redirect.
     if (!user) {
       router.replace('/login');
       return;
     }
     
-    // Auth is confirmed, and we have a user. Start fetching data.
     setLoading(true);
 
     const q = query(
@@ -107,20 +104,24 @@ export default function OrderHistoryPage() {
     );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const fetchedOrders = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      } as RepairOrder));
+      const fetchedOrders: RepairOrder[] = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          createdAt: data.createdAt,
+          updatedAt: data.updatedAt,
+        } as RepairOrder;
+      });
       
-      // Sort on the client since orderBy in query can cause permission issues if not indexed correctly with the where clause.
       const sortedOrders = fetchedOrders.sort((a, b) => {
-        const dateA = a.createdAt ? (a.createdAt as any).toDate?.().getTime() || 0 : 0;
-        const dateB = b.createdAt ? (b.createdAt as any).toDate?.().getTime() || 0 : 0;
+        const dateA = a.updatedAt?.toDate?.()?.getTime() || a.createdAt?.toDate?.().getTime() || 0;
+        const dateB = b.updatedAt?.toDate?.()?.getTime() || b.createdAt?.toDate?.().getTime() || 0;
         return dateB - dateA;
       });
 
       setOrders(sortedOrders);
-      setError(null); // Clear previous errors on successful fetch
+      setError(null);
       setLoading(false);
     }, (err) => {
       const permissionError = new FirestorePermissionError({
@@ -132,7 +133,6 @@ export default function OrderHistoryPage() {
       setLoading(false);
     });
 
-    // Cleanup subscription on component unmount
     return () => unsubscribe();
   }, [user, authLoading, router]);
 

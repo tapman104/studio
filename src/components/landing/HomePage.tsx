@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -17,8 +16,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeSwitcher } from '../ThemeSwitcher';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase/config';
 import { Skeleton } from '../ui/skeleton';
 import type { SiteConfig } from '@/types';
 
@@ -70,9 +67,9 @@ function Footer({ content }: { content: SiteConfig | null }) {
                     <div>
                         <h4 className="font-semibold text-white mb-4">{footer?.legalTitle}</h4>
                         <ul className="space-y-2 text-sm">
-                           <li><a href="/legal#terms" className="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
-                           <li><a href="/legal#privacy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
-                           <li><a href="/legal#legal" className="text-gray-400 hover:text-white transition-colors">Legal Notice</a></li>
+                           <li><Link href="/legal#terms" className="text-gray-400 hover:text-white transition-colors">Terms of Service</Link></li>
+                           <li><Link href="/legal#privacy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</Link></li>
+                           <li><Link href="/legal#legal" className="text-gray-400 hover:text-white transition-colors">Legal Notice</Link></li>
                         </ul>
                     </div>
                 </div>
@@ -84,25 +81,9 @@ function Footer({ content }: { content: SiteConfig | null }) {
     );
 }
 
-function HomePageContent() {
+function HomePageContent({ initialContent }: { initialContent: SiteConfig | null }) {
   const { user, loading: authLoading } = useAuth();
-  const [content, setContent] = React.useState<SiteConfig | null>(null);
-  const [loading, setLoading] = React.useState(true);
-
-  React.useEffect(() => {
-    const contentDocRef = doc(db, 'siteConfig', 'content');
-    const unsubscribe = onSnapshot(contentDocRef, (doc) => {
-      if (doc.exists()) {
-        setContent(doc.data() as SiteConfig);
-      }
-      setLoading(false);
-    }, (error) => {
-      console.error("Error fetching site content:", error);
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
+  const loading = authLoading || !initialContent;
   
   const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
@@ -168,12 +149,12 @@ function HomePageContent() {
         <section id="hero" className="w-full py-12 md:py-16 lg:py-20 bg-background">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center">
-              {loading ? <Skeleton className="h-16 w-3/4 mx-auto" /> : <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">{content?.hero?.title}</h1> }
-              {loading ? <Skeleton className="h-8 w-1/2 mx-auto mt-4" /> : <p className="mt-4 text-lg md:text-xl text-muted-foreground animate-fade-in-up">{content?.hero?.subtitle}</p>}
+              {loading ? <Skeleton className="h-16 w-3/4 mx-auto" /> : <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight animate-fade-in-down">{initialContent?.hero?.title}</h1> }
+              {loading ? <Skeleton className="h-8 w-1/2 mx-auto mt-4" /> : <p className="mt-4 text-lg md:text-xl text-muted-foreground animate-fade-in-up">{initialContent?.hero?.subtitle}</p>}
               <div className="mt-8 animate-fade-in-up" style={{animationDelay: '0.5s'}}>
                 {loading ? <Skeleton className="h-12 w-48 mx-auto" /> : 
                 <Link href="/customer/new-order" className="inline-block bg-primary text-primary-foreground font-semibold px-8 py-3 rounded-lg shadow-lg hover:bg-primary/90 transition-transform transform hover:scale-105">
-                  {content?.hero?.buttonText}
+                  {initialContent?.hero?.buttonText}
                 </Link>}
               </div>
             </div>
@@ -183,7 +164,7 @@ function HomePageContent() {
         <section id="features" className="w-full py-12 md:py-16 lg:py-20 bg-muted">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-               {loading ? <Skeleton className="h-12 w-1/2 mx-auto" /> : <h2 className="text-3xl md:text-4xl font-bold font-headline">{content?.services?.title}</h2>}
+               {loading ? <Skeleton className="h-12 w-1/2 mx-auto" /> : <h2 className="text-3xl md:text-4xl font-bold font-headline">{initialContent?.services?.title}</h2>}
             </div>
             <div className="grid md:grid-cols-3 gap-8 text-center">
               {loading ? (
@@ -195,7 +176,7 @@ function HomePageContent() {
                   </div>
                 ))
               ) : (
-                content?.services?.features?.map((feature, index) => (
+                initialContent?.services?.features?.map((feature, index) => (
                   <div key={index} className="p-6 bg-card rounded-lg shadow-md animate-fade-in-up" style={{animationDelay: `${index * 0.2}s`}}>
                     <h3 className="text-xl font-bold font-headline mb-2">{feature.title}</h3>
                     <p className="text-muted-foreground">{feature.description}</p>
@@ -219,17 +200,15 @@ function HomePageContent() {
         </section>
       </main>
       
-      <Footer content={content} />
+      <Footer content={initialContent} />
     </div>
   );
 }
 
-export default function HomePage() {
+export default function HomePageClientWrapper({ initialContent }: { initialContent: SiteConfig | null }) {
     return (
       <AuthProvider>
-        <HomePageContent />
+        <HomePageContent initialContent={initialContent} />
       </AuthProvider>
     );
   }
-
-    

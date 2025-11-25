@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -23,8 +22,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemeSwitcher } from '../ThemeSwitcher';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase/config';
 import { Skeleton } from '../ui/skeleton';
 import type { SiteConfig } from '@/types';
 
@@ -97,29 +94,13 @@ type LegalPageClientProps = {
 
 export default function LegalPageClient({ initialContent }: LegalPageClientProps) {
     const { user, loading: authLoading } = useAuth();
-    const [content, setContent] = React.useState<SiteConfig | null>(initialContent);
-    const [loading, setLoading] = React.useState(!initialContent);
+    const loading = authLoading || !initialContent;
     
-    React.useEffect(() => {
-        const contentDocRef = doc(db, 'siteConfig', 'content');
-        const unsubscribe = onSnapshot(contentDocRef, (doc) => {
-          if (doc.exists()) {
-            setContent(doc.data() as SiteConfig);
-          }
-          setLoading(false);
-        }, (error) => {
-          console.error("Error fetching site content:", error);
-          setLoading(false);
-        });
-    
-        return () => unsubscribe();
-      }, []);
-
     const getInitials = (name: string) => {
       return name.split(' ').map(n => n[0]).join('').toUpperCase();
     };
     
-    const legalContent = content?.legal;
+    const legalContent = initialContent?.legal;
 
   return (
     <div className="bg-background text-foreground min-h-screen flex flex-col">
@@ -221,9 +202,7 @@ export default function LegalPageClient({ initialContent }: LegalPageClientProps
             </div>
         </div>
       </main>
-       <Footer content={content} />
+       <Footer content={initialContent} />
     </div>
   );
 }
-
-    

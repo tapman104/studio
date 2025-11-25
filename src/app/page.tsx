@@ -1,7 +1,11 @@
 
-import HomePage from '@/components/landing/HomePage';
+import HomePageClient from '@/components/landing/HomePage';
+import { getSiteContentConfig } from '@/lib/firebase/firestore.server';
+import type { SiteConfig } from '@/types';
 
-// Page is now static as content is hardcoded.
-export default function Home() {
-  return <HomePage />;
+export const revalidate = 3600; // Revalidate every hour
+
+export default async function Home() {
+  const initialContent: SiteConfig = await getSiteContentConfig();
+  return <HomePageClient initialContent={initialContent} />;
 }
