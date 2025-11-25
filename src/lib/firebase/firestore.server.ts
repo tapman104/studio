@@ -18,14 +18,15 @@ export const getOrders = async (options?: { userRole?: 'admin' | 'staff' | 'cust
     const { userRole, userId } = options || {};
     let ordersQuery: Query = adminDb.collection('repairOrders');
 
+    // For customers, filter by their user ID.
     if (userRole === 'customer' && userId) {
-        // Customers see only their own orders
         ordersQuery = ordersQuery.where('userId', '==', userId);
-    } else if (userRole !== 'admin' && userRole !== 'staff') {
-        // If role is not admin, staff, or a customer with a userId, return no orders.
+    } 
+    // For admin and staff, we fetch all orders, so no additional filtering is needed.
+    else if (userRole !== 'admin' && userRole !== 'staff') {
+        // If the role is not admin/staff, or a customer with a userId, return no orders to be safe.
         return [];
     }
-    // For admin and staff, we don't add any 'where' clauses, so it fetches all documents.
     
     // Always order by most recent
     ordersQuery = ordersQuery.orderBy('createdAt', 'desc');
