@@ -44,8 +44,9 @@ service cloud.firestore {
       // GET: A staff member or the owner of the order can get the document.
       allow get: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid);
       
-      // LIST: Staff can list all orders. Customers can only list orders if their query includes `where("userId", "==", their_uid)`.
-      allow list: if isStaff() || (isSignedIn() && request.query.where.userId == request.auth.uid);
+      // LIST: Staff can list all orders. Customers can only list orders they own.
+      // This rule works by checking that every document returned by the query belongs to the user.
+      allow list: if isStaff() || (isSignedIn() && resource.data.userId == request.auth.uid);
 
       // CREATE: A signed-in user can create a request for themselves.
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
