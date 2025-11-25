@@ -12,21 +12,21 @@ export const getServices = async (): Promise<Service[]> => {
 };
 
 // This function is called from server components
-export const getOrders = async (options?: { userRole?: 'admin' | 'staff' | 'customer', userId?: string }): Promise<RepairOrder[]> => {
+export const getOrders = async (options: { userRole: 'admin' | 'staff' | 'customer', userId?: string }): Promise<RepairOrder[]> => {
     if (!adminDb) return [];
     
-    const { userRole, userId } = options || {};
+    const { userRole, userId } = options;
     let ordersQuery: Query = adminDb.collection('repairOrders');
 
     // For admins and staff, fetch all orders.
     if (userRole === 'admin' || userRole === 'staff') {
-        // No additional filtering needed. The query already points to the whole collection.
+        // No additional filtering needed for admin/staff, they see all.
     } 
     // For customers, filter by their user ID.
     else if (userRole === 'customer' && userId) {
         ordersQuery = ordersQuery.where('userId', '==', userId);
     } else {
-        // If role is not specified, or it's a customer without a userId, return empty to be safe.
+        // If role is not specified correctly, or it's a customer without a userId, return empty to be safe.
         return [];
     }
     
