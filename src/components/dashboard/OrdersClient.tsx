@@ -19,6 +19,7 @@ import { Edit } from 'lucide-react';
 import { EditOrderDialog } from './EditOrderDialog';
 import { useAuth } from '@/hooks/use-auth';
 import { getServices } from '@/lib/firebase/firestore.client';
+import { normalizeToJSDate } from '@/lib/utils';
 
 type OrdersClientProps = {
   initialOrders: RepairOrder[];
@@ -78,7 +79,9 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
             </TableRow>
           </TableHeader>
           <TableBody>
-            {orders.length > 0 ? orders.map((order) => (
+            {orders.length > 0 ? orders.map((order) => {
+              const createdAtDate = normalizeToJSDate(order.createdAt);
+              return (
               <TableRow key={order.id}>
                 {userRole !== 'customer' && <TableCell>{order.userName}</TableCell>}
                 <TableCell className="font-medium">{order.deviceBrand} {order.deviceModel}</TableCell>
@@ -86,7 +89,7 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
                 <TableCell>
                   <Badge variant={getStatusVariant(order.status)} className="capitalize">{order.status.replace(/_/g, ' ')}</Badge>
                 </TableCell>
-                <TableCell className="hidden md:table-cell">{format(order.createdAt.toDate(), 'PP')}</TableCell>
+                <TableCell className="hidden md:table-cell">{createdAtDate ? format(createdAtDate, 'PP') : 'N/A'}</TableCell>
                 {userRole !== 'customer' && (
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" onClick={() => handleEditClick(order)}>
@@ -96,7 +99,7 @@ export default function OrdersClient({ initialOrders, userRole }: OrdersClientPr
                   </TableCell>
                 )}
               </TableRow>
-            )) : (
+            )}) : (
                 <TableRow>
                     <TableCell colSpan={userRole !== 'customer' ? 6 : 4} className="h-24 text-center">
                         No orders found.
