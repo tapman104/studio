@@ -1,6 +1,5 @@
 
 import { getOrders, getUsers } from '@/lib/firebase/firestore.server';
-import type { RepairOrder, User } from '@/types';
 import StaffOrdersClient from '@/components/dashboard/StaffOrdersClient';
 
 export const revalidate = 0;

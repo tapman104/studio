@@ -18,13 +18,15 @@ export const getOrders = async (options?: { userRole?: 'admin' | 'staff' | 'cust
     const { userRole, userId } = options || {};
     let ordersQuery: Query = adminDb.collection('repairOrders');
 
-    // For customers, filter by their user ID.
-    if (userRole === 'customer' && userId) {
-        ordersQuery = ordersQuery.where('userId', '==', userId);
+    // For admins and staff, fetch all orders.
+    if (userRole === 'admin' || userRole === 'staff') {
+        // No additional filtering needed. The query already points to the whole collection.
     } 
-    // For admin and staff, we fetch all orders, so no additional filtering is needed.
-    else if (userRole !== 'admin' && userRole !== 'staff') {
-        // If the role is not admin/staff, or a customer without a userId, return no orders to be safe.
+    // For customers, filter by their user ID.
+    else if (userRole === 'customer' && userId) {
+        ordersQuery = ordersQuery.where('userId', '==', userId);
+    } else {
+        // If role is not specified, or it's a customer without a userId, return empty to be safe.
         return [];
     }
     
