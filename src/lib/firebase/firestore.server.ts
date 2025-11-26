@@ -27,6 +27,7 @@ export const getOrders = async (options: { userRole: 'admin' | 'staff' | 'custom
         ordersQuery = ordersQuery.where('userId', '==', userId);
     } else {
         // If role is not specified correctly, or it's a customer without a userId, return empty to be safe.
+        console.warn(`getOrders called with invalid options, returning empty. Role: ${userRole}, UserId: ${userId}`);
         return [];
     }
     
@@ -40,8 +41,12 @@ export const getOrders = async (options: { userRole: 'admin' | 'staff' | 'custom
         return {
             id: doc.id,
             ...data,
-            createdAt: (data.createdAt as FirebaseFirestore.Timestamp).toDate(),
-            updatedAt: (data.updatedAt as FirebaseFirestore.Timestamp).toDate(),
+            // Make sure to convert Timestamps to serializable Dates
+            createdAt: (data.createdAt as FirebaseFirestore.Timestamp)?.toDate() || new Date(),
+            updatedAt: (data.updatedAt as FirebaseFirestore.Timestamp)?.toDate() || new Date(),
+            preferredDate: (data.preferredDate as FirebaseFirestore.Timestamp)?.toDate(),
+            scheduledDate: (data.scheduledDate as FirebaseFirestore.Timestamp)?.toDate(),
+            paidAt: (data.paidAt as FirebaseFirestore.Timestamp)?.toDate(),
         } as RepairOrder;
     });
     return orders;
